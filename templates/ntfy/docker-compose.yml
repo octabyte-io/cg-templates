@@ -1,0 +1,45 @@
+# ntfy's official compose file (docs.ntfy.sh/install/#docker), locked down: sign-in is on,
+# nobody may read or publish to a topic without an account (deny-all), and sign-up is off.
+# The only account is "admin" (role admin, full access to every topic). Its password is
+# NTFY_ADMIN_PASSWORD: at each start "ntfy user hash" turns it into a bcrypt hash, which is
+# passed to ntfy as a declared user (auth-users), so the plain password is never stored.
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.38.3
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        hash="$$(printf '%s\n%s\n' "$$NTFY_ADMIN_PASSWORD" "$$NTFY_ADMIN_PASSWORD" | ntfy user hash)"
+        unset NTFY_ADMIN_PASSWORD
+        export NTFY_AUTH_USERS="admin:$$hash:admin"
+        exec ntfy serve
+    environment:
+      NTFY_ADMIN_PASSWORD: ${NTFY_ADMIN_PASSWORD}
+      NTFY_BASE_URL: ${NTFY_BASE_URL}
+      NTFY_LISTEN_HTTP: ":80"
+      # Cloudgate's proxy sits in front: use its X-Forwarded-For for rate limits and bans.
+      NTFY_BEHIND_PROXY: "true"
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_AUTH_FILE: /var/lib/ntfy/auth.db
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+      NTFY_ENABLE_LOGIN: "true"
+      NTFY_REQUIRE_LOGIN: "true"
+      NTFY_ENABLE_SIGNUP: "false"
+      NTFY_ATTACHMENT_CACHE_DIR: /var/lib/ntfy/attachments
+      # Lets the iPhone app get instant notifications: ntfy.sh receives only a message id
+      # to wake the phone, never the message itself (docs.ntfy.sh/config/#ios-instant-notifications).
+      NTFY_UPSTREAM_BASE_URL: https://ntfy.sh
+    volumes:
+      - ntfy-data:/var/lib/ntfy
+    healthcheck:
+      # Upstream's check from the install docs; the image is Alpine, so it has wget.
+      test: ["CMD-SHELL", "wget -q --tries=1 http://localhost:80/v1/health -O - | grep -Eo '\"healthy\"\\s*:\\s*true' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  ntfy-data:

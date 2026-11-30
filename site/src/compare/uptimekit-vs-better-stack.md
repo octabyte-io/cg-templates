@@ -92,7 +92,7 @@ Better Stack checks from several locations around the world. UptimeKit checks fr
 
 ### Alerts, incidents and on-call
 
-UptimeKit opens an incident when a check fails, and your team acknowledges it, posts updates and resolves it on a timeline. Alerts go to Discord, Telegram, Google Chat, ntfy, webhooks and, through Apprise, many other services. There are no phone calls or SMS.
+UptimeKit opens an incident when a check fails, and your team acknowledges it, posts updates and resolves it on a timeline. Alerts go to Discord, Telegram, Google Chat, [ntfy](../../templates/ntfy/), webhooks and, through Apprise, many other services. There are no phone calls or SMS.
 
 Better Stack is built around on-call. Responders take turns on rotas, escalation rules decide who is called next, and alerts go by phone call, SMS, email, Slack, Teams and push to its iPhone and Android apps.
 

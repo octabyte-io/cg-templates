@@ -26,3 +26,5 @@ faq:
 LastPass is a long-standing password manager that stores logins and fills them in on websites and apps.
 
 Many people left LastPass after its 2022 security breach, in which attackers copied backups of customers' encrypted vaults. Others left when the free plan was limited to one type of device, either computers or phones. A self-hosted vault such as Vaultwarden, used with the free Bitwarden apps, Passbolt or Psono keeps your passwords encrypted on your own server and works on every device. TeamPass suits IT teams that share work logins by folder and role, in the browser.
+
+To choose between them, see [the best self-hosted password managers compared](../../guides/best-self-hosted-password-managers/), with their apps, sharing and paid features side by side.

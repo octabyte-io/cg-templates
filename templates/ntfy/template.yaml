@@ -1,0 +1,20 @@
+name: ntfy
+description: "Self-hosted ntfy sends push notifications to your phone and desktop from any script, server or monitoring tool with one web request, much like Pushover."
+version: "2.38.3"
+tags: [self-hosted ntfy, push notifications, notification server, pushover alternative, server alerts, send push notification from script, gotify alternative]
+links:
+  website: https://ntfy.sh
+  docs: https://docs.ntfy.sh
+  source: https://github.com/binwiederhier/ntfy
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  NTFY_BASE_URL: { value: "{{domains.ntfy.url}}" }
+  NTFY_ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: NTFY_ADMIN_PASSWORD
+  path: /login
+domains:
+  - { service: ntfy, port: 80 }

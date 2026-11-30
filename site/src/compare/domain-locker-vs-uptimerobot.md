@@ -100,4 +100,4 @@ UptimeRobot's paid plans alert you 30, 14 and 7 days before an SSL certificate o
 
 UptimeRobot sends email, text messages, voice calls and push alerts to its iPhone and Android apps, connects to Slack, Microsoft Teams, Telegram and others, and includes status pages on every plan.
 
-Self-hosted Domain Locker sends alerts through ntfy, Discord or Apprise, which can pass them on to email, Telegram and other services. It has no status page and one shared password, so everyone who signs in sees and can change every domain.
+Self-hosted Domain Locker sends alerts through [ntfy](../../templates/ntfy/), Discord or Apprise, which can pass them on to email, Telegram and other services. It has no status page and one shared password, so everyone who signs in sees and can change every domain.

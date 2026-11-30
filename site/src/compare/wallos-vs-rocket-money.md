@@ -88,7 +88,7 @@ Wallos never connects to a bank. You add each subscription once, with its price,
 
 ### Reminders, currencies and households
 
-Wallos sends renewal and cancellation reminders by email, Telegram, Discord, ntfy, Pushover, Gotify or a webhook. It handles many currencies and converts them to your main one with exchange rates from Fixer. You can add household members, say who pays for what, and see a calendar of every renewal that you can add to your own calendar app.
+Wallos sends renewal and cancellation reminders by email, Telegram, Discord, [ntfy](../../templates/ntfy/), Pushover, Gotify or a webhook. It handles many currencies and converts them to your main one with exchange rates from Fixer. You can add household members, say who pays for what, and see a calendar of every renewal that you can add to your own calendar app.
 
 Rocket Money sends bill reminders and alerts when a balance drops too low, inside its app.
 

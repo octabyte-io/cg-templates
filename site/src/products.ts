@@ -4093,6 +4093,21 @@ export const PRODUCTS: Product[] = [
     lede: 'Phraseanet is a free, open-source Acquia DAM alternative for keeping your media library on your own server: photos, videos, audio and documents with detailed metadata, faceted search, rights and approval, plus plugins for Drupal and WordPress. Acquia DAM, formerly Widen, is a hosted enterprise DAM sold by quote; Phraseanet has no licence fee, but you run and update a large server yourself, its interface is older, and its makers are succeeding it with Phrasea, a full rewrite.',
     pick: 'phraseanet',
   },
+  {
+    id: 'postman',
+    name: 'Postman',
+    icon: 'postman',
+    job: 'building and testing APIs',
+    lede: 'Hoppscotch is the free, open-source Postman alternative we recommend: an API client in your browser for REST, GraphQL and WebSocket requests, with collections, environments, test scripts and shared team workspaces on your own server. Postman’s free plan has been limited to one user since 1 March 2026 and it runs only in Postman’s own cloud; the self-hosted Hoppscotch Community Edition has no fee per person and imports your Postman collections, though it has no scheduled monitors and its import of Postman scripts is experimental.',
+    pick: 'hoppscotch',
+  },
+  {
+    id: 'pushover',
+    name: 'Pushover',
+    job: 'push alerts from scripts and servers',
+    lede: 'ntfy is the free, open-source Pushover alternative we recommend: any script, server or monitoring tool sends a push notification to your phone or desktop with one web request, through a server you run yourself. Pushover is a one-time $4.99 purchase for each platform with a monthly message allowance; self-hosted ntfy is free and has no monthly message cap, though its iPhone app is more basic than Pushover’s and instant iPhone alerts use the public ntfy.sh server as a wake-up relay.',
+    pick: 'ntfy',
+  },
 ];
 
 export const productById = new Map(PRODUCTS.map((product) => [product.id, product]));

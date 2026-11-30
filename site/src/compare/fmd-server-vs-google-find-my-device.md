@@ -99,4 +99,4 @@ Google says locations found through the Find Hub network are end-to-end encrypte
 
 Find Hub is built in: you check that you are signed in, that location is on and that "Allow device to be located" is on.
 
-FMD takes more work, and it has to be done while you still have the phone. You install the FMD app from F-Droid and a push app such as ntfy, register the phone with your server and grant the permissions. Some phone brands stop background apps, so you may need to turn off battery optimisation for FMD. There is no iPhone app.
+FMD takes more work, and it has to be done while you still have the phone. You install the FMD app from F-Droid and a push app such as [ntfy](../../templates/ntfy/), register the phone with your server and grant the permissions. Some phone brands stop background apps, so you may need to turn off battery optimisation for FMD. There is no iPhone app.

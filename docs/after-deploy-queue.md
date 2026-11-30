@@ -654,3 +654,5 @@ user guide's [back up a whole Compose stack](https://cloudgate.octabyte.io/docs/
 | 581 | Wizarr | `wizarr` | Alternatives or compare page | 1 | todo |
 | 582 | Forgejo | `forgejo` | Alternatives or compare page | 4 | todo |
 | 583 | Invoice Ninja | `invoice-ninja` | Alternatives or compare page | 5 | todo |
+| 584 | Hoppscotch | `hoppscotch` | Alternatives or compare page | 2 | todo |
+| 585 | ntfy | `ntfy` | Alternatives or compare page | 2 | todo |

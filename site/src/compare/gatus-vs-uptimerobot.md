@@ -100,4 +100,4 @@ UptimeRobot checks HTTP, keyword, ping and port on every plan, and adds API, UDP
 
 UptimeRobot checks from its own data centres and re-checks from a second one before alerting you; paid plans add North America, Europe, Asia and Australia to one monitor. It sends email, text messages, voice calls and push alerts, and connects to Slack, Microsoft Teams, PagerDuty and others.
 
-Gatus checks from your one server, so keep it off the server it watches. It sends alerts to about 40 services, including email, Slack, Teams, Telegram, Discord, ntfy, PagerDuty and Twilio, and builds a read-only status page with announcements, maintenance windows and uptime badges.
+Gatus checks from your one server, so keep it off the server it watches. It sends alerts to about 40 services, including email, Slack, Teams, Telegram, Discord, [ntfy](../../templates/ntfy/), PagerDuty and Twilio, and builds a read-only status page with announcements, maintenance windows and uptime badges.

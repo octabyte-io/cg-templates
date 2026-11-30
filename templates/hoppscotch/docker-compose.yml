@@ -1,0 +1,54 @@
+services:
+  hoppscotch:
+    # The all-in-one image (app, admin dashboard and backend). With subpath access on, it
+    # serves everything on port 80: the app at /, the admin dashboard at /admin and the
+    # backend at /backend.
+    image: hoppscotch/hoppscotch:2026.11.0
+    restart: unless-stopped
+    depends_on:
+      hoppscotch-db:
+        condition: service_healthy
+    # Apply the database migrations first (the official docs run this by hand), then start.
+    # The WebSocket URL is the app's address with http(s) swapped for ws(s).
+    command:
+      - sh
+      - -c
+      - >-
+        pnpm exec prisma migrate deploy &&
+        export VITE_BACKEND_WS_URL="$$(echo "$$VITE_BASE_URL" | sed 's#^http#ws#')/backend/graphql" &&
+        exec node /usr/src/app/aio_run.mjs
+    environment:
+      DATABASE_URL: postgresql://hoppscotch:${POSTGRES_PASSWORD}@hoppscotch-db:5432/hoppscotch
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY}
+      ENABLE_SUBPATH_BASED_ACCESS: "true"
+      # Behind Cloudgate's proxy, the client's address is the left-most X-Forwarded-For entry.
+      TRUST_PROXY: "true"
+      WHITELISTED_ORIGINS: ${HOPPSCOTCH_URL},app://hoppscotch
+      VITE_BASE_URL: ${HOPPSCOTCH_URL}
+      VITE_SHORTCODE_BASE_URL: ${HOPPSCOTCH_URL}
+      VITE_ADMIN_URL: ${HOPPSCOTCH_URL}/admin
+      VITE_BACKEND_GQL_URL: ${HOPPSCOTCH_URL}/backend/graphql
+      VITE_BACKEND_API_URL: ${HOPPSCOTCH_URL}/backend/v1
+      VITE_APP_TOS_LINK: https://docs.hoppscotch.io/support/terms
+      VITE_APP_PRIVACY_POLICY_LINK: https://docs.hoppscotch.io/support/privacy
+    volumes:
+      - hoppscotch-data:/data
+
+  hoppscotch-db:
+    image: postgres:15.20-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hoppscotch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: hoppscotch
+    volumes:
+      - hoppscotch-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hoppscotch -d hoppscotch"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  hoppscotch-data:
+  hoppscotch-db-data:

@@ -104,7 +104,7 @@ UptimeRobot covers HTTP, keyword, ping and port checks on every plan, and adds A
 
 UptimeRobot sends email, text messages, voice calls and push alerts to its iPhone and Android apps, and connects to Slack, Microsoft Teams, Telegram, Discord, PagerDuty, Zapier, webhooks and others, though Free gets only 5 integrations and the webhook, Zapier and PagerDuty ones need Team. Status pages with subscribers and no UptimeRobot branding also need Team.
 
-CheckCle sends alerts to email, Slack, Discord, Telegram, Google Chat, Signal, ntfy, Pushover, Gotify, Notifiarr and webhooks, with message templates you can edit. Its status pages, incidents, maintenance windows and logins with Super Admin and Admin roles are all included.
+CheckCle sends alerts to email, Slack, Discord, Telegram, Google Chat, Signal, [ntfy](../../templates/ntfy/), Pushover, Gotify, Notifiarr and webhooks, with message templates you can edit. Its status pages, incidents, maintenance windows and logins with Super Admin and Admin roles are all included.
 
 ### Version 1 or a mature service
 
