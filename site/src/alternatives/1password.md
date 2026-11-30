@@ -28,3 +28,5 @@ faq:
 1Password is a popular password manager for families and businesses, with polished apps for every platform and features such as Watchtower alerts and shared vaults.
 
 People look for an alternative because 1Password has no free plan: every person pays a monthly or yearly subscription, which adds up for a team. Some also prefer to keep their passwords on a server they control. Vaultwarden, used with the free Bitwarden apps, gives you the same everyday features of autofill, sharing and two-step sign-in, on your own server with no price per person. Passbolt, Psono and TeamPass are options for teams that share passwords by group, folder and role, with TeamPass adding a free audit log and LDAP sign-in.
+
+For a side-by-side look at their apps, sharing and which features each keeps for a paid edition, see [the best self-hosted password managers compared](../../guides/best-self-hosted-password-managers/).

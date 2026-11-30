@@ -88,7 +88,7 @@ Cronitor adds tools around this. Its `cronitor sync` command reads your crontab 
 
 ### Alerts
 
-Healthchecks sends alerts to email, Slack, Discord, Microsoft Teams, Telegram, ntfy, Matrix, PagerDuty, webhooks and more than 25 services in all, with none held back. Text message and phone-call alerts need your own Twilio account.
+Healthchecks sends alerts to email, Slack, Discord, Microsoft Teams, Telegram, [ntfy](../../templates/ntfy/), Matrix, PagerDuty, webhooks and more than 25 services in all, with none held back. Text message and phone-call alerts need your own Twilio account.
 
 Cronitor sends email and chat alerts on every plan. SMS alerts and on-call tools such as PagerDuty, OpsGenie and Splunk On-Call are on the Business plan.
 

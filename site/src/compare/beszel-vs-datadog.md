@@ -97,7 +97,7 @@ Datadog's agent sends data to Datadog's cloud, to the region you picked when you
 
 ### Alerts and history
 
-Beszel alerts when a server goes down or when CPU, memory, disk, bandwidth, temperature or drive health crosses a limit you set. Alerts go by email or to Slack, Microsoft Teams, Discord, Telegram, ntfy and other services. Its charts reach back 30 days.
+Beszel alerts when a server goes down or when CPU, memory, disk, bandwidth, temperature or drive health crosses a limit you set. Alerts go by email or to Slack, Microsoft Teams, Discord, Telegram, [ntfy](../../templates/ntfy/) and other services. Its charts reach back 30 days.
 
 Datadog monitors can watch any metric, log or trace, and Enterprise adds machine-learning alerts. Paid plans keep metrics for 15 months. It also has iPhone and Android apps for dashboards, monitors and on-call; Beszel's dashboard works in a phone's browser.
 

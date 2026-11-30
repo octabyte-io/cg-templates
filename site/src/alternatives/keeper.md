@@ -17,3 +17,5 @@ faq:
 Keeper is a password manager from Keeper Security for people and businesses, with apps for every platform, shared folders and an admin console with single sign-on and compliance features on its business plans.
 
 People look for an alternative because each person on a business plan is another subscription, and the vault lives in Keeper's cloud. Psono gives a team shared, encrypted folders with fine-grained rights, autofill and apps on its own server, and its Community Edition has no fee per person. It takes a little more setup than a cloud service, and the business features such as single sign-on are in its paid edition.
+
+To weigh Psono against Vaultwarden, Passbolt and TeamPass, see [the best self-hosted password managers compared](../../guides/best-self-hosted-password-managers/).

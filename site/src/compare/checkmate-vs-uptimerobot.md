@@ -100,4 +100,4 @@ UptimeRobot covers HTTP, keyword, ping and port checks on every plan, and adds A
 
 UptimeRobot sends email, text messages, voice calls and push alerts to its phone apps, and connects to Slack, Microsoft Teams, Telegram, Discord, PagerDuty, Zapier, webhooks and others; webhooks, Zapier and PagerDuty need Team. Login seats for colleagues, status page subscribers and status pages without UptimeRobot branding also start at Team.
 
-Checkmate sends alerts to email, Slack, Microsoft Teams, Discord, Telegram, SMS through Twilio, PagerDuty, Matrix, Rocket.Chat, Pushover, ntfy, SignalGrid and webhooks. Each outage opens an incident, and you can publish branded status pages with five themes and your own address. Colleagues get their own logins as admins or users, at no extra cost.
+Checkmate sends alerts to email, Slack, Microsoft Teams, Discord, Telegram, SMS through Twilio, PagerDuty, Matrix, Rocket.Chat, Pushover, [ntfy](../../templates/ntfy/), SignalGrid and webhooks. Each outage opens an incident, and you can publish branded status pages with five themes and your own address. Colleagues get their own logins as admins or users, at no extra cost.

@@ -27,7 +27,7 @@ switching:
   different:
     - It is a community project, not made or supported by Bitwarden
     - You are responsible for keeping the server and its backups safe
-    - Some business features, such as directory sync, are not available
+    - Single sign-on works only through OpenID Connect, and each person still needs a master password
 faq:
   - q: Is Vaultwarden free?
     a: Yes. Vaultwarden is free, open-source software, and the Bitwarden apps it works with are free too, so you pay only for hosting. There is no per-user fee.

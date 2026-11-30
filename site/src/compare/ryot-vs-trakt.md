@@ -82,7 +82,7 @@ Ryot runs on a server you choose, with its own database, so your history and wor
 
 Trakt is built for films and TV shows: watched history, a watchlist, an Up Next list of episodes, a calendar of new episodes, trending titles and where to stream them.
 
-Ryot covers films and shows too, with a watchlist, a release calendar and notifications on Discord, ntfy or another service when something you follow comes out. It also tracks anime, manga, books, audiobooks, podcasts, music and video games, and it logs gym workouts with sets, reps, rest timers and over 800 exercises, plus body measurements on a graph.
+Ryot covers films and shows too, with a watchlist, a release calendar and notifications on Discord, [ntfy](../../templates/ntfy/) or another service when something you follow comes out. It also tracks anime, manga, books, audiobooks, podcasts, music and video games, and it logs gym workouts with sets, reps, rest timers and over 800 exercises, plus body measurements on a graph.
 
 ### What Trakt has that Ryot lacks
 

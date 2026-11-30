@@ -84,7 +84,7 @@ Kept has no plans and no prices, and every feature is in the free version. Your 
 
 Both tools are built around labels you scan. Sortly scans QR codes and barcodes in its apps, with unlimited label creation on paid plans, low-stock and date-based alerts, check-in and check-out, pick lists and reports.
 
-Kept prints QR labels on label-printer rolls or office sheets, and its scan sessions let you count, pack or move a shelf in one go. You set a minimum for things you run out of, and Kept reminds you about low stock, warranties, services and loans by email, push, ntfy, Telegram or a calendar feed. Lending is built in: you record who borrowed what and when it is due back, and borrowers need no account.
+Kept prints QR labels on label-printer rolls or office sheets, and its scan sessions let you count, pack or move a shelf in one go. You set a minimum for things you run out of, and Kept reminds you about low stock, warranties, services and loans by email, push, [ntfy](../../templates/ntfy/), Telegram or a calendar feed. Lending is built in: you record who borrowed what and when it is due back, and borrowers need no account.
 
 Kept is made for belongings and household or office stock. It has no purchase orders, suppliers or sales, which Sortly adds with its Ultra plan.
 

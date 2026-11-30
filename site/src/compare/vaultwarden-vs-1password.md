@@ -58,6 +58,8 @@ faq:
   - q: Is Vaultwarden as secure as 1Password?
     a: "Both Vaultwarden and 1Password encrypt your vault on your own device before it reaches the server, so the server holds only encrypted data. The difference is who runs that server: with Vaultwarden it is you, so keep it updated and backed up."
 sources:
+  - title: "Bitwarden Help: About Directory Connector"
+    url: https://bitwarden.com/help/directory-sync/
   - title: 1Password personal pricing
     url: https://1password.com/pricing/password-manager
   - title: 1Password business pricing
@@ -111,5 +113,5 @@ Vaultwarden supports Bitwarden organizations: put shared logins in collections a
 ### What 1Password has that Vaultwarden lacks
 
 - **A company behind it.** Vaultwarden is a community project and is not associated with Bitwarden, Inc. 1Password has its own support team.
-- **Directory sync and provisioning.** 1Password Business creates and removes users from your identity provider. Vaultwarden has no directory sync.
+- **Provisioning with nothing extra to run.** 1Password Business creates and removes users from your identity provider. Vaultwarden works with Bitwarden's Directory Connector, a separate app you install and run to sync users and groups from your directory.
 - **A managed service.** With 1Password, there is no server to run.

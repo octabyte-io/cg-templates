@@ -96,7 +96,7 @@ A self-hosted SolidPing checks from the server it runs on. SolidPing can spread 
 
 ### Incidents, on-call and alerts
 
-SolidPing groups related failures into one incident that your team can acknowledge, snooze and comment on. On-call rotas with cover swaps decide who is alerted, and escalation steps pass the alert on if nobody answers. Alerts go to Slack, Microsoft Teams, Discord, Telegram, email, PagerDuty, ntfy, Pushover and webhooks.
+SolidPing groups related failures into one incident that your team can acknowledge, snooze and comment on. On-call rotas with cover swaps decide who is alerted, and escalation steps pass the alert on if nobody answers. Alerts go to Slack, Microsoft Teams, Discord, Telegram, email, PagerDuty, [ntfy](../../templates/ntfy/), Pushover and webhooks.
 
 UptimeRobot alerts by email, text, voice call and push to its phone apps, and through Slack, Microsoft Teams, Discord, Telegram, Mattermost, Google Chat, webhooks and Zapier. For rotas and escalation, it hands alerts to tools such as PagerDuty, Zenduty or iLert.
 
