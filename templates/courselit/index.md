@@ -42,14 +42,63 @@ faq:
     a: Yes, if you want to sell courses from your own website without a monthly plan. CourseLit covers courses, quizzes, certificates, sales pages and checkout, but it has no phone app and its email and community features are still in beta.
   - q: How do I sign in to CourseLit the first time?
     a: You sign in with a one-time code sent by email, not a password. The admin email address is set when CourseLit is installed; enter it on the login page and type the code you receive to reach the dashboard.
+  - q: How do I self-host CourseLit?
+    a: "With Cloudgate, you pick CourseLit from the catalogue, enter the admin email and your email server details, and install. Cloudgate sets up CourseLit, its email service, MongoDB and Redis on your server and gives it a secure web address. Then sign in at /login with the code CourseLit emails you, and set up backups of its database and secret keys before you rely on it."
+  - q: How do I back up self-hosted CourseLit?
+    a: "Back up its MongoDB volume (courselit-mongo-data), which holds your school, courses, users and sales, together with its Redis volume, and keep a copy of the MONGO_PASSWORD, AUTH_SECRET, COURSELIT_JWT_SECRET and PIXEL_SIGNING_SECRET variables. CourseLit has no backup guide of its own. In Cloudgate, a whole-stack backup on the stack's Volume backups tab copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back together."
+  - q: How do I update self-hosted CourseLit safely?
+    a: "Read the release notes for every version between yours and the new one, back up the volumes, then change both CourseLit image tags, the app and the queue, to the same version in the stack's compose file and deploy. CourseLit has no upgrade guide, and some of its database changes ship as scripts the container does not run, so check the release notes before a big jump."
   - q: Can I upload videos and files to CourseLit?
     a: Yes, once you set up MediaLit, CourseLit's separate file service, with S3-compatible storage or a MediaLit cloud key. Cloudgate's install does not include it, so until then you can build text lessons, quizzes, pages and emails and embed videos hosted elsewhere.
   - q: Which payment providers does CourseLit work with?
     a: CourseLit works with Stripe, Razorpay and Lemon Squeezy, one at a time. You connect your own account, so students' payments go straight to you, for one-off prices or subscriptions.
   - q: Can I move my courses from Teachable, Thinkific or Podia?
-    a: No, CourseLit has no import tool for other course platforms, so you recreate your courses and upload your videos again. It can import SCORM packages made with tools such as Articulate Rise or iSpring.
+    a: No, CourseLit has no import tool for other course platforms, so you recreate your courses and upload your videos again. It can import SCORM packages made with tools such as Articulate Rise or iSpring once MediaLit, its file service, is set up.
   - q: Can students take courses on their phones?
     a: Yes, in the phone's web browser. CourseLit has no phone or tablet app, but the course viewer and your school's website work on small screens.
+afterDeploy:
+  lede: "To self-host CourseLit with Cloudgate, deploy the template with your admin email and email server details, then open /login at CourseLit's new address and sign in with the one-time code it emails you. After that, back up its MongoDB database and secret keys, and update both CourseLit images together."
+  signIn: |
+    Open `/login` at CourseLit's address as soon as the deploy finishes and enter the **admin email** you chose at setup. CourseLit has no passwords: it emails a one-time code, and that address is the school's super admin. Then open `/dashboard` to set up your school.
+
+    Then lock it down:
+
+    - **The admin is set once.** CourseLit makes the `SUPER_ADMIN_EMAIL` address the admin only the first time it starts; changing that variable later does not move the admin role.
+    - **Protect the admin mailbox.** Every sign-in is a code sent by email, and CourseLit's docs describe no two-factor setting, so whoever can read that inbox can sign in to your school. Turn on two-factor sign-in at your email provider.
+    - **Give each person their own account** instead of sharing yours. Have them sign in once, then open them from your school's users list and tick only the [permissions](https://docs.courselit.app/users/permissions) they need, such as **Manage products** or **Manage blog**. The owner's permissions cannot be changed.
+    - **Block someone** by turning off **Account active** on their user page; they can no longer get a sign-in code.
+  domain: |
+    CourseLit's web pages follow whatever address they are opened on, but its background email service builds the links in your emails (notification emails, drip and sequence emails, unsubscribe links and the open and click tracking links) from the `APP_HOST` variable, which Cloudgate fills in once, at setup. If you add or change the domain later (see [using your own domain](/guides/use-your-own-domain/)), set `APP_HOST` on the stack's **Variables** tab to the new host name alone, such as `learn.example.com`, and deploy again. Links in emails sent before the change still point to the old address.
+  backup: |
+    CourseLit's docs have no backup page, so this list comes from the template's compose file. The data that matters is in one volume, plus four variables:
+
+    - **`courselit-mongo-data`**, the MongoDB database: your school, its pages, products and lessons, users, sales and emails.
+    - **`courselit-redis-data`**, Redis, holding the email service's queue of jobs. **`courselit-cache`** holds only a cache.
+    - **`MONGO_PASSWORD`** on the stack's **Variables** tab. MongoDB creates its user with this password only when it first creates the database, so a restored database still expects the old one.
+    - **`AUTH_SECRET`**, which secures sign-in sessions, **`COURSELIT_JWT_SECRET`**, which the app and its email service share, and **`PIXEL_SIGNING_SECRET`**, which signs the tracking links in your emails. Keep a copy of all four with your backups, along with your email server details.
+
+    This template has no file uploads (they need CourseLit's separate MediaLit service), so there are no uploaded files to back up. If you add MediaLit, its files live in your S3 bucket, not on this server.
+
+    To copy every volume from the same moment, open the stack's **Volume backups** tab, choose **Add a backup** and keep **The whole stack**. It copies every volume to your S3-compatible storage on the schedule you set, and stops the stack for the copy because CourseLit runs a MongoDB database. **Restore** on that backup puts every volume back together. [How backups work for apps you run with Cloudgate](/guides/backup-and-restore/) has the steps, and Cloudgate's user guide explains each field in [back up a whole Compose stack](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack) and [restore a moment of a whole-stack backup](https://cloudgate.octabyte.io/docs/guide/backups#restore-a-moment-of-a-whole-stack-backup).
+  upgrade: |
+    The template pins exact versions in its compose file: `codelit/courselit-app:v0.74.6` for the school and `codelit/courselit-queue:v0.74.6` for its email service, at the time of writing. CourseLit publishes no upgrade guide. To upgrade:
+
+    1. Read the [release notes](https://github.com/codelitdev/courselit/releases) for the versions between yours and the new one. CourseLit ships some database changes as one-off scripts in the `apps/web/.migrations` folder of its repository, which the container does not run for you; if a new script appeared since your version, ask in CourseLit's [Discord](https://discord.com/invite/GR4bQsN) before you upgrade.
+    2. Back up the volumes (press **Run now** on the stack's whole-stack backup), so you can go back if the new version misbehaves.
+    3. Change **both** image tags to the same new version in the stack's **Compose file** and **Deploy**. Keep a pinned version rather than `latest`.
+  sources:
+    - title: "CourseLit: Self hosting guide"
+      url: https://docs.courselit.app/self-hosting/self-host
+    - title: "CourseLit: User permissions"
+      url: https://docs.courselit.app/users/permissions
+    - title: "CourseLit: Manage users"
+      url: https://docs.courselit.app/users/manage
+    - title: "CourseLit: Source code and docker-compose.yml"
+      url: https://github.com/codelitdev/courselit
+    - title: "CourseLit: Releases"
+      url: https://github.com/codelitdev/courselit/releases
+    - title: "Docker Official Image: mongo (initialisation variables)"
+      url: https://hub.docker.com/_/mongo
 screenshots:
   - src: screenshots/products-dashboard.webp
     alt: "The CourseLit dashboard for a demo school, showing the Products page with an example course card listing sales and 161 customers, and a sidebar with Overview, Products, Communities, Blogs, Pages, Users, Mails and Settings"

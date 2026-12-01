@@ -112,4 +112,4 @@ Many apps can export their content in a portable form: workflows as JSON, docume
 
 ## Back up before every upgrade
 
-Many apps change their database the first time a new version starts, and going back to the old image does not undo that. Press **Run now** on the stack's whole-stack backup just before the upgrade, and that copy is the way back. Each app's page in this catalogue says what to check before its upgrades, for example [n8n](/templates/n8n/), [Outline](/templates/outline/), [Plausible](/templates/plausible/), [Mattermost](/templates/mattermost/) and [listmonk](/templates/listmonk/).
+Many apps change their database the first time a new version starts, and going back to the old image does not undo that. Press **Run now** on the stack's whole-stack backup just before the upgrade, and that copy is the way back. Each app's page in this catalogue says what to check before its upgrades, for example [n8n](/templates/n8n/), [Outline](/templates/outline/), [Plausible](/templates/plausible/), [Mattermost](/templates/mattermost/), [listmonk](/templates/listmonk/), [Ghost](/templates/ghost/), [CourseLit](/templates/courselit/) and [Didacta](/templates/didacta/).
