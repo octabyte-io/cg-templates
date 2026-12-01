@@ -76,9 +76,9 @@ user guide's [back up a whole Compose stack](https://cloudgate.octabyte.io/docs/
 | 3 | Plausible Analytics | `plausible` | Popular swap | 2 | done |
 | 4 | Mattermost | `mattermost` | Popular swap | 3 | done |
 | 5 | listmonk | `listmonk` | Popular swap | 2 | done |
-| 6 | Ghost | `ghost` | Alternatives or compare page | 7 | in PR #NEW |
-| 7 | CourseLit | `courselit` | Alternatives or compare page | 6 | in PR #NEW |
-| 8 | Didacta | `didacta` | Alternatives or compare page | 6 | in PR #NEW |
+| 6 | Ghost | `ghost` | Alternatives or compare page | 7 | in PR #109 |
+| 7 | CourseLit | `courselit` | Alternatives or compare page | 6 | in PR #109 |
+| 8 | Didacta | `didacta` | Alternatives or compare page | 6 | in PR #109 |
 | 9 | Directus | `directus` | Alternatives or compare page | 6 | todo |
 | 10 | Enonic XP | `enonic-xp` | Alternatives or compare page | 6 | todo |
 | 11 | GLPI | `glpi` | Alternatives or compare page | 6 | todo |
