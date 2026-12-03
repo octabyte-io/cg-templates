@@ -1,7 +1,7 @@
 ---
 apps:
   bolt-diy:
-    fit: "Does the same job of turning a chat into a working web app, with the AI model you choose and your own API key. It is more hands-on than Lovable: you see the code, files and a terminal, and there is no hosting, so you deploy with your own Netlify, Vercel, GitHub or GitLab account. It suits developers and technical owners better than people who never want to see code."
+    fit: "It does the same job of turning a chat into a working web app, with the AI model you choose and your own API key. It is more hands-on than Lovable: you see the code, files and a terminal, and there is no hosting, so you deploy with your own Netlify, Vercel, GitHub or GitLab account. It suits developers and technical owners better than people who never want to see code."
     import: partly
 moving: |
   There is no import tool, and your Lovable chats do not carry over, but the code does. Connect your Lovable project to GitHub, or download its code. Sign in to bolt.diy with the username admin and the password Cloudgate generates, pick an AI provider and paste your API key. Then use Clone a repo, Import ZIP or Import Folder, and keep building with prompts. If your app uses Supabase, connect it in bolt.diy's settings. Projects are stored in your browser, so push them to GitHub to back them up, and connect your own hosting account to deploy.

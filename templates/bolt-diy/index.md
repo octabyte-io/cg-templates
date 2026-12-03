@@ -39,6 +39,8 @@ faq:
     a: Yes, if you are happy to bring your own AI key and host the finished apps elsewhere. bolt.diy is the open-source, community-run version of Bolt.new from StackBlitz, with the same chat, editor and in-browser preview. It has no hosting, custom domains or team accounts, and you pay your AI provider directly instead of buying Bolt.new tokens.
   - q: Is bolt.diy a good self-hosted alternative to Lovable?
     a: Yes, for people comfortable looking at code. bolt.diy builds full web apps from a chat like Lovable does, with your choice of AI model and a code editor and terminal in view. Lovable is more polished for non-technical users and hosts your apps for you; with bolt.diy you deploy them to Netlify, Vercel or GitHub yourself.
+  - q: Can I move my projects from Bolt.new, Lovable or v0 to bolt.diy?
+    a: Yes, the code, though not the chats; there is no import tool. Download the project as a ZIP or push it to GitHub, then use Import ZIP, Import Folder or Clone a repo in bolt.diy and keep building with prompts.
   - q: Can I use bolt.diy for client or commercial work?
     a: Yes for prototypes, but check the licence before production use. bolt.diy itself is MIT licensed, but it runs code with StackBlitz WebContainers, and StackBlitz requires a commercial licence for production use of WebContainers in a for-profit setting, such as serving customers or employees.
   - q: How do I sign in to bolt.diy the first time?
@@ -54,7 +56,7 @@ screenshots:
   - src: screenshots/code-editor.webp
     alt: "The same bakery project in the bolt.diy Code tab: a file tree with src/main.js, src/style.css, index.html and package.json, src/main.js open with highlighted code, Export and Sync menus above, a terminal below and the chat with the setup steps on the left"
     caption: "Every file the AI writes is open to read and edit, with a terminal below."
-  - src: screenshots/ai-providers.webp
+  - src: screenshots/providers.webp
     alt: "bolt.diy Settings on the Cloud Providers page: a grid of AI providers with on and off switches, including Amazon Bedrock, Anthropic, Cerebras, Cohere, DeepSeek, Fireworks, GitHub, Google, Groq, Hugging Face, Hyperbolic, Mistral, Moonshot, OpenAI, OpenRouter and Perplexity, with Anthropic, Google, OpenAI and OpenRouter turned on; a sidebar lists Local Providers, Connectors, MCP Servers and other settings"
     caption: "Turn on the AI providers you want and add your own keys."
   - src: screenshots/start-screen.webp

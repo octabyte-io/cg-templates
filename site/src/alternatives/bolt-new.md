@@ -6,8 +6,8 @@ apps:
 moving: |
   There is no import tool, and your Bolt.new chats do not carry over, but the code does. Download each project from Bolt.new as a ZIP or push it to GitHub. Sign in to bolt.diy with the username admin and the password Cloudgate generates, pick an AI provider and paste your API key, or point it at a local model through Ollama or LM Studio. Then bring the code in with Import ZIP, Import Folder or Clone a repo and keep prompting from there. Projects are stored in your browser, so export them as a ZIP or push them to GitHub to back them up, and connect your own Netlify, Vercel, GitHub or GitLab token to deploy.
 faq:
-  - q: "Is bolt.diy the same as Bolt.new?"
-    a: "Not quite. bolt.diy is the open-source, community-run version of Bolt from the same StackBlitz origin; Bolt.new is StackBlitz's hosted product with accounts, hosting and custom domains. bolt.diy lets you choose the AI model and pay that provider directly."
+  - q: "What does Bolt.new do that bolt.diy doesn't?"
+    a: "Bolt.new hosts the apps you build, with custom domains, and keeps projects in your account with team plans. bolt.diy has no hosting: you deploy to Netlify, Vercel, GitHub or GitLab yourself, and projects stay in each person's browser. bolt.diy is also in maintenance mode, with fixes but no new features planned."
   - q: "Can I move my Bolt.new projects to bolt.diy?"
     a: "Yes, the code, though not the chats. Download a project from Bolt.new as a ZIP or push it to GitHub, then use Import ZIP or Clone a repo in bolt.diy."
   - q: "Can bolt.diy use a local AI model?"
