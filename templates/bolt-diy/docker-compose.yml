@@ -1,0 +1,54 @@
+# From the official docker-compose.yaml (stackblitz-labs/bolt.diy v1.0.3,
+# its "app-prebuild" service), with the published image pinned. The host port
+# and the build-from-source services are left out.
+services:
+  # bolt.diy has no accounts or sign-in: anyone with the address could use it
+  # and spend the AI credits of any keys set on the server. This proxy asks
+  # for the username "admin" and the generated password first.
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    # Caddy needs a bcrypt hash of the password; make it at each start.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - export BASIC_AUTH_HASH="$$(caddy hash-password --plaintext "$$ADMIN_PASSWORD")" && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ../files/Caddyfile.txt:/etc/caddy/Caddyfile:ro
+    depends_on:
+      bolt-diy:
+        condition: service_healthy
+
+  bolt-diy:
+    # The image runs the built app with Vite's preview server
+    # ("pnpm run dockerstart") on port 5173. Chats, projects and API keys
+    # typed in the app live in each visitor's browser, so there is no data
+    # volume.
+    image: ghcr.io/stackblitz-labs/bolt.diy:v1.0.3
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "5173"
+      RUNNING_IN_DOCKER: "true"
+      VITE_LOG_LEVEL: info
+      DEFAULT_NUM_CTX: "32768"
+      # The preview server answers only the host names it is told about.
+      __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: ${APP_HOST}
+      # AI provider keys are optional: each person can paste their own keys
+      # in the app's settings instead. A key set here is used for everyone
+      # who can sign in. More providers are listed in the project's
+      # .env.example (e.g. DEEPSEEK_API_KEY, MISTRAL_API_KEY, XAI_API_KEY).
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPEN_ROUTER_API_KEY: ${OPEN_ROUTER_API_KEY:-}
+      OLLAMA_API_BASE_URL: ${OLLAMA_API_BASE_URL:-}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:5173/ || exit 1"]
+      interval: 15s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
