@@ -1,0 +1,21 @@
+name: code-server
+description: "code-server is self-hosted VS Code in the browser: write, run and debug code on your own server from any device, instead of a paid cloud dev environment."
+version: "4.146.0"
+tags: [vs code in the browser, self-hosted ide, browser ide, cloud ide, github codespaces alternative, gitpod alternative, aws cloud9 alternative]
+links:
+  website: https://coder.com/code-server
+  docs: https://coder.com/docs/code-server
+  source: https://github.com/coder/code-server
+cloudgate: "0.3.11"
+compose: app
+# code-server asks for at least 1 GB of memory and 2 CPU cores; extensions and
+# language servers need more for real work.
+size: medium
+inputs:
+  # code-server has a single login: one password, no user name. Cloudgate
+  # creates it; it is shown afterwards on the app's variables page.
+  PASSWORD: { generate: password }
+signIn:
+  password: PASSWORD
+domains:
+  - { service: code-server, port: 8080 }
