@@ -4,7 +4,7 @@ apps:
     fit: "Does ChatPDF's job: upload PDFs, ask questions and get answers that cite their sources, which open in a built-in PDF viewer with the passage highlighted and a relevance score. It asks across several documents at once, has user accounts with private and shared collections, and works with the AI provider you choose or a local model. It needs your own AI key or model and some setup, and Word files need its larger full image."
     import: no
 moving: |
-  There is nothing to import: keep the original files you uploaded to ChatPDF and upload them again. Sign in to Kotaemon as admin, then in Resources add an AI model, either an API key from a provider such as OpenAI, Groq or Cohere or a local model through Ollama, and an embedding model. Upload your PDFs in the Files tab, into a private or shared collection, and start asking questions. Add accounts for the people who will use it, so each person has their own chats and files.
+  There is nothing to import: keep the original files you uploaded to ChatPDF and upload them again. Sign in to Kotaemon as admin, then in Resources add an AI model, either an API key from a provider such as OpenAI, Groq or Cohere or a local model through [Ollama](../../templates/ollama/), and an embedding model. Upload your PDFs in the Files tab, into a private or shared collection, and start asking questions. Add accounts for the people who will use it, so each person has their own chats and files.
 faq:
   - q: "Does Kotaemon limit how many documents I can use?"
     a: "No. Kotaemon has no daily or monthly document limit of its own; the limits are your server's disk space and what your AI provider charges."

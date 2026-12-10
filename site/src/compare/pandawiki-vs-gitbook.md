@@ -94,7 +94,7 @@ On top of any PandaWiki edition you pay for the server and for the AI models you
 
 ### AI answers from your documents
 
-PandaWiki is built around AI. Visitors type a question and get an answer written from your published documents, and the same answers can go into a chat widget on your website or a bot in Feishu, DingTalk, WeCom or Discord. You choose the models: an online service or one you run on your own hardware with Ollama.
+PandaWiki is built around AI. Visitors type a question and get an answer written from your published documents, and the same answers can go into a chat widget on your website or a bot in Feishu, DingTalk, WeCom or Discord. You choose the models: an online service or one you run on your own hardware with [Ollama](../../templates/ollama/).
 
 GitBook's AI assistant answers readers from your docs on Essential, adds a chat mode on Ultimate, and uses AI credits. Overage is charged at $0.01 per credit.
 

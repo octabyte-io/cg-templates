@@ -85,7 +85,7 @@ PrivateGPT has no licence fee and, as Cloudgate installs it, no AI bill either, 
 
 ### Privacy: your server or Google's cloud
 
-NotebookLM stores your sources in Google's cloud and answers with Gemini. PrivateGPT sends each question to an AI model server, Ollama, running beside it on the same machine, so documents and questions stay there. That is the main reason to choose it.
+NotebookLM stores your sources in Google's cloud and answers with Gemini. PrivateGPT sends each question to an AI model server, [Ollama](../../templates/ollama/), running beside it on the same machine, so documents and questions stay there. That is the main reason to choose it.
 
 ### Answers and citations
 

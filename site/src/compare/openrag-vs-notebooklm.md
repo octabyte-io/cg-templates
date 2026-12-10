@@ -91,7 +91,7 @@ Out of the box everyone shares one password and sees every document. With Google
 
 ### Your AI, and a pipeline you can change
 
-NotebookLM uses Google's Gemini models and decides how sources are read. OpenRAG works with OpenAI, IBM watsonx.ai or your own Ollama server, with Anthropic as a chat model only. It is built on three open-source projects: Docling reads files, OpenSearch stores and searches them, and Langflow runs the chat. In Langflow's visual editor you can swap the model, rewrite instructions or add steps by drag and drop.
+NotebookLM uses Google's Gemini models and decides how sources are read. OpenRAG works with OpenAI, IBM watsonx.ai or your own [Ollama](../../templates/ollama/) server, with Anthropic as a chat model only. It is built on three open-source projects: Docling reads files, OpenSearch stores and searches them, and Langflow runs the chat. In Langflow's visual editor you can swap the model, rewrite instructions or add steps by drag and drop.
 
 ### What NotebookLM has that OpenRAG lacks
 

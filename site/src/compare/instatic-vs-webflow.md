@@ -81,7 +81,7 @@ As of November 2026, Webflow charges per site, in US dollars:
 
 Workspace plans for teams are separate: Core is $19 a month billed yearly and adds code export, and extra full seats are $39 a month each, billed yearly.
 
-Instatic has no plans, seats or fee per site. Your cost is the server. The optional AI assistant uses your own key for Claude, OpenAI or OpenRouter, or a free model you run with Ollama.
+Instatic has no plans, seats or fee per site. Your cost is the server. The optional AI assistant uses your own key for Claude, OpenAI or OpenRouter, or a free model you run with [Ollama](../../templates/ollama/).
 
 ### Visual design on a canvas
 

@@ -1,0 +1,30 @@
+name: NewsNow
+description: "NewsNow is a self-hosted news page that shows trending headlines from Weibo, Zhihu, Hacker News, GitHub and 40+ other sources side by side."
+version: "v0.0.41"
+tags: [tophub alternative, news aggregator, trending news, real-time headlines, hot list, self-hosted news dashboard]
+links:
+  website: https://newsnow.busiyi.world
+  docs: https://github.com/newsnext/newsnow#readme
+  source: https://github.com/newsnext/newsnow
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  # Signs the sign-in tokens used for GitHub login. Changing it signs everyone out.
+  JWT_SECRET: { generate: hex }
+  # GitHub login is optional: without it NewsNow works for everyone with no
+  # accounts, and your column layout is kept in the browser. With a GitHub
+  # OAuth app (callback <your address>/api/oauth/github) people can sign in
+  # and sync their layout between devices.
+  G_CLIENT_ID:
+    ask:
+      label: GitHub OAuth client ID
+      description: Optional. Lets people sign in with GitHub to sync their layout. You can add it later on the app's variables page.
+      required: false
+  G_CLIENT_SECRET:
+    ask:
+      label: GitHub OAuth client secret
+      secret: true
+      required: false
+domains:
+  - { service: newsnow, port: 4444 }

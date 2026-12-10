@@ -1,0 +1,21 @@
+name: Tautulli
+description: "Self-hosted Tautulli monitors your Plex server: see who is streaming what, keep a watch history, view statistics and get alerts about plays and new media."
+version: "2.19.2"
+tags: [tautulli, plex statistics, plex watch history, plex monitoring, plex notifications, plex newsletter]
+links:
+  website: https://tautulli.com
+  docs: https://docs.tautulli.com
+  source: https://github.com/Tautulli/Tautulli
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # Set as the admin login's password before Tautulli's first start.
+  ADMIN_PASSWORD: { generate: password }
+  # The public address, used in links Tautulli puts in newsletters and notifications.
+  BASE_URL: { value: "{{domains.tautulli.url}}" }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: tautulli, port: 8181 }

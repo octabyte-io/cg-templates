@@ -1,0 +1,28 @@
+name: Buzz
+description: "Self-hosted Buzz by Block: an open-source team workspace where people and AI agents share channels, threads, DMs and workflows, in place of Slack."
+version: "0.3.0"
+tags: [slack alternative, team chat, ai agents, self-hosted workspace, nostr, open source chat]
+links:
+  website: https://buzz.xyz
+  docs: https://github.com/block/buzz/tree/main/deploy/compose
+  source: https://github.com/block/buzz
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  RELAY_URL: { value: "wss://{{domains.buzz-relay.host}}" }
+  BUZZ_PUBLIC_URL: { value: "{{domains.buzz-relay.url}}" }
+  BUZZ_DOMAIN: { value: "{{domains.buzz-relay.host}}" }
+  RELAY_OWNER_PUBKEY:
+    ask:
+      label: Owner public key (hex)
+      description: Your Nostr public key as 64 hexadecimal characters. It becomes the relay's owner, the one account that can let other people in.
+      pattern: "[0-9a-fA-F]{64}"
+  BUZZ_RELAY_PRIVATE_KEY: { generate: hex }
+  BUZZ_GIT_HOOK_HMAC_SECRET: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+  REDIS_PASSWORD: { generate: password }
+  S3_ACCESS_KEY: { generate: password }
+  S3_SECRET_KEY: { generate: password }
+domains:
+  - { service: buzz-relay, port: 3000 }

@@ -9,7 +9,7 @@ apps:
 moving: |
   DeepL keeps nothing you need to bring over, so moving is about where your text goes. Install LibreTranslate with the languages you use, then connect the tools that offer a LibreTranslate option to your web address and API key. Code written for DeepL's API needs changing, because LibreTranslate's requests are different. Many teams keep DeepL for text that is published or sent to customers and use LibreTranslate for everything else, such as reading incoming messages or translating internal notes.
 
-  For PDFs with formulas, use PDFMathTranslate alongside either: upload the paper or paste its link, pick the languages and a translation service, and download the translated and bilingual PDFs. To keep DeepL's quality, choose DeepL and paste your DeepL API key; to keep the text private, choose a model you run yourself, such as one served by Ollama, because the default Google service sends the text to Google.
+  For PDFs with formulas, use PDFMathTranslate alongside either: upload the paper or paste its link, pick the languages and a translation service, and download the translated and bilingual PDFs. To keep DeepL's quality, choose DeepL and paste your DeepL API key; to keep the text private, choose a model you run yourself, such as one served by [Ollama](../../templates/ollama/), because the default Google service sends the text to Google.
 faq:
   - q: "Should I keep DeepL for some texts?"
     a: "Often, yes. LibreTranslate is good enough to understand a message or draft a reply, but DeepL is more fluent. Use LibreTranslate for high volumes and private text, and DeepL, or a person, for text you publish."

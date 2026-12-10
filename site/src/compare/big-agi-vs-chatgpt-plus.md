@@ -75,7 +75,7 @@ big-AGI has no subscription and no licence fee. You pay for the server it runs o
 
 ChatGPT Plus gives you OpenAI's own models, including its reasoning models, with higher limits than the free plan.
 
-big-AGI is a chat window for many companies' models. Its makers say it works with hundreds of models from more than 20 providers, including OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, xAI and OpenRouter. It also talks to models on your own computer through Ollama, LM Studio or LocalAI. Beam sends one question to several models at once, shows the answers side by side and merges the best parts.
+big-AGI is a chat window for many companies' models. Its makers say it works with hundreds of models from more than 20 providers, including OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, xAI and OpenRouter. It also talks to models on your own computer through [Ollama](../../templates/ollama/), LM Studio or [LocalAI](../../templates/localai/). Beam sends one question to several models at once, shows the answers side by side and merges the best parts.
 
 ### What ChatGPT Plus has that big-AGI lacks
 

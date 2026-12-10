@@ -1,0 +1,27 @@
+# Runs once at each start, before Bazarr (see docker-compose.yml).
+# On the first start Bazarr has no settings file yet, so it would open without a
+# login. This writes a settings file that turns on Bazarr's own login form for
+# the user "admin" with the generated password. Bazarr fills in every other
+# setting with its defaults when it starts. Later starts find the file and
+# change nothing, so a password changed in Bazarr's settings is kept.
+import hashlib
+import os
+
+config_dir = "/config/config"
+config_file = os.path.join(config_dir, "config.yaml")
+
+if os.path.exists(config_file) or os.path.exists(os.path.join(config_dir, "config.ini")):
+    print("Bazarr settings already exist; nothing to do.")
+else:
+    password = os.environ["ADMIN_PASSWORD"]
+    # Bazarr stores the MD5 hash of the password and compares hashes at sign-in.
+    password_hash = hashlib.md5(password.encode("utf-8")).hexdigest()
+    os.makedirs(config_dir, exist_ok=True)
+    with open(config_file, "w") as f:
+        f.write("auth:\n")
+        f.write("  type: form\n")
+        f.write("  username: admin\n")
+        f.write(f"  password: '{password_hash}'\n")
+    for path in ("/config", config_dir, config_file):
+        os.chown(path, 1000, 1000)
+    print("Wrote Bazarr settings with the login form turned on.")

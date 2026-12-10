@@ -94,7 +94,7 @@ Self-hosted Presenton has no licence fee and no seat price. Your costs are the s
 
 Gamma includes its AI. Each generation uses credits, metered per slide and per image, and you can buy more when you run out.
 
-Presenton has no AI of its own. You connect a text provider such as OpenAI, Google Gemini, Anthropic, Azure OpenAI, Amazon Bedrock or OpenRouter, or a local model through Ollama or LM Studio, and an image source such as Pexels, Pixabay or an image model. Your files stay on your server, but the text you send goes to the provider you pick.
+Presenton has no AI of its own. You connect a text provider such as OpenAI, Google Gemini, Anthropic, Azure OpenAI, Amazon Bedrock or OpenRouter, or a local model through [Ollama](../../templates/ollama/) or LM Studio, and an image source such as Pexels, Pixabay or an image model. Your files stay on your server, but the text you send goes to the provider you pick.
 
 ### Decks, pages and sharing
 

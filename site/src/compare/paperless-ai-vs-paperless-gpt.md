@@ -91,7 +91,7 @@ Paperless-AI 4.0, the version Cloudgate installs, uses the text Paperless-ngx ha
 
 ### AI providers, sign-in and server
 
-Paperless-AI works with OpenAI, Anthropic's Claude, Azure OpenAI, any OpenAI-compatible service, and Ollama. paperless-gpt works with OpenAI, Anthropic, Mistral, Google Gemini and Ollama, and with OpenAI-compatible services through a custom address.
+Paperless-AI works with OpenAI, Anthropic's Claude, Azure OpenAI, any OpenAI-compatible service, and [Ollama](../../templates/ollama/). paperless-gpt works with OpenAI, Anthropic, Mistral, Google Gemini and Ollama, and with OpenAI-compatible services through a custom address.
 
 Paperless-AI has its own account, created in a setup wizard on the first visit. Finish the wizard right after installing, because until the account exists anyone who reaches the address can run it. paperless-gpt has no sign-in of its own, and its makers warn against putting it on the internet unprotected, so Cloudgate puts a password prompt in front of it.
 

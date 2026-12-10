@@ -109,4 +109,4 @@ Linkwarden opens saved articles in a reader view, where you highlight in colour 
 
 Both have iPhone and Android apps. Linkwarden has extensions for Chrome, Edge, Firefox and Safari; Raindrop.io has them for Chrome, Safari, Firefox and Opera, and a desktop app. Raindrop.io's apps are more polished.
 
-Linkwarden can follow RSS feeds and save new articles into a collection, and suggests tags with AI if you connect a local Ollama model or your own provider key. Raindrop.io's AI assistant and AI suggestions are Pro features.
+Linkwarden can follow RSS feeds and save new articles into a collection, and suggests tags with AI if you connect a local [Ollama](../../templates/ollama/) model or your own provider key. Raindrop.io's AI assistant and AI suggestions are Pro features.

@@ -1,0 +1,44 @@
+services:
+  bazarr:
+    # Bazarr has no image of its own; its install docs point Docker users to
+    # LinuxServer.io's image, which tracks every Bazarr release.
+    image: lscr.io/linuxserver/bazarr:v1.6.2-ls376
+    restart: unless-stopped
+    depends_on:
+      bazarr-setup:
+        condition: service_completed_successfully
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: ${TIMEZONE:-Etc/UTC}
+    volumes:
+      # Bazarr's settings, database, logs and backups.
+      - bazarr-config:/config
+      # The movie and TV libraries Bazarr adds subtitles to, at the paths the
+      # image's docs use. Radarr and Sonarr must see the files at these paths too.
+      - bazarr-movies:/movies
+      - bazarr-tv:/tv
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:6767/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # Runs once at each start, before Bazarr (files/bazarr-setup.py.txt). On the
+  # first start it turns on Bazarr's login form for "admin" with the generated
+  # password; without it Bazarr opens to anyone. Later starts change nothing.
+  bazarr-setup:
+    image: lscr.io/linuxserver/bazarr:v1.6.2-ls376
+    restart: "no"
+    entrypoint: ["python3", "/bazarr-setup.py"]
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - bazarr-config:/config
+      - ../files/bazarr-setup.py.txt:/bazarr-setup.py:ro
+
+volumes:
+  bazarr-config:
+  bazarr-movies:
+  bazarr-tv:

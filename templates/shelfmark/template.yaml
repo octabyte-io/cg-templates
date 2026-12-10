@@ -1,0 +1,27 @@
+name: Shelfmark
+description: "Shelfmark is a self-hosted web app to search for e-books and audiobooks across the sources you set up, request them and send them to your library."
+version: "v1.8.0"
+tags: [self-hosted book downloader, audiobook downloader, book request system, calibre-web-automated book downloader, calibre-web companion, readarr alternative]
+links:
+  website: https://github.com/calibrain/shelfmark
+  docs: https://github.com/calibrain/shelfmark/tree/main/docs
+  source: https://github.com/calibrain/shelfmark
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # The password of the admin account "admin", created on the first start.
+  ADMIN_PASSWORD: { generate: password }
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: Used for dates and times in Shelfmark, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: shelfmark, port: 8084 }
+files:
+  - { path: shelfmark-setup.py.txt }

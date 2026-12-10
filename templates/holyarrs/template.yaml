@@ -1,0 +1,21 @@
+name: HolyArrs
+description: "HolyArrs is a self-hosted app that finds, requests and files your shows, films and music, doing the jobs of Sonarr, Radarr, Lidarr, Prowlarr and Seerr."
+version: "1.3.32"
+tags: [sonarr alternative, radarr alternative, overseerr alternative, all in one arr, arr stack, media automation, media requests]
+links:
+  website: https://holyarrs.com
+  docs: https://docs.holyarrs.com
+  source: https://github.com/HolyArrs/HolyArrs
+cloudgate: "0.3.11"
+compose: app
+size: small
+signIn:
+  firstVisit:
+    path: /
+    note: "Create the owner account; there is no default password, and the first person to open HolyArrs makes it."
+inputs:
+  # HolyArrs only answers host names it knows (IP addresses and localhost by
+  # default), so its own web address has to be allowed.
+  APP_HOST: { value: "{{domains.holyarrs.host}}" }
+domains:
+  - { service: holyarrs, port: 6262 }

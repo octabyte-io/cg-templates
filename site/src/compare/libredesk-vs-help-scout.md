@@ -99,7 +99,7 @@ Libredesk sets response-time targets and warns you before one is missed, sends a
 
 Help Scout's Docs knowledge base comes with every plan. Libredesk's help center is a searchable, multilingual knowledge base, still marked beta.
 
-Help Scout includes AI drafts and summaries on every plan. In Libredesk, AI is optional and in beta: connect a provider such as OpenAI, Anthropic or a local Ollama model to draft replies, summarize conversations and let an assistant answer chat from your help center.
+Help Scout includes AI drafts and summaries on every plan. In Libredesk, AI is optional and in beta: connect a provider such as OpenAI, Anthropic or a local [Ollama](../../templates/ollama/) model to draft replies, summarize conversations and let an assistant answer chat from your help center.
 
 ### Apps, integrations and hosting
 

@@ -1,0 +1,18 @@
+name: Infisical
+description: "Self-hosted Infisical, the open-core secrets manager: keep API keys, passwords and app settings encrypted in one place and sync them to your apps."
+version: "v0.167.23"
+tags: [secrets manager, self-hosted infisical, doppler alternative, hashicorp vault alternative, secrets management, environment variables]
+links:
+  website: https://infisical.com
+  docs: https://infisical.com/docs/self-hosting/overview
+  source: https://github.com/Infisical/infisical
+cloudgate: 0.1.0
+compose: app
+size: large
+inputs:
+  SITE_URL: { value: "{{domains.infisical.url}}" }
+  ENCRYPTION_KEY: { generate: base64 }
+  AUTH_SECRET: { generate: base64 }
+  POSTGRES_PASSWORD: { generate: password }
+domains:
+  - { service: infisical, port: 8080 }
