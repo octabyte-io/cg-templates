@@ -1,0 +1,97 @@
+# From Odysseus's official docker-compose.yml (main branch), without the host
+# port bindings, the local build fallback, the optional ntfy push server and the
+# GPU and host-Docker overlays. Every setting left out keeps the app's default.
+services:
+  odysseus:
+    # Immutable X.Y.Z-<commit> tag, as the project advises for production:
+    # bare X.Y.Z and latest move on every push to main.
+    image: ghcr.io/odysseus-dev/odysseus:1.0.3-9d0d372
+    restart: unless-stopped
+    depends_on:
+      searxng:
+        condition: service_healthy
+      chromadb:
+        condition: service_started
+    environment:
+      SEARXNG_INSTANCE: http://searxng:8080
+      CHROMADB_HOST: chromadb
+      CHROMADB_PORT: "8000"
+      DATABASE_URL: sqlite:///./data/app.db
+      AUTH_ENABLED: "true"
+      LOCALHOST_BYPASS: "false"
+      # The first start creates the "admin" account with this password.
+      ODYSSEUS_ADMIN_USER: admin
+      ODYSSEUS_ADMIN_PASSWORD: ${ODYSSEUS_ADMIN_PASSWORD}
+      # The app's own address, for browser clients and MCP OAuth callbacks.
+      ALLOWED_ORIGINS: ${APP_URL}
+      OAUTH_REDIRECT_BASE_URL: ${APP_URL}
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - odysseus-data:/app/data
+      - odysseus-logs:/app/logs
+      # Cookbook: SSH key for remote model servers, the model download cache
+      # and engines it installs, kept across container rebuilds.
+      - odysseus-ssh:/app/.ssh
+      - odysseus-huggingface:/app/.cache/huggingface
+      - odysseus-local:/app/.local
+    healthcheck:
+      test: ["CMD-SHELL", "curl --silent --fail http://localhost:7000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 5
+
+  chromadb:
+    image: chromadb/chroma:1.5.9
+    restart: unless-stopped
+    environment:
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      # The image runs `chroma run /config.yaml`, whose persist_path is /data.
+      - chromadb-data:/data
+
+  searxng:
+    image: searxng/searxng:2026.10.24-ef0ec03da
+    restart: unless-stopped
+    # As upstream: write settings.yml (JSON results on) from files/ on the first
+    # start, with the generated secret, then run the image's own entrypoint.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -eu
+        if [ ! -s /etc/searxng/settings.yml ] || grep -q '__SEARXNG_SECRET__' /etc/searxng/settings.yml; then
+          sed "s|__SEARXNG_SECRET__|$${SEARXNG_SECRET}|g" /tmp/searxng-settings.yml.template > /etc/searxng/settings.yml
+        fi
+        exec /usr/local/searxng/entrypoint.sh
+    environment:
+      SEARXNG_BASE_URL: http://localhost:8080/
+      SEARXNG_SECRET: ${SEARXNG_SECRET}
+      # The image listens on [::] by default, which fails where Docker has IPv6 off.
+      GRANIAN_HOST: 0.0.0.0
+    volumes:
+      - searxng-data:/etc/searxng
+      - ../files/searxng-settings.yml:/tmp/searxng-settings.yml.template:ro
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+      - DAC_OVERRIDE
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8080/', timeout=5).read(1)\""]
+      interval: 5s
+      timeout: 6s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  odysseus-data:
+  odysseus-logs:
+  odysseus-ssh:
+  odysseus-huggingface:
+  odysseus-local:
+  chromadb-data:
+  searxng-data:

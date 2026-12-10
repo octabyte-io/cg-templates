@@ -79,7 +79,7 @@ Scriberr is free under the MIT licence, with no plans, no minute limits and no p
 
 ### Hosting: your own server or Otter.ai's cloud
 
-Otter.ai is a cloud service: every recording is uploaded to Otter.ai and transcribed there. Scriberr transcribes on your own server with models it downloads once. Text leaves the server only if you connect an outside AI service for summaries and chat; with Ollama on the same server, nothing does.
+Otter.ai is a cloud service: every recording is uploaded to Otter.ai and transcribed there. Scriberr transcribes on your own server with models it downloads once. Text leaves the server only if you connect an outside AI service for summaries and chat; with [Ollama](../../templates/ollama/) on the same server, nothing does.
 
 ### How Scriberr and Otter.ai transcribe
 

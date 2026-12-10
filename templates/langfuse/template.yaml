@@ -1,0 +1,35 @@
+name: Langfuse
+description: "Self-hosted Langfuse traces every call your AI app makes, tracks its cost, versions your prompts and scores answers: an open-source LangSmith alternative."
+version: "4.97.0"
+tags: [langsmith alternative, llm observability, llm tracing, prompt management, ai evaluation, open source llm monitoring]
+links:
+  website: https://langfuse.com
+  docs: https://langfuse.com/self-hosting
+  source: https://github.com/langfuse/langfuse
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  NEXTAUTH_URL: { value: "{{domains.langfuse-web.url}}" }
+  MEDIA_UPLOAD_URL: { value: "{{domains.langfuse-minio.url}}" }
+  NEXTAUTH_SECRET: { generate: base64 }
+  SALT: { generate: base64 }
+  # Encrypts the LLM provider keys saved in the app; never change it.
+  ENCRYPTION_KEY: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+  CLICKHOUSE_PASSWORD: { generate: password }
+  REDIS_PASSWORD: { generate: password }
+  MINIO_ROOT_USER: { value: langfuse }
+  MINIO_ROOT_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The email you sign in to Langfuse with, as the owner of its first organization.
+      format: email
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+domains:
+  - { service: langfuse-web, port: 3000 }
+  - { service: langfuse-minio, port: 9000 }

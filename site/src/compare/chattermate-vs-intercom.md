@@ -91,7 +91,7 @@ Self-hosted ChatterMate has no licence fee, no seat count and no message cap. Yo
 
 Intercom runs only in its own cloud, in the US, the EU or Australia; EU and Australian hosting is for new workspaces on Advanced and Expert contracts. Fin is Intercom's own AI agent.
 
-ChatterMate runs on a server you choose, so chats, leads and your knowledge base stay with you. It works with OpenAI, Anthropic, Google Gemini, Mistral, xAI, DeepSeek and Groq through your own key, or any OpenAI-compatible model you run yourself, such as in Ollama. Customer messages still go to the AI provider you pick, and you look after the server's updates and backups.
+ChatterMate runs on a server you choose, so chats, leads and your knowledge base stay with you. It works with OpenAI, Anthropic, Google Gemini, Mistral, xAI, DeepSeek and Groq through your own key, or any OpenAI-compatible model you run yourself, such as in [Ollama](../../templates/ollama/). Customer messages still go to the AI provider you pick, and you look after the server's updates and backups.
 
 ### AI agent and handover
 

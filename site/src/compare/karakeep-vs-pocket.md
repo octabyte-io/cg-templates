@@ -90,7 +90,7 @@ Karakeep covers the same ground and keeps more kinds of things:
 - **Notes, images and PDFs** in the same list, with text in images found by OCR.
 - **Lists** you can share, plus smart lists and rules that file new saves for you.
 - **RSS feeds** that save new posts automatically.
-- **Optional AI tags and summaries**, which need your own OpenAI key or a local Ollama model.
+- **Optional AI tags and summaries**, which need your own OpenAI key or a local [Ollama](../../templates/ollama/) model.
 
 ### Keeping a copy of each page
 

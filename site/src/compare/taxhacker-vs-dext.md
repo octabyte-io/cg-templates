@@ -88,7 +88,7 @@ TaxHacker is built for one person doing their own books. It reads each document 
 
 Dext uses its own extraction. Line items, bank statements and supplier statements come with small allowances on the base plan and cost extra beyond them.
 
-TaxHacker sends each document to the AI you choose: OpenAI, Google Gemini, Mistral, or an OpenAI-compatible model you run yourself, such as one in Ollama. Every field has its own plain-language instruction you can edit, and line items are included. The makers say results with local models are not guaranteed. TaxHacker also converts over 170 currencies and 14 cryptocurrencies at the rate on the day of purchase.
+TaxHacker sends each document to the AI you choose: OpenAI, Google Gemini, Mistral, or an OpenAI-compatible model you run yourself, such as one in [Ollama](../../templates/ollama/). Every field has its own plain-language instruction you can edit, and line items are included. The makers say results with local models are not guaranteed. TaxHacker also converts over 170 currencies and 14 cryptocurrencies at the rate on the day of purchase.
 
 ### Hosting and maturity
 

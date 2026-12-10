@@ -77,7 +77,7 @@ As of November 2026, Teal's own pages list two levels:
 - **Free**: no time limit, with unlimited resumes, unlimited job tracking, 10 resume templates, top-five keyword matching, basic resume analysis and limited AI credits.
 - **Teal+**: $13 every 7 days, $29 every 30 days or $79 every 90 days, renewing until you cancel. It adds unlimited AI writing, full keyword lists, advanced resume analysis and the full template library.
 
-Dossier has no plans. Every feature is free, and your cost is the server. The AI writing is billed only if you choose a hosted provider such as OpenAI, Anthropic or Mistral; a ChatGPT Plus or Claude Pro subscription does not include that API use. A local model through Ollama or LM Studio costs nothing extra.
+Dossier has no plans. Every feature is free, and your cost is the server. The AI writing is billed only if you choose a hosted provider such as OpenAI, Anthropic or Mistral; a ChatGPT Plus or Claude Pro subscription does not include that API use. A local model through [Ollama](../../templates/ollama/) or LM Studio costs nothing extra.
 
 ### AI writing and privacy
 

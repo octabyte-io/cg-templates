@@ -1,0 +1,31 @@
+name: AutoGPT
+description: "AutoGPT is a self-hosted AI agent builder: describe a job in a chat or connect blocks, like Zapier or Lindy with AI agents, using your own AI keys."
+version: "0.12.3"
+tags: [ai agent builder, self-hosted autogpt, autogpt platform, zapier ai alternative, lindy alternative, autonomous ai agents, no-code ai automation]
+links:
+  website: https://agpt.co
+  docs: https://agpt.co/docs/platform/self-hosting/single-container
+  source: https://github.com/Significant-Gravitas/AutoGPT
+cloudgate: "0.3.11"
+compose: app
+# One image runs the whole platform: the web app, ten backend processes,
+# PostgreSQL, a Valkey cluster, RabbitMQ and FalkorDB. The official guide
+# measures 5 to 6 GB of memory before agents run and asks for headroom; a test
+# start of 0.12.3 used about 9 GB at idle, so an 8 GB server is too tight.
+size: 2xlarge
+inputs:
+  # The exact address people open AutoGPT at; sign-in and links depend on it.
+  AUTOGPT_PUBLIC_URL: { value: "{{domains.autogpt.url}}" }
+  # Only this address may create an account, so a stranger who finds the
+  # address first cannot sign up before the owner.
+  ADMIN_EMAIL:
+    ask:
+      label: Owner email
+      description: The only email address allowed to create the first AutoGPT account. Sign up with it after setup.
+      format: email
+signIn:
+  firstVisit:
+    path: /signup
+    note: "Sign up with the owner email you gave at setup; only that address may create an account. Passwords need at least 12 characters."
+domains:
+  - { service: autogpt, port: 3000 }
