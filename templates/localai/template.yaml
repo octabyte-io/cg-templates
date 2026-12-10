@@ -1,0 +1,20 @@
+name: LocalAI
+description: "Self-hosted LocalAI runs open AI models for chat, speech and images on your own server, with an OpenAI-compatible API and no GPU needed."
+version: "v5.2.0"
+tags: [openai api alternative, self-hosted ai, local llm, openai compatible api, private ai, ollama alternative, chatgpt alternative]
+links:
+  website: https://localai.io
+  docs: https://localai.io/docs/
+  source: https://github.com/mudler/LocalAI
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  LOCALAI_BASE_URL: { value: "{{domains.localai.url}}" }
+  LOCALAI_AUTH_HMAC_SECRET: { generate: hex }
+signIn:
+  firstVisit:
+    path: /login
+    note: "Register the first account; it becomes the admin. Later sign-ups wait for the admin's approval."
+domains:
+  - { service: localai, port: 8080 }

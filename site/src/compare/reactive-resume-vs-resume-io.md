@@ -85,7 +85,7 @@ Resume.io keeps your resumes on its own service. Reactive Resume runs on your se
 
 Both have an editor with a preview of the finished resume and cover letters to match.
 
-Reactive Resume shows the PDF updating as you type, with autosave and version history. It has 18 templates, including ATS-safe designs, and lets you change fonts, colours, spacing and page size. It checks readability, matches your wording against a job posting and shows the text hiring software reads. AI suggestions are optional and work with OpenAI, Anthropic, Google Gemini, OpenRouter or a local Ollama.
+Reactive Resume shows the PDF updating as you type, with autosave and version history. It has 18 templates, including ATS-safe designs, and lets you change fonts, colours, spacing and page size. It checks readability, matches your wording against a job posting and shows the text hiring software reads. AI suggestions are optional and work with OpenAI, Anthropic, Google Gemini, OpenRouter or a local [Ollama](../../templates/ollama/).
 
 Resume.io leans on guidance: pre-written phrases when you're stuck, over 500 resume examples by industry, an AI writer and instant cover letters drafted from a job link.
 

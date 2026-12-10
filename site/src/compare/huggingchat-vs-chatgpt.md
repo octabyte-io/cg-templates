@@ -86,7 +86,7 @@ As of November 2026, OpenAI's pricing pages show ChatGPT Business at:
 
 For one person, ChatGPT Plus is $20 a month.
 
-Chat UI is free under the Apache-2.0 licence, with no paid edition. You pay for a small server and for the AI you use at the provider you connect, such as Hugging Face's Inference Providers with an access token, OpenRouter or OpenAI. Run your own models with Ollama and the AI cost is your own hardware.
+Chat UI is free under the Apache-2.0 licence, with no paid edition. You pay for a small server and for the AI you use at the provider you connect, such as Hugging Face's Inference Providers with an access token, OpenRouter or OpenAI. Run your own models with [Ollama](../../templates/ollama/) and the AI cost is your own hardware.
 
 ### Open models or OpenAI's models
 

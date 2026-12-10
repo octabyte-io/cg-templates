@@ -4277,6 +4277,22 @@ export const PRODUCTS: Product[] = [
     pick: 'ntfy',
   },
   {
+    id: 'openai-api',
+    name: 'OpenAI API',
+    icon: 'openai',
+    job: 'running AI models through an API',
+    lede: 'LocalAI is the free, open-source OpenAI API alternative we recommend: it runs open AI models on your own server and answers in OpenAI’s API format for chat, images, speech and embeddings, so most apps built for OpenAI only need a new base address. OpenAI bills every request by the tokens it uses; self-hosted LocalAI and Ollama have no per-token bill and keep prompts on your server, though open models on a server with no graphics card are slower and less capable than OpenAI’s GPT models.',
+    pick: 'localai',
+  },
+  {
+    id: 'langsmith',
+    name: 'LangSmith',
+    icon: 'langchain',
+    job: 'tracing, testing and costing AI apps',
+    lede: 'Langfuse is a free, open-source LangSmith alternative for tracing, evaluating and costing every AI call in your chatbots and agents, with versioned prompts and test datasets, and it works with LangChain and most other frameworks. LangSmith charges per seat and per trace and offers self-hosting only on its Enterprise plan; Langfuse’s open-source core self-hosts for free with no usage limits, though it cannot import your LangSmith trace history.',
+    pick: 'langfuse',
+  },
+  {
     id: 'airdrop',
     name: 'AirDrop',
     job: 'sending files between nearby devices',

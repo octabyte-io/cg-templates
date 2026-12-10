@@ -72,7 +72,7 @@ sources:
 
 As of November 2026, Guru shows no prices or plan list. Its pricing page describes one package made of the platform, a strategy team and enterprise governance, and says pricing is "tailored to your organization's scale, knowledge complexity, and AI maturity", so you talk to its team for a quote. Guru for Good offers a reduced price to eligible nonprofits.
 
-WeKnora is free under the MIT licence, with no paid tier. Your costs are the server and the AI. WeKnora recommends at least 4 CPU cores and 8 GB of memory, and it comes with no AI model, so you connect a provider such as OpenAI, Anthropic or DeepSeek with your own key, or run models yourself with Ollama on a larger server.
+WeKnora is free under the MIT licence, with no paid tier. Your costs are the server and the AI. WeKnora recommends at least 4 CPU cores and 8 GB of memory, and it comes with no AI model, so you connect a provider such as OpenAI, Anthropic or DeepSeek with your own key, or run models yourself with [Ollama](../../templates/ollama/) on a larger server.
 
 ### Cited AI answers in WeKnora and Guru
 

@@ -91,7 +91,7 @@ NotebookLM keeps a separate notebook for each project, and each answer draws onl
 
 ### Your AI, or Google's
 
-NotebookLM uses Google's Gemini models. Khoj works with OpenAI, Anthropic and Google Gemini through your own key, or a local model through Ollama, vLLM, LM Studio or another OpenAI-compatible server, so your documents can stay on your machines.
+NotebookLM uses Google's Gemini models. Khoj works with OpenAI, Anthropic and Google Gemini through your own key, or a local model through [Ollama](../../templates/ollama/), vLLM, LM Studio or another OpenAI-compatible server, so your documents can stay on your machines.
 
 ### What each does beyond answers
 

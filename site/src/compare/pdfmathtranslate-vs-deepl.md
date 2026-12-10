@@ -94,7 +94,7 @@ DeepL says its PDF translator keeps text in the same position and proportions as
 
 ### The engine and the quality
 
-DeepL translates with its own models and is known for fluent results. PDFMathTranslate has no engine of its own: you pick a service such as Google, Bing, DeepL, OpenAI, Gemini, Azure, DeepSeek or a local Ollama model, so the quality depends on that choice. Using DeepL inside PDFMathTranslate gives DeepL's wording with PDFMathTranslate's layout.
+DeepL translates with its own models and is known for fluent results. PDFMathTranslate has no engine of its own: you pick a service such as Google, Bing, DeepL, OpenAI, Gemini, Azure, DeepSeek or a local [Ollama](../../templates/ollama/) model, so the quality depends on that choice. Using DeepL inside PDFMathTranslate gives DeepL's wording with PDFMathTranslate's layout.
 
 ### Privacy and where text goes
 
