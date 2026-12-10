@@ -56,7 +56,7 @@ faq:
   - q: Does OpenList store my files like MultCloud's servers do?
     a: "No. OpenList keeps files in each cloud drive and fetches or links to them when you open or download them. MultCloud's offline transfers run on MultCloud's servers; OpenList's copies run on your own server."
   - q: Is OpenList the same as AList?
-    a: "OpenList is a community fork of AList, started in June 2025 after AList's developer announced the project had been sold. It works the same way, and like MultCloud it joins many cloud drives in one place, but it is open source with no paid plan."
+    a: "OpenList is a community fork of AList, started in June 2025 after AList's original developer handed the project to a company to run. It works the same way, and like MultCloud it joins many cloud drives in one place, but it is open source with no paid plan."
 sources:
   - title: MultCloud pricing
     url: https://www.multcloud.com/price.html
@@ -86,7 +86,7 @@ OpenList has no plan and no traffic cap. You pay for the server it runs on, plus
 
 Both put many cloud accounts behind one sign-in and copy files between them. MultCloud lists more than 30 services and runs transfers on its own servers.
 
-OpenList connects more than 40 kinds of storage, including Google Drive, OneDrive, Dropbox, Mega, Proton Drive, S3 buckets, WebDAV, FTP, SFTP and SMB, and many Chinese cloud drives. Each appears as a folder in one web file list, where you preview PDFs, Office files, photos and videos without downloading them.
+OpenList connects more than 40 kinds of storage, including Google Drive, OneDrive, Dropbox, Mega, Proton Drive, S3 buckets, WebDAV, FTP, SFTP and SMB, and many Chinese cloud drives. Each appears as a folder in one web file list, where you preview PDFs, Office files, photos and videos without downloading them. OpenList is a community fork of [AList](../../templates/alist/), which works the same way; [AList vs OpenList](../alist-vs-openlist/) compares the two.
 
 ### Sync, backup and email
 

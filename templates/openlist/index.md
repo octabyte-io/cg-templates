@@ -34,7 +34,7 @@ faq:
   - q: Is OpenList free?
     a: Yes. OpenList is free, open-source software under the AGPL-3.0 licence, with no paid plan or locked features. You pay only for the server it runs on, plus whatever your cloud drives already cost.
   - q: Is OpenList the same as AList?
-    a: No. OpenList is a community fork of AList, the file list program it grew from. It was started in June 2025, after AList's developer announced the project had been sold and was going commercial, so that a community-run version would stay open. It works the same way, and the OpenList docs include a guide for moving over from AList.
+    a: No. OpenList is a community fork of AList, the file list program it grew from. It was started in June 2025, after AList's original developer handed the project to a company to run, so that a community-run version would stay open. It works the same way, and the OpenList docs include a guide for moving over from AList.
   - q: Is OpenList a good alternative to MultCloud?
     a: Yes, if you mainly want to see and move files across several cloud accounts. OpenList shows all your drives in one list and copies files between them, with no monthly traffic limit like MultCloud's free plan. It has no scheduled sync or backup between clouds, which MultCloud's paid plans offer.
   - q: Which cloud drives can OpenList connect to?
@@ -61,6 +61,6 @@ OpenList is a free, open-source web file list that puts all your cloud drives an
 
 You can open PDFs, Office files, photos and videos in the browser, move and rename files, and copy files from one cloud to another. Folders can have a password or be limited to named users, and share links let you send files to people outside your team. A small design studio, for example, could keep client work in Google Drive, old projects in an S3 bucket and invoices in OneDrive, and give the whole team one address to find all of it.
 
-OpenList is a community-run fork of AList, started in June 2025 after AList's developer announced that AList had been sold. Its built-in WebDAV lets computer and phone file managers open your drives too.
+OpenList is a community-run fork of AList, started in June 2025 after AList's original developer handed the project to a company to run. Its built-in WebDAV lets computer and phone file managers open your drives too.
 
 Cloudgate installs OpenList on a server Cloudgate provides or one you connect, and gives it a secure web address. You sign in as admin with a generated password, then connect the drives you want to see.

@@ -1,0 +1,27 @@
+name: AList
+description: "Self-hosted AList shows your cloud drives, S3 buckets and server folders as one web file list you can browse, preview, share and mount over WebDAV."
+version: "v3.66.0"
+tags:
+  - multcloud alternative
+  - alist vs openlist
+  - cloud drive manager
+  - multiple cloud storage
+  - webdav server
+  - web file list
+links:
+  website: https://alistgo.com
+  docs: https://alistgo.com/guide/
+  source: https://github.com/AlistGo/alist
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The first password of the user "admin", created on the first start only.
+  # Change it later in the app's own profile page.
+  ALIST_ADMIN_PASSWORD: { generate: password }
+  SITE_URL: { value: "{{domains.alist.url}}" }
+signIn:
+  username: { value: admin }
+  password: ALIST_ADMIN_PASSWORD
+domains:
+  - { service: alist, port: 5244 }
