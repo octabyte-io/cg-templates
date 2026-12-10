@@ -1,0 +1,38 @@
+services:
+  mail-archiver:
+    image: s1t5/mailarchiver:2611.3.1
+    restart: unless-stopped
+    depends_on:
+      mail-archiver-db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__DefaultConnection: Host=mail-archiver-db;Database=MailArchiver;Username=mailuser;Password=${POSTGRES_PASSWORD};
+      # The first admin account. Mail Archiver creates it on the first start and
+      # asks for a new password at the first sign-in.
+      Authentication__Username: ${ADMIN_USER}
+      Authentication__Password: ${ADMIN_PASSWORD}
+      TimeZone__DisplayTimeZoneId: ${TIMEZONE:-Etc/UTC}
+    volumes:
+      - mail-archiver-keys:/app/DataProtection-Keys
+      - mail-archiver-logs:/app/logs
+
+  mail-archiver-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: MailArchiver
+      POSTGRES_USER: mailuser
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - mail-archiver-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mailuser -d MailArchiver"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+volumes:
+  mail-archiver-keys:
+  mail-archiver-logs:
+  mail-archiver-db-data:

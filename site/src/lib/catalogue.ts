@@ -199,9 +199,8 @@ export interface Template {
   screenshots: Screenshot[];
   /** `ink`: a logo drawn only in black or near-black on a transparent background, which needs a light tile in the dark theme. */
   logo: { file: string; ext: 'svg' | 'png'; path: string; ink: boolean };
-  /** The overview: `index.md`'s body as Markdown and as HTML. */
+  /** The overview: `index.md`'s body as Markdown. Render it with `markdownHtml`, which puts site links under the base path. */
   bodyMarkdown: string;
-  bodyHtml: string;
   updated?: Date;
   /** Where it lives in the repository, e.g. `templates/n8n`. */
   folder: string;
@@ -381,6 +380,11 @@ function readTemplate(id: string): Template {
       })
     : [];
 
+  for (const match of body.matchAll(SITE_LINK)) {
+    const problem = siteLinkProblem(match[1]);
+    if (problem) problems.push(`  ${rel}/index.md: body ${problem}`);
+  }
+
   if (page.success && page.data.afterDeploy) {
     const after = page.data.afterDeploy;
     for (const key of Object.keys(AFTER_DEPLOY_HEADINGS) as AfterDeployKey[]) {
@@ -437,14 +441,13 @@ function readTemplate(id: string): Template {
           : isInkOnlyPng(readFileSync(path.join(folder, 'logo.png'))),
     },
     bodyMarkdown: body.trim(),
-    bodyHtml: body.trim() ? (marked.parse(body, { async: false }) as string) : '',
     updated: lastCommit(folder) ?? statSync(folder).mtime,
     folder: rel,
   };
 }
 
 /**
- * Links to this site inside an "After you deploy" section are written from the site root, e.g.
+ * Links to this site inside an app's body or an "After you deploy" section are written from the site root, e.g.
  * `](/guides/backup-and-restore/)`, and get the base path (or the full URL) when rendered.
  */
 const SITE_LINK = /\]\(\/([^)\s]*)\)/g;

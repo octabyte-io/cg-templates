@@ -54,7 +54,7 @@ export function appMarkdown(template: Template, level = 1): string {
   );
 
   out.push(`${h(1)} What is ${a.name}?`, '', a.description, '');
-  if (a.bodyMarkdown) out.push(shiftHeadings(a.bodyMarkdown, level + 1), '');
+  if (a.bodyMarkdown) out.push(shiftHeadings(withSiteLinks(a.bodyMarkdown, absolute()), level + 1), '');
 
   out.push(`${h(1)} What you can do with ${a.name}`, '');
   for (const feature of a.features) out.push(`- **${feature.title}**: ${feature.text}`);
