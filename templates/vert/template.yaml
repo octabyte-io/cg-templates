@@ -1,0 +1,16 @@
+name: VERT
+description: "VERT is a self-hosted file converter that changes images, audio, documents and video between 250+ formats in your browser, so most files are never uploaded."
+version: "sha-9d2c9d8"
+tags: [file converter, cloudconvert alternative, convertio alternative, private file converter, browser file converter, heic to jpg converter, image converter]
+links:
+  website: https://vert.sh
+  docs: https://github.com/VERT-sh/VERT/tree/main/docs
+  source: https://github.com/VERT-sh/VERT
+cloudgate: 0.1.0
+compose: app
+size: xsmall
+inputs: {}
+domains:
+  - { service: vert, port: 80 }
+files:
+  - { path: default.conf }

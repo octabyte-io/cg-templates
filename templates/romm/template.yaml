@@ -1,0 +1,24 @@
+name: RomM
+description: "Self-hosted RomM organizes your own retro game ROMs with cover art, plays many in the browser and syncs saves, in place of LaunchBox."
+version: "5.5.2"
+tags: [rom manager, self-hosted rom manager, retro games, play retro games in browser, emulation, game library, launchbox alternative]
+links:
+  website: https://romm.app
+  docs: https://docs.romm.app
+  source: https://github.com/rommapp/romm
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  ROMM_BASE_URL: { value: "{{domains.romm.url}}" }
+  ROMM_AUTH_SECRET_KEY: { generate: hex }
+  DB_PASSWORD: { generate: password }
+  DB_ROOT_PASSWORD: { generate: password }
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: Used for log times and save names, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+domains:
+  - { service: romm, port: 8080 }

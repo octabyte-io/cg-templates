@@ -10,7 +10,7 @@ features:
   - title: Invite people with one link
     text: Create an invite link or code and send it; the person creates a login, or signs in with Plex, and gets an account on your media server.
   - title: Works with the servers you run
-    text: Invite people to Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita and Romm, and to several servers from one place.
+    text: Invite people to Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita and RomM, and to several servers from one place.
   - title: Decide what each invite gives
     text: Choose the libraries, allow or block downloads, make a link single-use or unlimited, and make the invite or the membership expire.
   - title: Guide new people step by step
@@ -25,9 +25,9 @@ faq:
   - q: Is Wizarr free?
     a: Yes, Wizarr is free and open source under the MIT licence. You pay only for the small server it runs on.
   - q: Do I need my own media server to use Wizarr?
-    a: Yes, Wizarr does not play films or music itself. It adds people to a Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita or Romm server you already run, using that server's web address and API key, or for Plex a Plex sign-in. That server must be reachable from Wizarr over the internet or your network, for example at its public address.
+    a: Yes, Wizarr does not play films or music itself. It adds people to a Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita or RomM server you already run, using that server's web address and API key, or for Plex a Plex sign-in. That server must be reachable from Wizarr over the internet or your network, for example at its public address.
   - q: Which media servers does Wizarr work with?
-    a: Wizarr works with Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita and Romm. One Wizarr can connect to several of them, and an invite can be for a single server.
+    a: Wizarr works with Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita and RomM. One Wizarr can connect to several of them, and an invite can be for a single server.
   - q: How does an invited person join with Wizarr?
     a: They open your invite link or enter the code on your Wizarr page, create their account, and then follow a short guide that shows which app to download and how to start watching. For Plex, they sign in with a Plex account instead.
   - q: Can Wizarr invites expire?
@@ -63,7 +63,7 @@ screenshots:
       url: https://github.com/wizarrrr/wizarr/blob/v2026.10.1/screenshots/edit-wizard.png
 ---
 
-Wizarr is a free, open-source, self-hosted invitation tool for Plex, Jellyfin and Emby that lets friends and family join your media server through one link, instead of you creating each account by hand. It also works with Audiobookshelf, Komga, Kavita and Romm.
+Wizarr is a free, open-source, self-hosted invitation tool for Plex, Jellyfin and Emby that lets friends and family join your media server through one link, instead of you creating each account by hand. It also works with Audiobookshelf, Komga, Kavita and RomM.
 
 You create an invite, choose which libraries it opens and when it expires, and send the link or code. The person creates a login, gets an account on your server, and then sees a short guide you can edit: which app to download, house rules, how to request films, and a link to your Discord. Someone who shares a Jellyfin server with relatives, for example, could send one link to a cousin and let Wizarr handle the account and the app instructions.
 

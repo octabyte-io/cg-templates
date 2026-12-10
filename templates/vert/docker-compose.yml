@@ -1,0 +1,23 @@
+services:
+  vert:
+    # The official image (github.com/VERT-sh/VERT), built by the project's CI
+    # from main and tagged with the short commit; VERT publishes no version
+    # tags. This is the build "latest" points to. nginx serves the built web
+    # app on port 80.
+    image: ghcr.io/vert-sh/vert:sha-9d2c9d8
+    restart: unless-stopped
+    volumes:
+      # VERT's nginx config listening on IPv4 only (see files/default.conf).
+      - ../files/default.conf:/etc/nginx/conf.d/default.conf:ro
+    # No sign-in and no volumes: VERT is a static web app. Images, audio and
+    # documents are converted in the visitor's browser with WebAssembly, so
+    # those files never reach the server. Settings (vertd URL, analytics) are
+    # baked into the image at build time; the official image uses VERT's own
+    # video server (vertd.vert.sh) for videos the browser can't convert, and
+    # each person can point it at another vertd under Settings.
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --output /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 10s
+      retries: 3
