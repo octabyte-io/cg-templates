@@ -1,0 +1,169 @@
+# From upstream's docker-compose.prod.yml and the compose file its self-host
+# CLI (chattermate-deploy) writes: the frontend, the backend, its three
+# workers, PostgreSQL with pgvector and Redis, behind a small Caddy that gives
+# the whole app one address (files/Caddyfile).
+
+# The settings every backend container shares (backend and workers).
+x-backend-env: &backend-env
+  ENVIRONMENT: production
+  DATABASE_URL: postgresql+psycopg://postgres:${DB_PASSWORD}@chattermate-db:5432/chattermate
+  REDIS_ENABLED: "true"
+  REDIS_URL: redis://chattermate-redis:6379/0
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+  CONVERSATION_SECRET_KEY: ${CONVERSATION_SECRET_KEY}
+  # Turned into ENCRYPTION_KEY at start (see x-backend-entrypoint).
+  ENCRYPTION_SECRET: ${ENCRYPTION_SECRET}
+  FRONTEND_URL: ${APP_URL}
+  BACKEND_URL: ${APP_URL}
+  VITE_WIDGET_URL: ${APP_URL}
+  CORS_ORIGINS: '["${APP_URL}"]'
+  HELP_CENTER_PUBLIC_MODE: path
+  LOG_LEVEL: info
+  PYTHONUNBUFFERED: "1"
+  HF_HOME: /app/.cache/huggingface
+  HF_HUB_CACHE: /app/.cache/huggingface/hub
+  HF_HUB_DISABLE_TELEMETRY: "1"
+  EMBEDDING_MAX_WORKERS: "2"
+  KB_MAX_WORKERS: "2"
+  EMBEDDING_SINGLE_THREADED: "true"
+  EMBEDDING_SEQUENTIAL_FALLBACK: "true"
+
+# ChatterMate wants ENCRYPTION_KEY as a Fernet key encoded in base64 a second
+# time. It is built here from a 64-character hex secret, the same way on every
+# start, so stored data stays readable.
+x-backend-entrypoint: &backend-entrypoint
+  - /bin/sh
+  - -c
+  - >-
+    ENCRYPTION_KEY=$$(python -c 'import base64, os; print(base64.b64encode(base64.urlsafe_b64encode(bytes.fromhex(os.environ["ENCRYPTION_SECRET"]))).decode())')
+    && export ENCRYPTION_KEY && exec "$$@"
+  - chattermate
+
+services:
+  chattermate:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    volumes:
+      - ../files/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - chattermate-frontend
+      - chattermate-backend
+
+  chattermate-frontend:
+    image: chattermate/frontend:1.0.42
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: ${APP_URL}/api/v1
+      VITE_WS_URL: ${APP_URL}
+      VITE_WIDGET_URL: ${APP_URL}
+      NODE_ENV: production
+      BACKEND_HOST: chattermate-backend
+      BACKEND_PORT: "8000"
+    depends_on:
+      - chattermate-backend
+
+  chattermate-backend:
+    image: chattermate/backend:1.0.42
+    restart: unless-stopped
+    entrypoint: *backend-entrypoint
+    # Upstream's start script: waits for the database, warms the embedding
+    # model, runs the migrations, then starts the API on port 8000. Its "set -e"
+    # turns a failed model download (Hugging Face unreachable) into a restart
+    # loop, although the script means to warn and go on; "&& true" lets it go on,
+    # and the model then downloads when it is first used.
+    command:
+      - bash
+      - -c
+      - >-
+        sed 's|^python scripts/preload_models.py$$|python scripts/preload_models.py \&\& true|'
+        scripts/start.sh > /tmp/start.sh && exec bash /tmp/start.sh
+    environment: *backend-env
+    depends_on:
+      chattermate-db:
+        condition: service_healthy
+      chattermate-redis:
+        condition: service_healthy
+    volumes:
+      - chattermate-uploads:/app/uploads
+      - chattermate-temp:/app/temp
+      - chattermate-models:/app/.cache/huggingface
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 300s
+
+  # Crawls websites and reads documents into the knowledge base.
+  chattermate-knowledge:
+    image: chattermate/backend:1.0.42
+    restart: unless-stopped
+    entrypoint: *backend-entrypoint
+    command: ["python", "-m", "app.workers.knowledge_processor"]
+    environment: *backend-env
+    depends_on:
+      chattermate-backend:
+        condition: service_healthy
+    volumes:
+      - chattermate-uploads:/app/uploads
+      - chattermate-temp:/app/temp
+      - chattermate-models:/app/.cache/huggingface
+
+  # Pushes captured leads to HubSpot or Pipedrive once connected.
+  chattermate-crm-sync:
+    image: chattermate/backend:1.0.42
+    restart: unless-stopped
+    entrypoint: *backend-entrypoint
+    command: ["python", "-m", "app.workers.crm_sync"]
+    environment: *backend-env
+    depends_on:
+      chattermate-backend:
+        condition: service_healthy
+
+  # Triages and investigates AI tickets.
+  chattermate-tickets:
+    image: chattermate/backend:1.0.42
+    restart: unless-stopped
+    entrypoint: *backend-entrypoint
+    command: ["python", "-m", "app.workers.ticket_investigator"]
+    environment: *backend-env
+    depends_on:
+      chattermate-backend:
+        condition: service_healthy
+    volumes:
+      - chattermate-models:/app/.cache/huggingface
+
+  chattermate-db:
+    image: pgvector/pgvector:0.8.7-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: chattermate
+    volumes:
+      - chattermate-db-data:/var/lib/postgresql/data
+      - ../files/init-vector.sql:/docker-entrypoint-initdb.d/init-vector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d chattermate"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  chattermate-redis:
+    image: redis:7.4.7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - chattermate-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  chattermate-uploads:
+  chattermate-temp:
+  chattermate-models:
+  chattermate-db-data:
+  chattermate-redis-data:
