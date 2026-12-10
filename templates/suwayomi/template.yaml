@@ -1,0 +1,19 @@
+name: Suwayomi
+description: "Suwayomi is a self-hosted manga reader server that brings Mihon (Tachiyomi) sources to your browser: follow series, download chapters and read anywhere."
+version: "v2.4.2373"
+tags: [self-hosted manga reader, manga server, tachiyomi for pc, mihon desktop, tachidesk, manga downloader, comic reader]
+links:
+  website: https://suwayomi.org
+  docs: https://github.com/Suwayomi/Suwayomi-Server/wiki
+  source: https://github.com/Suwayomi/Suwayomi-Server
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # Password for the web UI's login page (user name "admin").
+  AUTH_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: AUTH_PASSWORD
+domains:
+  - { service: suwayomi, port: 4567 }

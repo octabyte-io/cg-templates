@@ -1,0 +1,87 @@
+# From Krayin's official Docker image (webkul/krayin on Docker Hub), in its "external MySQL" mode
+# with a MySQL container next to it.
+services:
+  krayin:
+    # Official image: nginx + PHP-FPM run by Supervisor. Its bundled MySQL stays off because
+    # DB_HOST points at krayin-db.
+    image: webkul/krayin:2.2.0
+    restart: unless-stopped
+    # The image only installs Krayin into its bundled database, at build time. With an external
+    # database the tables have to be made, so this runs Krayin's own installer once (when the
+    # database has no "users" table yet) and creates the admin with the email and password from
+    # Cloudgate instead of the image's default admin@example.com / admin123. On later starts it
+    # runs the migrations a newer image brings. APP_ENV=local only for these commands, so
+    # Laravel's production guard doesn't stop the installer's migrations. The image's entrypoint
+    # has already written the settings and waited for the database.
+    command:
+      - /bin/bash
+      - -c
+      - |
+        set -e
+        cd /var/www/laravel-crm
+        if ! php -r 'exit((new PDO("mysql:host=krayin-db;dbname=krayin", "krayin", getenv("DB_PASSWORD")))->query("SHOW TABLES LIKE \"users\"")->fetch() ? 0 : 1);'; then
+          echo "* Installing Krayin into the new database"
+          APP_ENV=local php artisan krayin-crm:install --skip-env-check --skip-admin-creation --no-interaction
+          # The installer writes a fresh key into .env; keep the one Cloudgate generated.
+          sed -i "s|^APP_KEY=.*|APP_KEY=$$APP_KEY|" .env
+          php artisan tinker --execute='DB::table("users")->updateOrInsert(["id" => 1], ["name" => "Administrator", "email" => getenv("ADMIN_EMAIL"), "password" => bcrypt(getenv("ADMIN_PASSWORD")), "role_id" => 1, "status" => 1]);'
+          echo "* Admin is $$ADMIN_EMAIL"
+        else
+          APP_ENV=local php artisan migrate --force
+        fi
+        touch storage/installed
+        php artisan optimize
+        chown -R www-data:www-data storage bootstrap/cache
+        # Krayin's scheduler: processes inbound emails every 5 minutes and sends campaigns daily.
+        # The image doesn't run it, so it joins the processes Supervisor starts.
+        printf '%s\n' '[program:scheduler]' 'command=/usr/bin/php /var/www/laravel-crm/artisan schedule:work' \
+          'user=www-data' 'directory=/var/www/laravel-crm' 'autostart=true' 'autorestart=true' \
+          'stdout_logfile=/dev/stdout' 'stdout_logfile_maxbytes=0' 'stderr_logfile=/dev/stderr' 'stderr_logfile_maxbytes=0' \
+          > /etc/supervisor/conf.d/scheduler.conf
+        # nginx also listens on IPv6 ([::]:80) and fails to start on hosts without it.
+        if [ ! -e /proc/net/if_inet6 ]; then sed -i '/listen \[::\]/d' /etc/nginx/conf.d/krayin.conf; fi
+        exec /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf
+    depends_on:
+      krayin-db:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: ${APP_URL}
+      # Laravel's key: 32 random bytes, base64-encoded, with the "base64:" prefix.
+      APP_KEY: base64:${APP_KEY}
+      APP_CURRENCY: ${CURRENCY:-USD}
+      APP_TIMEZONE: ${TIMEZONE:-UTC}
+      DB_HOST: krayin-db
+      DB_PORT: 3306
+      DB_DATABASE: krayin
+      DB_USERNAME: krayin
+      DB_PASSWORD: ${DB_PASSWORD}
+      # The admin the first start creates; sign in at <address>/admin.
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      # Uploaded files and attachments, logs and sessions.
+      - krayin-storage:/var/www/laravel-crm/storage
+
+  krayin-db:
+    image: mysql:8.4.13
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: krayin
+      MYSQL_USER: krayin
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - krayin-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin -uroot -p$$MYSQL_ROOT_PASSWORD ping -h 127.0.0.1 --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  krayin-storage:
+  krayin-db-data:
