@@ -97,7 +97,7 @@ WhatsApp's terms forbid bulk messaging and auto-messaging and let WhatsApp suspe
 
 ### OpenWA templates vs Meta-approved templates
 
-OpenWA's templates are reusable messages with blanks for a name or an order number, and its auto-replies answer common questions by simple rules. Neither needs Meta's review, because OpenWA sends as the phone would. API keys can be limited to reading, sending or managing, down to a few chats on one number, which helps when you hand a key to an AI assistant or a contractor. It also has n8n nodes and Chatwoot and Typebot plugins.
+OpenWA's templates are reusable messages with blanks for a name or an order number, and its auto-replies answer common questions by simple rules. Neither needs Meta's review, because OpenWA sends as the phone would. API keys can be limited to reading, sending or managing, down to a few chats on one number, which helps when you hand a key to an AI assistant or a contractor. It also has n8n nodes and Chatwoot and [Typebot](../../templates/typebot/) plugins.
 
 The WhatsApp Business API works the other way round. Any message to someone outside their 24-hour window must use a template Meta has approved, and review can take up to 24 hours. In return, those messages go out through a supported channel.
 

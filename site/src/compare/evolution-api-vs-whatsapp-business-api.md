@@ -103,7 +103,7 @@ On the Cloud API link, Evolution API is a front end to Meta: templates, the 24-h
 
 ### Chatwoot, n8n and chatbot integrations
 
-Evolution API has a web manager where you create instances, scan QR codes and switch on built-in settings for Chatwoot, Typebot, n8n, Evolution Bot, OpenAI, Dify and Flowise. Events can go to webhooks, WebSockets, RabbitMQ, Kafka or Amazon SQS, and media to S3 or MinIO. It keeps chats in a PostgreSQL or MySQL database.
+Evolution API has a web manager where you create instances, scan QR codes and switch on built-in settings for Chatwoot, [Typebot](../../templates/typebot/), n8n, Evolution Bot, OpenAI, Dify and Flowise. Events can go to webhooks, WebSockets, RabbitMQ, Kafka or Amazon SQS, and media to S3 or MinIO. It keeps chats in a PostgreSQL or MySQL database.
 
 The WhatsApp Business API is an API for your own code. Inboxes and chatbots come from Meta's partners, who build them on top of it.
 

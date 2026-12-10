@@ -1,0 +1,36 @@
+# The Lounge's official compose file (github.com/thelounge/thelounge-docker), pinned.
+# It runs in private mode (the default): every person signs in with their own account and
+# The Lounge stays connected to IRC for them while they're away. Accounts are made with the
+# "thelounge add" command, so on the first start this creates the account "admin" with the
+# password THELOUNGE_ADMIN_PASSWORD; later starts leave it alone (a password changed in the
+# app's settings stays changed). Add more people with:
+#   docker compose exec thelounge thelounge add <name>
+services:
+  thelounge:
+    image: ghcr.io/thelounge/thelounge:4.5.2
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        mkdir -p "$$THELOUNGE_HOME/users"
+        if [ ! -f "$$THELOUNGE_HOME/users/admin.json" ]; then
+          thelounge add admin --password "$$THELOUNGE_ADMIN_PASSWORD" --save-logs
+        fi
+        unset THELOUNGE_ADMIN_PASSWORD
+        # Cloudgate's proxy sits in front: trust its X-Forwarded-For for client addresses.
+        exec thelounge --config reverseProxy=true start
+    environment:
+      THELOUNGE_ADMIN_PASSWORD: ${THELOUNGE_ADMIN_PASSWORD}
+    volumes:
+      - thelounge-data:/var/opt/thelounge
+    healthcheck:
+      # The image is node:22-alpine, so it has busybox wget.
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:9000/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  thelounge-data:
