@@ -1,0 +1,36 @@
+# Based on Garage's official quick start (doc/book/quick-start, tag v2.6.0): one Garage server
+# started with --single-node, which lays out a one-server cluster on the first start, and
+# --default-bucket, which creates a first S3 access key and bucket from the environment.
+# The static website endpoint (s3_web) and K2V are left out: they need wildcard domains.
+# Garage serves two addresses from one container: the web interface (admin API, port 3903)
+# and the S3 API (port 3900).
+
+services:
+  garage:
+    image: dxflrs/garage:v2.6.0
+    restart: unless-stopped
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET}
+      # Signs in to the web interface and the admin API, with full rights.
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN}
+      # The first S3 access key (allowed to create buckets) and the bucket it can use.
+      GARAGE_DEFAULT_ACCESS_KEY: ${S3_ACCESS_KEY}
+      GARAGE_DEFAULT_SECRET_KEY: ${S3_SECRET_KEY}
+      GARAGE_DEFAULT_BUCKET: ${S3_BUCKET}
+    volumes:
+      - ../files/garage.toml:/etc/garage.toml:ro
+      - garage-meta:/var/lib/garage/meta
+      - garage-data:/var/lib/garage/data
+    # The image holds only the garage binary (no shell, curl or wget), so the check
+    # asks the running server for its status with the binary itself.
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  garage-meta:
+  garage-data:
