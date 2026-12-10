@@ -11,7 +11,7 @@ faq:
   - q: "Can I add my own sites or RSS feeds to NewsNow?"
     a: "Not from the page. NewsNow's sources are built into its code, so adding a new one means changing the code. For your own feeds, a feed reader such as FreshRSS is the better fit."
   - q: "How often does NewsNow update the hot lists?"
-    a: "Every 30 minutes by default. Headlines are cached for 30 minutes so the sources don't block your server, and you can refresh a single card yourself."
+    a: "NewsNow keeps each source's headlines for 30 minutes by default, then fetches them again, spacing out its requests so the source sites don't block it. You can refresh a single card yourself at any time."
   - q: "Do I need an account to use NewsNow?"
     a: "No. Anyone who opens the address sees the headlines at once, and their starred sources are kept in their browser. GitHub sign-in is optional and only syncs the layout between devices."
 ---
