@@ -1,0 +1,41 @@
+# Runs once at each start, before Shelfmark (see docker-compose.yml).
+#
+# Shelfmark starts with sign-in turned off ("No Authentication"), which would leave
+# a fresh install open to anyone who knows its web address. On the first start this
+# creates the local admin account "admin" with the generated password and turns on
+# Local sign-in. Once any account exists it changes nothing, so a password changed
+# in Shelfmark or a different sign-in method chosen in Settings is kept.
+import json
+import os
+import sys
+from pathlib import Path
+
+from werkzeug.security import generate_password_hash
+
+from shelfmark.core.user_db import UserDB
+
+config_dir = Path(os.environ.get("CONFIG_DIR", "/config"))
+config_dir.mkdir(parents=True, exist_ok=True)
+
+user_db = UserDB(str(config_dir / "users.db"))
+user_db.initialize()
+
+if user_db.list_users():
+    print("shelfmark-setup: accounts already exist; nothing to do")
+    sys.exit(0)
+
+user_db.create_user(
+    username="admin",
+    password_hash=generate_password_hash(os.environ["ADMIN_PASSWORD"]),
+    auth_source="builtin",
+    role="admin",
+)
+
+security_path = config_dir / "plugins" / "security.json"
+security_path.parent.mkdir(parents=True, exist_ok=True)
+security = json.loads(security_path.read_text()) if security_path.exists() else {}
+if security.get("AUTH_METHOD", "none") == "none":
+    security["AUTH_METHOD"] = "builtin"
+security_path.write_text(json.dumps(security, indent=2))
+
+print("shelfmark-setup: created the admin account and turned on Local sign-in")
