@@ -1,0 +1,13 @@
+name: CyberChef
+description: "Self-hosted CyberChef, the free data tool from GCHQ: decode Base64, convert, hash and analyse data in your browser by chaining simple steps."
+version: "11.7.0"
+tags: [self-hosted cyberchef, cyberchef, base64 decoder, data conversion tool, hash generator, data decoder]
+links:
+  website: https://gchq.github.io/CyberChef/
+  docs: https://github.com/gchq/CyberChef/wiki
+  source: https://github.com/gchq/CyberChef
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+domains:
+  - { service: cyberchef, port: 8080 }
