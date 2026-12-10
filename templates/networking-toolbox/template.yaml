@@ -1,0 +1,13 @@
+name: Networking Toolbox
+description: "Self-hosted Networking Toolbox: subnet calculators, DNS and email lookups and DNS record builders for IT teams."
+version: "1.6.0"
+tags: [mxtoolbox alternative, subnet calculator, dns lookup tool, network tools, vlsm calculator, cidr calculator, spf dmarc checker]
+links:
+  website: https://networking-toolbox.as93.net
+  docs: https://github.com/Lissy93/networking-toolbox/tree/main/.github/docs
+  source: https://github.com/Lissy93/networking-toolbox
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+domains:
+  - { service: networking-toolbox, port: 3000 }

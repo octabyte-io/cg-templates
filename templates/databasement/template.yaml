@@ -1,0 +1,23 @@
+name: Databasement
+description: "Databasement is a self-hosted database backup manager: schedule backups of MySQL, PostgreSQL, MongoDB and more, and restore any snapshot from your browser."
+version: "1.12.0"
+tags: [database backup, simplebackups alternative, self-hosted database backup, mysql backup, postgresql backup, mongodb backup, open source]
+links:
+  website: https://david-crty.github.io/databasement/
+  docs: https://david-crty.github.io/databasement/self-hosting/docker-compose
+  source: https://github.com/David-Crty/databasement
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  APP_URL: { value: "{{domains.databasement.url}}" }
+  # Laravel's APP_KEY (32 random bytes, base64); the compose file adds the "base64:" prefix.
+  # It also encrypts stored server credentials and, by default, encrypted backups.
+  APP_KEY: { generate: base64 }
+  DB_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /register
+    note: "Create the admin account on the sign-up screen; there is no default password. Sign-up closes once the first account exists, so do it straight away."
+domains:
+  - { service: databasement, port: 2226 }
