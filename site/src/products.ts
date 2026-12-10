@@ -1672,6 +1672,21 @@ export const PRODUCTS: Product[] = [
     pick: 'peertube',
   },
   {
+    id: 'youtube-premium',
+    name: 'YouTube Premium',
+    icon: 'youtube',
+    job: 'watching YouTube without ads',
+    lede: 'Invidious is a free, open-source YouTube Premium alternative: a private YouTube front-end on your own server for watching videos without ads, with audio-only mode, background play on phones and subscriptions that need no Google account. YouTube Premium is Google’s paid membership that removes ads and adds downloads and YouTube Music; Invidious costs only your server and keeps your subscriptions and history off Google, though it has no offline downloads or music app and stops playing when YouTube blocks the server.',
+    pick: 'invidious',
+  },
+  {
+    id: 'launchbox',
+    name: 'LaunchBox',
+    job: 'organizing and playing retro games',
+    lede: 'RomM is a free, open-source LaunchBox alternative: a self-hosted ROM manager that organizes the game files you own, adds covers and descriptions, and plays many older systems right in the browser, with saves synced across devices. LaunchBox is a game launcher for Windows and Android whose paid Premium licence unlocks features such as the full Big Box TV mode; RomM has no paid features and works from any browser, phone or handheld, though it is not a TV-and-controller front-end and newer consoles still need an emulator on your device.',
+    pick: 'romm',
+  },
+  {
     id: 'wistia',
     name: 'Wistia',
     icon: 'wistia',
