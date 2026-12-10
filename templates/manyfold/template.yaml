@@ -1,7 +1,7 @@
 name: Manyfold
-description: "Organise, tag, preview and share your 3D printing files (STL, 3MF, OBJ and more) in a self-hosted library."
+description: "Manyfold is a self-hosted 3D model library that organises, tags and previews your STL, 3MF and OBJ print files in one searchable place."
 version: "0.154.4"
-tags: [3d printing, stl library, 3d model manager, thingiverse alternative, printables alternative]
+tags: [3d model library, stl file organizer, 3d printing, thingiverse alternative, self-hosted 3d model manager, printables alternative]
 links:
   website: https://manyfold.app
   docs: https://manyfold.app/get-started/

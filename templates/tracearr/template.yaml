@@ -1,7 +1,7 @@
 name: Tracearr
-description: "Watch live streams, playback stats and account sharing across your Plex, Jellyfin and Emby servers from one self-hosted dashboard."
+description: "Self-hosted Tracearr tracks live streams, watch history and account sharing across Plex, Jellyfin and Emby: one dashboard in place of Tautulli and Jellystat."
 version: "3.3.0"
-tags: [plex monitoring, jellyfin statistics, emby monitoring, tautulli alternative, account sharing detection]
+tags: [plex monitoring, jellyfin statistics, emby monitoring, tautulli alternative, jellystat alternative, plex account sharing detection]
 links:
   website: https://tracearr.com
   docs: https://docs.tracearr.com

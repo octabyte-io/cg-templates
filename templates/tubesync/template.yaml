@@ -1,7 +1,7 @@
 name: TubeSync
-description: "TubeSync is a self-hosted PVR for YouTube: it watches channels and playlists and downloads new videos to your server for Plex or Jellyfin."
+description: "TubeSync is a self-hosted YouTube PVR: it follows the channels and playlists you choose and saves each new video to your server for Plex or Jellyfin."
 version: "0.19.4"
-tags: [youtube pvr, youtube channel downloader, yt-dlp web ui, youtube archiver, plex youtube, jellyfin youtube]
+tags: [youtube pvr, 4k video downloader alternative, youtube channel downloader, auto download youtube to plex, jellyfin youtube, sonarr for youtube, yt-dlp web ui]
 links:
   website: https://github.com/meeb/tubesync
   docs: https://github.com/meeb/tubesync/wiki

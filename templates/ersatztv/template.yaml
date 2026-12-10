@@ -1,7 +1,7 @@
 name: ErsatzTV
-description: "ErsatzTV turns your own films, shows and music into live TV channels with a programme guide, for Plex, Jellyfin, VLC or any IPTV app."
+description: "Self-hosted ErsatzTV turns your own films and shows into live 24/7 TV channels with a programme guide, for Plex, Jellyfin, Emby or any IPTV app."
 version: "26.15.0"
-tags: [personal live tv channels, iptv server, self-hosted iptv, epg, pseudotv alternative, dizquetv alternative, hdhomerun]
+tags: [personal tv channels, self-hosted iptv, iptv server with epg, plex live tv channels, jellyfin live tv, dizquetv alternative, pseudotv alternative]
 links:
   website: https://ersatztv.org
   docs: https://ersatztv.org/docs/

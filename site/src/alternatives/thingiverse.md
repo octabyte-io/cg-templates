@@ -7,7 +7,7 @@ moving: |
   Start with the files you already have: in Manyfold, add a library, then upload your downloaded and designed models, single files or whole archives, and it scans them into models. To bring a model over from Thingiverse with its details, use Manyfold's Thingiverse import, which fetches the name, description, tags, images and public files; creators and collections can be imported too. Preview images are off at first: turn on 3D renders in Settings, under File Derivatives, and give a large library time to render. Then sort models by creator, collection and tag, and mark the ones you want others to see as public. Keep your Thingiverse account for finding new models.
 faq:
   - q: "Is there a self-hosted version of Thingiverse?"
-    a: "Not from UltiMaker, but Manyfold does the library side of Thingiverse on your own server: it stores your 3D-print files with previews, a 3D viewer, tags and collections, and can make chosen models public. It has no shared public catalogue, so you still find new models on public sites."
+    a: "Not from Thingiverse itself, but Manyfold does the library side of Thingiverse on your own server: it stores your 3D-print files with previews, a 3D viewer, tags and collections, and can make chosen models public. It has no shared public catalogue, so you still find new models on public sites."
   - q: "Can Manyfold import models from Thingiverse?"
     a: "Partly. Manyfold imports a model's name, description, tags, images and public files from Thingiverse, and can import creators and collections too. It does not copy your Thingiverse account itself."
   - q: "Can I share models publicly with Manyfold, like on Thingiverse?"
@@ -21,6 +21,6 @@ faq:
 cost: "Yes. Manyfold is free and open source under the AGPL-3.0 licence, with no paid edition; it is funded by donations and grants. Thingiverse is free to use too, so what you pay for is the server that keeps your library. To run it you need Cloudgate and a server: use hosted Cloudgate, which can also provide the server, or install Cloudgate on a server of your own for free. Cloudgate's plans and prices are at cloudgate.octabyte.io/pricing."
 ---
 
-Thingiverse is UltiMaker's public website for sharing 3D-printable models. Anyone can browse and download its huge catalogue for free, designers upload their models there to share them, and the site is paid for by ads.
+Thingiverse is a public website, run by MyMiniFactory since it bought the site from UltiMaker in February 2026, for sharing 3D-printable models. Anyone can browse and download its huge catalogue for free, designers upload their models there to share them, and the site is paid for by ads.
 
 People look for an alternative not to save money but to own their library. Models you downloaded or designed end up scattered across folders, and on a public site the ads, the layout and what stays listed are not up to you. A self-hosted Manyfold gathers those files into one searchable library on your own server, with previews, tags and collections, for you, a makerspace or a print farm, and shares only what you choose. Many people keep using Thingiverse to discover new models and keep the ones they print in Manyfold.

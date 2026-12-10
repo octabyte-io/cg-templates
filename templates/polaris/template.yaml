@@ -1,7 +1,7 @@
 name: Polaris
-description: "Polaris is a self-hosted music streaming server: upload the music you own and play it in your browser or the Polaris Android app."
+description: "Polaris is a fast, self-hosted music server: upload the music files you own and stream them in your browser or the official Polaris Android app."
 version: "0.16.1"
-tags: [self-hosted music server, music streaming server, spotify alternative, personal music streaming, polaris]
+tags: [self-hosted music server, spotify alternative, music streaming server, polaris music server, personal music streaming, apple music alternative]
 links:
   website: https://github.com/agersant/polaris
   docs: https://github.com/agersant/polaris/blob/master/docs/SETUP.md
