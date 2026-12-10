@@ -1,0 +1,19 @@
+name: PairDrop
+description: "Self-hosted PairDrop sends files and text between iPhones, Android phones and computers in the browser, like AirDrop for every device. No accounts."
+version: "1.11.3"
+tags:
+  - airdrop alternative
+  - send files between iphone and android
+  - local file transfer
+  - peer to peer file transfer
+  - snapdrop alternative
+  - file sharing
+links:
+  website: https://pairdrop.net
+  docs: https://github.com/schlagmichdoch/PairDrop/blob/master/docs/host-your-own.md
+  source: https://github.com/schlagmichdoch/PairDrop
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+domains:
+  - { service: pairdrop, port: 3000 }

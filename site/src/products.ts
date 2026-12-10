@@ -4184,6 +4184,13 @@ export const PRODUCTS: Product[] = [
     lede: 'Infisical is a free, open-core HashiCorp Vault alternative for storing app secrets and delivering them to apps, build pipelines and Kubernetes, managed from a web dashboard your developers can use without learning Vault’s policies and secrets engines. Vault’s free edition has been source-available under the Business Source License since version 1.15, and each Vault server must be unsealed, by hand or with auto-unseal, every time it starts; Infisical imports your Vault secrets, though dynamic secrets and secret rotation, which Vault’s free edition includes, need a paid Infisical licence.',
     pick: 'infisical',
   },
+  {
+    id: 'airdrop',
+    name: 'AirDrop',
+    job: 'sending files between nearby devices',
+    lede: 'PairDrop is a free, open-source AirDrop alternative that sends photos, files and text between iPhones, Android phones, Windows PCs, Macs and Linux straight from the web browser. AirDrop works only between Apple devices; PairDrop works in any modern browser with no app to install and stores nothing on the server, though both devices must have it open at the same time.',
+    pick: 'pairdrop',
+  },
 ];
 
 export const productById = new Map(PRODUCTS.map((product) => [product.id, product]));

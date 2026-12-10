@@ -1,0 +1,31 @@
+name: Tinyauth
+description: "Self-hosted Tinyauth puts one simple login page, with two-step codes and Google or GitHub sign-in, in front of the apps behind your web proxy."
+version: "v5.2.0"
+tags:
+  - cloudflare access alternative
+  - authelia alternative
+  - forward auth
+  - login page for self-hosted apps
+  - single sign-on
+  - two-step login
+  - openid connect provider
+links:
+  website: https://tinyauth.app
+  docs: https://tinyauth.app/docs/getting-started/
+  source: https://github.com/tinyauthapp/tinyauth
+cloudgate: "0.3.11"
+compose: app
+# One small Go binary with SQLite; it uses a few tens of MB of memory.
+size: xsmall
+inputs:
+  # Tinyauth's own address. It sets its login cookie on this host's parent
+  # domain, so the apps it protects should be on sibling subdomains.
+  APP_URL: { value: "{{domains.tinyauth.url}}" }
+  # The password of the user "admin", written to /data/users.txt on the first
+  # start as a bcrypt hash.
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: tinyauth, port: 3000 }
