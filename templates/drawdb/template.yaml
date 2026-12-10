@@ -1,0 +1,14 @@
+name: drawDB
+description: "Self-hosted drawDB is a free, open-source database diagram editor: draw tables and relationships in your browser and export SQL for six databases."
+version: "v1.9.0"
+tags: [database diagram tool, er diagram editor, self-hosted drawdb, dbdiagram alternative, sql generator, database schema designer]
+links:
+  website: https://drawdb.app
+  docs: https://github.com/drawdb-io/drawdb#readme
+  source: https://github.com/drawdb-io/drawdb
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs: {}
+domains:
+  - { service: drawdb, port: 80 }

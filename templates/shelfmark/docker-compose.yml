@@ -1,0 +1,40 @@
+services:
+  shelfmark:
+    # The project's standard image (GHCR), as in its compose/docker-compose.yml.
+    # It includes the Chromium browser Shelfmark uses for Cloudflare-protected
+    # sources, which is why the template asks for 2 GB of memory.
+    image: ghcr.io/calibrain/shelfmark:v1.8.0
+    restart: unless-stopped
+    depends_on:
+      shelfmark-setup:
+        condition: service_completed_successfully
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: ${TIMEZONE:-Etc/UTC}
+      # Served over HTTPS by Cloudgate, so the sign-in cookie can be secure.
+      SESSION_COOKIE_SECURE: "true"
+    volumes:
+      # Settings, the user database and the cover cache.
+      - shelfmark-config:/config
+      # Where downloaded books and audiobooks are saved.
+      - shelfmark-books:/books
+    # The image's own healthcheck calls curl on /api/health; kept as it is.
+
+  # Runs once at each start, before Shelfmark (files/shelfmark-setup.py.txt). On
+  # the first start it creates the admin account and turns on sign-in. Later
+  # starts change nothing.
+  shelfmark-setup:
+    image: ghcr.io/calibrain/shelfmark:v1.8.0
+    restart: "no"
+    entrypoint: ["/app/.venv/bin/python", "/shelfmark-setup.py"]
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      CONFIG_DIR: /config
+    volumes:
+      - shelfmark-config:/config
+      - ../files/shelfmark-setup.py.txt:/shelfmark-setup.py:ro
+
+volumes:
+  shelfmark-config:
+  shelfmark-books:

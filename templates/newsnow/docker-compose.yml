@@ -1,0 +1,27 @@
+services:
+  newsnow:
+    # The project publishes its image under the original owner's name on GHCR.
+    image: ghcr.io/ourongxing/newsnow:v0.0.41
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: "4444"
+      NODE_ENV: production
+      JWT_SECRET: ${JWT_SECRET}
+      G_CLIENT_ID: ${G_CLIENT_ID:-}
+      G_CLIENT_SECRET: ${G_CLIENT_SECRET:-}
+      # Create the SQLite tables (cache and synced layouts) on start.
+      INIT_TABLE: "true"
+      # Cache fetched headlines so news sites are not asked on every visit.
+      ENABLE_CACHE: "true"
+    volumes:
+      - newsnow-data:/usr/app/.data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:4444/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  newsnow-data:

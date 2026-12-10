@@ -1,0 +1,40 @@
+services:
+  gogs:
+    # The project's next-generation image: runs as a non-root user (UID 1000)
+    # and has its own healthcheck on /healthcheck.
+    image: gogs/gogs:next-0.14.4
+    restart: unless-stopped
+    command: ["/app/gogs/gogs", "web", "--config", "/etc/gogs/app.ini"]
+    depends_on:
+      gogs-db:
+        condition: service_healthy
+    environment:
+      EXTERNAL_URL: ${EXTERNAL_URL}
+      DOMAIN: ${DOMAIN}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY}
+      DISABLE_REGISTRATION: ${DISABLE_REGISTRATION}
+    volumes:
+      # Settings (read by Gogs, never written: the installer is turned off).
+      - ../files/app.ini:/etc/gogs/app.ini:ro
+      # Repositories, uploads, avatars, sessions and logs.
+      - gogs-data:/data
+
+  gogs-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gogs
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: gogs
+    volumes:
+      - gogs-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gogs -d gogs"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  gogs-data:
+  gogs-db-data:

@@ -1,0 +1,21 @@
+name: slskd
+description: "slskd is a self-hosted Soulseek web client: search, download and share music on the Soulseek network from any browser, instead of a desktop app."
+version: "0.26.2"
+tags: [soulseek client, soulseek web client, self-hosted soulseek, soulseek docker, music downloader, nicotine plus alternative, slskd]
+links:
+  website: https://slskd.org
+  docs: https://github.com/slskd/slskd/blob/master/docs/config.md
+  source: https://github.com/slskd/slskd
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The web UI's sign-in. slskd's default is slskd/slskd; these replace it.
+  ADMIN_PASSWORD: { generate: password }
+  # Signs the web UI's sign-in tokens, so sign-ins survive a restart.
+  JWT_KEY: { generate: hex }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: slskd, port: 5030 }

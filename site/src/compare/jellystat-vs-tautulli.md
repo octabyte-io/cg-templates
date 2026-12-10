@@ -1,7 +1,6 @@
 ---
 app: jellystat
 vs: tautulli
-vsName: Tautulli
 vsUrl: https://tautulli.com
 title: "Jellystat vs Tautulli: Jellyfin or Plex stats"
 description: "Jellystat vs Tautulli: both are free watch-history apps. Jellystat is for Jellyfin, Tautulli is for Plex, with notifications and a phone app."
@@ -48,7 +47,7 @@ faq:
   - q: Is Jellystat better than Tautulli?
     a: "Jellystat is better than Tautulli if you run Jellyfin, because Tautulli is made for Plex Media Server. If you run Plex, Tautulli is the better choice, with notifications, newsletters, graphs and the Tautulli Remote phone app, which Jellystat does not offer in its current release."
   - q: Is Jellystat free?
-    a: "Yes. Jellystat is free and open source under the MIT licence, with no paid edition, and Tautulli is free under the GPL-3.0 licence. To run Jellystat you need Cloudgate and a server, which hosted Cloudgate can provide."
+    a: "Yes. Jellystat is free and open source under the MIT licence, with no paid edition, and Tautulli is free under the GPL-3.0 licence. To run either one you need Cloudgate and a server, which hosted Cloudgate can provide."
   - q: Is Jellystat the Tautulli for Jellyfin?
     a: "Yes, mostly. Jellystat does for Jellyfin much of what Tautulli does for Plex: it shows who is watching now, logs every play and adds statistics for each library and each person. Tautulli also sends notifications, newsletters and has a phone app, which Jellystat does not."
   - q: Does Tautulli work with Jellyfin?
@@ -110,4 +109,4 @@ Jellystat calls itself "still in development - expect some weirdness". Its autho
 
 ### Pricing
 
-As of November 2026, both are free and open source with no paid edition. Jellystat uses the MIT licence and Tautulli the GPL-3.0 licence. Tautulli takes donations through GitHub Sponsors, Patreon, PayPal and Bitcoin. Running either one costs only the server. On Cloudgate, Jellystat runs on a small server with the PostgreSQL database it needs.
+As of November 2026, both are free and open source with no paid edition. Jellystat uses the MIT licence and Tautulli the GPL-3.0 licence. Tautulli takes donations through GitHub Sponsors, Patreon, PayPal and Bitcoin. Running either one costs only the server. On Cloudgate, both run on a small server: Jellystat with the PostgreSQL database it needs, Tautulli on its own.

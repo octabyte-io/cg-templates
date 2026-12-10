@@ -1,0 +1,40 @@
+services:
+  # A new volume is owned by root, but HolyArrs runs as 1000:1000 and makes
+  # the media and download folders itself, so hand /data to that user once.
+  holyarrs-data-init:
+    image: busybox:1.37
+    restart: "no"
+    command: ["sh", "-c", "mkdir -p /data/media /data/downloads && chown 1000:1000 /data /data/media /data/downloads"]
+    volumes:
+      - holyarrs-data:/data
+
+  holyarrs:
+    image: holyarrs/holyarrs:1.3.32
+    restart: unless-stopped
+    depends_on:
+      holyarrs-data-init:
+        condition: service_completed_successfully
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: ${TIMEZONE:-Etc/UTC}
+      # The web address people use; without it HolyArrs refuses the request.
+      HOLYARRS_ALLOWED_HOSTS: ${APP_HOST}
+    volumes:
+      # Databases, settings, the master key (holyarrs.key), backups and logs.
+      - holyarrs-config:/config
+      # One shared folder for media and downloads, as the docs recommend
+      # (e.g. /data/media/movies next to /data/downloads), so imports are
+      # moves, not copies. Point your downloader at the same volume.
+      - holyarrs-data:/data
+    # The image is scratch (no shell, curl or wget); HolyArrs has its own check.
+    healthcheck:
+      test: ["CMD", "/holyarrs", "-healthcheck"]
+      interval: 30s
+      timeout: 10s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  holyarrs-config:
+  holyarrs-data:

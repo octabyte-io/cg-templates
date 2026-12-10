@@ -1,0 +1,33 @@
+services:
+  slskd:
+    image: slskd/slskd:0.26.2
+    restart: unless-stopped
+    environment:
+      # The web UI's own sign-in (not the Soulseek account).
+      SLSKD_USERNAME: admin
+      SLSKD_PASSWORD: ${ADMIN_PASSWORD}
+      SLSKD_JWT_KEY: ${JWT_KEY}
+      # Lets you enter your Soulseek username and password, and change other
+      # settings, on the Options page of the web UI.
+      SLSKD_REMOTE_CONFIGURATION: "true"
+      # Cloudgate serves the secure address; slskd's own self-signed HTTPS
+      # port isn't needed.
+      SLSKD_NO_HTTPS: "true"
+      # Listen on IPv4. The default, "[::]", fails to start on servers where
+      # Docker has no IPv6.
+      SLSKD_HTTP_IP_ADDRESS: 0.0.0.0
+      SLSKD_DOWNLOADS_DIR: /app/downloads
+      SLSKD_INCOMPLETE_DIR: /app/incomplete
+    volumes:
+      # slskd.yml (settings), its databases, logs, and the downloads and
+      # incomplete folders.
+      - slskd-data:/app
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5030/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  slskd-data:

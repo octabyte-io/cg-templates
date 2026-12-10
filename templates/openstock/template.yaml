@@ -1,0 +1,26 @@
+name: OpenStock
+description: "Self-hosted OpenStock is an open-source stock market app for prices, charts, company financials, market news and your own watchlists, with no ads."
+version: "2026.11.22"
+tags: [stock market tracker, stock watchlist, yahoo finance alternative, open source stock app, market news]
+links:
+  website: https://openstock-ods.vercel.app
+  docs: https://github.com/Open-Dev-Society/OpenStock#readme
+  source: https://github.com/Open-Dev-Society/OpenStock
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  BETTER_AUTH_SECRET: { generate: hex }
+  BETTER_AUTH_URL: { value: "{{domains.openstock.url}}" }
+  MONGO_PASSWORD: { generate: password }
+  FINNHUB_API_KEY:
+    ask:
+      label: Finnhub API key
+      description: OpenStock gets its prices, charts and news from Finnhub. Get a free key at finnhub.io (Dashboard, then API). Several keys, separated by commas, raise the request limit.
+      secret: true
+signIn:
+  firstVisit:
+    path: /sign-up
+    note: "Create your account with your name, email and a password. Anyone who can open the address can sign up too."
+domains:
+  - { service: openstock, port: 3000 }
