@@ -6,17 +6,22 @@ apps:
   paperclip:
     fit: "Runs a team of AI agents rather than building them: you give agents such as Claude Code, Codex or OpenCode roles in an org chart, assign them tasks linked to company goals, set budgets and approve their work, with routines on a schedule. It has no visual builder and no ready-made business agents like Relevance AI's, and its agents are coding and command-line tools, so it suits technical teams more than sales or support teams."
     import: no
+  autogpt:
+    fit: "Builds AI agents two ways: describe a job to its AutoPilot assistant in a chat and it builds, runs or schedules the agent, or wire blocks yourself in a visual builder with over 200 integration blocks, schedules and webhooks, and see what each task cost. Its code is source-available under the PolyForm Shield licence, not open source, it needs a much bigger server than most apps here, and you bring your own AI provider keys."
+    import: no
 moving: |
   Sim cannot import Relevance AI agents, so rebuild them one at a time. Add your AI provider's API key, then for each agent create a workflow with an Agent block, paste in the same instructions, and add the app blocks for the tools it uses. Upload the documents it answers from into a knowledge base, which needs an embedding key or a local model. Test each workflow with Run, read its block outputs in the log, then deploy it as an API, chat page or schedule and switch the old agent off.
 
   In Paperclip, create your account, claim the instance and set up your company, then hire an agent such as Claude Code or Codex with your AI provider's key and give it a role and a budget. Turn each recurring Relevance AI task into a routine, connect the tools the agents need, such as GitHub, Notion or Asana, and choose which actions need your approval.
+
+  AutoGPT cannot import Relevance AI agents either. Sign up with the owner email you gave at setup and add an AI provider's API key, then describe each agent's job to AutoPilot, or rebuild it in the agent builder with the same instructions and the blocks for its tools. Run it on real cases before switching the old agent off.
 faq:
   - q: "Can Sim use local AI models?"
     a: "Yes. Besides providers such as OpenAI, Anthropic and Google, Sim works with local models through Ollama or vLLM, so prompts need not leave your server."
   - q: "How big a server does Sim need?"
     a: "A large one. Sim suggests 12 GB of memory even to try it out, because it runs several services together."
-  - q: "Should I choose Sim or Paperclip?"
-    a: "Choose Sim to build your own agents and workflows on a visual canvas, connected to over 270 apps. Choose Paperclip if you already use agents such as Claude Code or Codex and want them on one task board with roles, budgets and approvals."
+  - q: "Should I choose Sim, Paperclip or AutoGPT?"
+    a: "Choose Sim to build your own agents and workflows on a visual canvas, connected to over 270 apps. Choose Paperclip if you already use agents such as Claude Code or Codex and want them on one task board with roles, budgets and approvals. Choose AutoGPT if you want an assistant that builds agents from a description in a chat, and accept a source-available licence and a large server."
   - q: "Which Sim features are paid when self-hosted?"
     a: "Single sign-on, SCIM, audit logs and permission groups need Sim's paid Enterprise licence. The workflow builder, integrations, tables, knowledge bases and logs are free."
 ---

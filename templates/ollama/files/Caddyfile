@@ -1,0 +1,30 @@
+# The gateway in front of Ollama, whose API has no sign-in of its own.
+# GET / answers "Ollama is running" for health checks; every other request
+# needs the header "Authorization: Bearer <API_KEY>" (the OpenAI-compatible
+# /v1 API and most Ollama clients send it when given an API key).
+{
+	admin off
+}
+
+:8080 {
+	@status {
+		method GET HEAD
+		path /
+	}
+	handle @status {
+		reverse_proxy ollama:11434
+	}
+
+	@authorized header Authorization "Bearer {$OLLAMA_API_KEY}"
+	handle @authorized {
+		reverse_proxy ollama:11434 {
+			# Send streamed answers token by token, not buffered.
+			flush_interval -1
+		}
+	}
+
+	handle {
+		header WWW-Authenticate "Bearer"
+		respond "Unauthorized: send Authorization: Bearer <API key>" 401
+	}
+}

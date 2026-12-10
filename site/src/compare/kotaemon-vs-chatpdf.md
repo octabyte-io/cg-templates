@@ -77,7 +77,7 @@ As of November 2026, ChatPDF has two plans:
 
 ChatPDF's developer API allows up to 2,000 pages or 32 MB for each PDF.
 
-Kotaemon has no licence fee and no document limit of its own. Your costs are the server, where Cloudgate runs Kotaemon on a medium size, and the AI provider you connect, which charges for what you use. With a local model on Ollama there is no provider bill, but the model needs a server big enough to run it.
+Kotaemon has no licence fee and no document limit of its own. Your costs are the server, where Cloudgate runs Kotaemon on a medium size, and the AI provider you connect, which charges for what you use. With a local model on [Ollama](../../templates/ollama/) there is no provider bill, but the model needs a server big enough to run it.
 
 ### Where your documents go
 

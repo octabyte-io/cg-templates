@@ -97,7 +97,7 @@ Actions such as sending an email or creating a ticket wait for a person to appro
 
 ### AI models and where your data goes
 
-ChatGPT Business uses OpenAI's models, and OpenAI says Business data is never used to train them. Synaplan works with OpenAI, Anthropic, Google Gemini, Mistral, Groq, European providers such as TrustedTokens, or a model server you run, such as Ollama. Your chats, files and search index stay on your server. The question and matching passages from your files still go to the provider you chose, unless you run your own model.
+ChatGPT Business uses OpenAI's models, and OpenAI says Business data is never used to train them. Synaplan works with OpenAI, Anthropic, Google Gemini, Mistral, Groq, European providers such as TrustedTokens, or a model server you run, such as [Ollama](../../templates/ollama/). Your chats, files and search index stay on your server. The question and matching passages from your files still go to the provider you chose, unless you run your own model.
 
 ### What ChatGPT Business has that Synaplan lacks
 

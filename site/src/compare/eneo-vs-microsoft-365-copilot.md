@@ -76,7 +76,7 @@ Microsoft 365 Copilot is an add-on, so each person needs an eligible Microsoft 3
 
 As of November 2026, Microsoft lists Microsoft 365 Copilot Business at $21 per user a month, paid yearly. Existing customers with an eligible Business plan who buy between July 1 and December 31, 2026 pay $18 per user a month for the first year. Paid monthly, it costs $25.20 per user a month. Some advanced AI features are billed by usage on top of the licence. Copilot Chat in the Microsoft 365 apps is available with eligible plans without the add-on, while features such as Researcher, Analyst and editing in Word, Excel and PowerPoint need the paid licence.
 
-Eneo has no licence fee and no price per seat. Your costs are the server, which needs a large one on Cloudgate, and the AI provider you connect, which bills for each question staff ask. If you run your own model server, such as vLLM or Ollama, there is no provider bill, but you need a server with a GPU.
+Eneo has no licence fee and no price per seat. Your costs are the server, which needs a large one on Cloudgate, and the AI provider you connect, which bills for each question staff ask. If you run your own model server, such as vLLM or [Ollama](../../templates/ollama/), there is no provider bill, but you need a server with a GPU.
 
 ### Inside Microsoft 365 apps, or a separate web app
 
