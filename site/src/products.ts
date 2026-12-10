@@ -4018,9 +4018,9 @@ export const PRODUCTS: Product[] = [
   {
     id: 'customer-io',
     name: 'Customer.io',
-    job: 'automated email from your app’s events',
-    lede: 'Notifuse is a free-to-self-host Customer.io alternative for email: automated journeys triggered by what people do in your app, campaigns from a drag-and-drop editor, and an API for transactional email, on your own server. Customer.io is hosted and adds SMS, push and in-app messages; Notifuse is email only, source-available rather than open source, with single sign-on and more than three workspaces behind a paid key.',
-    pick: 'notifuse',
+    job: 'automated messages from your app’s events',
+    lede: 'Dittofeed is the open-source Customer.io alternative we recommend: your app sends it users and events, and it messages people in drag-and-drop journeys and broadcasts over email, SMS and webhooks, on your own server under the MIT licence. Customer.io is a paid hosted service; self-hosted Dittofeed keeps every profile and event with you, though its free edition has one shared login, with separate user accounts and single sign-on in its paid enterprise edition.',
+    pick: 'dittofeed',
   },
   {
     id: 'knock',

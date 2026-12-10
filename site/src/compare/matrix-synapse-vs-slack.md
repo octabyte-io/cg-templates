@@ -70,6 +70,8 @@ sources:
     url: https://element.io/pricing
   - title: Element apps
     url: https://element.io/download
+  - title: Tuwunel documentation
+    url: https://matrix-construct.github.io/tuwunel/
   - title: mautrix bridges backfill
     url: https://docs.mau.fi/bridges/general/backfill.html
 ---
@@ -100,6 +102,8 @@ Slack does this with Slack Connect: one-to-one messages with other companies on 
 Slack is ready the moment you sign up, and people join with an invitation.
 
 This Synapse setup has no public sign-up page: the admin creates each account in the included admin panel. Voice and video calls are not included, because Element's calls need extra services, so keep a separate meeting tool. Slack's huddles include video and screen sharing, with up to 50 people on paid plans.
+
+If you want people to create their own accounts, or a Matrix server that fits a smaller machine, [Tuwunel](../../templates/tuwunel/) is a lighter Matrix server with its database built in: it works with the same Element app, and people sign up in Element with a registration token you share.
 
 ### Integrations and apps
 
