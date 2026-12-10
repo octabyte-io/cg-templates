@@ -102,6 +102,6 @@ BTCPay Server runs on your own server, together with its own copy of the Bitcoin
 
 ### Shop plugins and API
 
-BTCPay Server has plugins for WooCommerce, Shopify, Magento, PrestaShop, OpenCart, Wix, Odoo and other shop systems, plus a point-of-sale screen, payment links, pay buttons and crowdfunding pages. Its Greenfield API and webhooks cover custom code.
+BTCPay Server has plugins for WooCommerce, Shopify, Magento, PrestaShop, [OpenCart](../../templates/opencart/), Wix, Odoo and other shop systems, plus a point-of-sale screen, payment links, pay buttons and crowdfunding pages. Its Greenfield API and webhooks cover custom code.
 
 BitPay offers payment tools for ecommerce, donations and retail, email billing, QuickBooks exports, and an API for its own integrations.

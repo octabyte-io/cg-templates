@@ -5,7 +5,7 @@ vsName: jfa-go
 vsUrl: https://jfa-go.com
 title: "Wizarr vs jfa-go: invites for Plex and Jellyfin"
 description: "Wizarr vs jfa-go: both are free invite tools. Wizarr covers Plex, Jellyfin, Emby and more; jfa-go is for Jellyfin, with password resets."
-lede: "Wizarr and jfa-go both let friends join your media server through an invite link, and the server you run decides most choices: Wizarr works with Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita and Romm, while jfa-go is built for Jellyfin, with Emby as second-class support. Wizarr suits anyone sharing Plex or several servers. jfa-go suits a Jellyfin owner who wants users to reset their own passwords and get messages by email, Discord, Telegram or Matrix."
+lede: "Wizarr and jfa-go both let friends join your media server through an invite link, and the server you run decides most choices: Wizarr works with Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita and RomM, while jfa-go is built for Jellyfin, with Emby as second-class support. Wizarr suits anyone sharing Plex or several servers. jfa-go suits a Jellyfin owner who wants users to reset their own passwords and get messages by email, Discord, Telegram or Matrix."
 checked: 2026-11
 glance:
   - label: Price
@@ -18,7 +18,7 @@ glance:
     app: "MIT"
     vs: "MIT"
   - label: Media servers
-    app: "Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita and Romm, several at once"
+    app: "Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita and RomM, several at once"
     vs: "Jellyfin, with Emby as second-class support"
   - label: Invites
     app: "Links or codes, single-use or unlimited, with expiry, chosen libraries and timed access"
@@ -82,7 +82,7 @@ sources:
 
 ### Which media servers they work with
 
-Wizarr adds people to Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita and Romm, and one Wizarr can connect to several servers at once. For Plex, a guest signs in with a Plex account.
+Wizarr adds people to Plex, Jellyfin, Emby, Audiobookshelf, Komga, Kavita and [RomM](../../templates/romm/), and one Wizarr can connect to several servers at once. For Plex, a guest signs in with a Plex account.
 
 jfa-go is a user management app for Jellyfin, and treats Emby as second-class. Its README says it works on Jellyfin 10.11.0. If you run Plex, jfa-go is not an option.
 

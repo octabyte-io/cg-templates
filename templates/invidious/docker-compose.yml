@@ -1,0 +1,95 @@
+# From Invidious's production Docker Compose setup (docs.invidious.io/installation,
+# "Docker-compose method (production)"). Kept: Invidious, Invidious companion (which loads the
+# video streams from YouTube; Invidious proxies it under /companion) and PostgreSQL.
+# Changed: pinned images instead of "latest", no ports (Cloudgate routes the web address),
+# PostgreSQL 17 instead of 14, and the tables are made by Invidious's own check_tables
+# instead of mounting the repository's SQL files into PostgreSQL.
+services:
+  invidious:
+    image: quay.io/invidious/invidious:2.20261114.0
+    restart: unless-stopped
+    depends_on:
+      invidious-db:
+        condition: service_healthy
+      companion:
+        condition: service_started
+    # Invidious and its companion need the same key of exactly 16 letters and digits; Cloudgate
+    # generates 32, so both use the first 16.
+    entrypoint:
+      - sh
+      - -c
+      - export INVIDIOUS_INVIDIOUS_COMPANION_KEY="$${COMPANION_SECRET:0:16}"; exec /sbin/tini -- /invidious/invidious
+    environment:
+      COMPANION_SECRET: ${COMPANION_SECRET}
+      INVIDIOUS_HMAC_KEY: ${HMAC_KEY}
+      INVIDIOUS_DOMAIN: ${INVIDIOUS_HOST}
+      INVIDIOUS_CONFIG: |
+        db:
+          dbname: invidious
+          user: kemal
+          password: ${POSTGRES_PASSWORD}
+          host: invidious-db
+          port: 5432
+        check_tables: true
+        invidious_companion:
+          - private_url: "http://companion:8282/companion"
+        external_port: 443
+        https_only: true
+        registration_enabled: ${REGISTRATION_ENABLED:-true}
+    healthcheck:
+      test: wget -nv --tries=1 --spider http://127.0.0.1:3000/api/v1/stats || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 2
+
+  companion:
+    image: quay.io/invidious/invidious-companion:2026.11.27-2476628
+    restart: unless-stopped
+    depends_on:
+      companion-key:
+        condition: service_completed_successfully
+    environment:
+      CONFIG_FILE: /keys/config.toml
+    cap_drop:
+      - ALL
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - companion-cache:/var/tmp/youtubei.js:rw
+      - companion-key:/keys:ro
+
+  # The companion image has no shell, so this writes its key (the same first 16 characters)
+  # into a small config file it reads at start.
+  companion-key:
+    image: quay.io/invidious/invidious:2.20261114.0
+    restart: "no"
+    user: "0"
+    entrypoint:
+      - sh
+      - -c
+      - printf '[server]\nsecret_key = "%s"\n' "$${COMPANION_SECRET:0:16}" > /keys/config.toml && chmod 644 /keys/config.toml
+    environment:
+      COMPANION_SECRET: ${COMPANION_SECRET}
+    volumes:
+      - companion-key:/keys
+
+  invidious-db:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: invidious
+      POSTGRES_USER: kemal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - invidious-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kemal -d invidious"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  invidious-db-data:
+  companion-cache:
+  companion-key:
