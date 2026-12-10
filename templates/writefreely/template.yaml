@@ -1,0 +1,28 @@
+name: WriteFreely
+description: "Self-hosted WriteFreely: a minimalist blogging platform and Medium alternative for writers and teams, with blogs that Mastodon readers can follow."
+version: "0.17.3"
+tags: [self-hosted blog, medium alternative, minimalist blogging platform, fediverse blog, writing platform]
+links:
+  website: https://writefreely.org
+  docs: https://writefreely.org/docs
+  source: https://github.com/writefreely/writefreely
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  APP_URL: { value: "{{domains.writefreely.url}}" }
+  DB_PASSWORD: { generate: password }
+  DB_ROOT_PASSWORD: { generate: password }
+  ADMIN_USER:
+    ask:
+      label: Admin username
+      description: The name you sign in with; it is also the address of your first blog (/name/). Cloudgate creates a strong password for it, shown afterwards on the app's variables page. Names such as admin, about or login are reserved by WriteFreely.
+      default: editor
+      pattern: "[a-z0-9][a-z0-9-]{2,29}"
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: ADMIN_USER
+  password: ADMIN_PASSWORD
+  path: /login
+domains:
+  - { service: writefreely, port: 8080 }

@@ -1,0 +1,21 @@
+name: Dittofeed
+description: "Self-hosted Dittofeed sends automated emails, SMS and webhooks to your app's users from segments, journeys and broadcasts you build visually."
+version: "0.23.0"
+tags: [customer engagement, marketing automation, customer journeys, transactional email, customer.io alternative, open source]
+links:
+  website: https://www.dittofeed.com
+  docs: https://docs.dittofeed.com
+  source: https://github.com/dittofeed/dittofeed
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  DASHBOARD_URL: { value: "{{domains.dittofeed.url}}" }
+  PASSWORD: { generate: password }
+  SECRET_KEY: { generate: base64 }
+  DATABASE_PASSWORD: { generate: password }
+  CLICKHOUSE_PASSWORD: { generate: password }
+signIn:
+  password: PASSWORD
+domains:
+  - { service: dittofeed, port: 3000 }
