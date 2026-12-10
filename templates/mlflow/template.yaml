@@ -1,0 +1,26 @@
+name: MLflow
+description: "Self-hosted MLflow tracks machine learning experiments, versions models in a registry and traces LLM apps, an open-source Weights & Biases alternative."
+version: "3.18.1"
+tags: [self-hosted mlflow, mlflow tracking server, weights and biases alternative, experiment tracking, model registry, llm tracing, mlops]
+links:
+  website: https://mlflow.org
+  docs: https://mlflow.org/docs/latest/self-hosting/
+  source: https://github.com/mlflow/mlflow
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  MLFLOW_HOST_NAME: { value: "{{domains.mlflow.host}}" }
+  MLFLOW_URL: { value: "{{domains.mlflow.url}}" }
+  # Signs the session and CSRF tokens of the built-in authentication.
+  FLASK_SECRET_KEY: { generate: hex }
+  DB_PASSWORD: { generate: password }
+  ADMIN_USERNAME: { value: admin }
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: ADMIN_USERNAME
+  password: ADMIN_PASSWORD
+domains:
+  - { service: mlflow, port: 5000 }
+files:
+  - { path: basic_auth.ini }

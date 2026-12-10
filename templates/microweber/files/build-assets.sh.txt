@@ -1,0 +1,31 @@
+#!/bin/sh
+# Builds Microweber's editor scripts (public/build/), which the release's image leaves out but the
+# drag-and-drop Live Edit editor needs. It runs the project's own build step ("vite build", from
+# the README's install steps) with the package-lock.json of the Microweber version in the web
+# root. The packages go to /var/www/node_modules, outside the web root, and are deleted after.
+# It builds once per Microweber version (version.txt), then stays idle; on a failure (no network
+# yet) it tries again a minute later.
+set -u
+cd /var/www/html
+marker=public/build/.cloudgate-built
+
+# The microweber service fills the shared web root from its image when it first starts.
+until [ -f version.txt ] && [ -f package-lock.json ]; do sleep 2; done
+version="$(cat version.txt)"
+
+until [ -f "$marker" ] && [ "$(cat "$marker")" = "$version" ]; do
+  echo "Building the Live Edit scripts for Microweber $version..."
+  if cp package.json package-lock.json /var/www/ \
+    && (cd /var/www && npm ci --no-audit --no-fund --loglevel=error) \
+    && /var/www/node_modules/.bin/vite build \
+    && chown -R 33:33 public/build; then
+    echo "$version" > "$marker"
+    echo "Live Edit scripts built."
+  else
+    echo "The build failed; trying again in 60 seconds."
+    sleep 60
+  fi
+  rm -rf /var/www/node_modules /var/www/package.json /var/www/package-lock.json /root/.npm
+done
+
+exec sleep infinity

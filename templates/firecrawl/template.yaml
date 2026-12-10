@@ -1,0 +1,29 @@
+name: Firecrawl
+description: "Self-hosted Firecrawl turns websites into clean Markdown or structured data for AI apps, with Firecrawl's scrape, crawl and map API and no credits."
+version: "2.11.945"
+tags: [self-hosted firecrawl, firecrawl open source, web scraping api, website to markdown, web crawler for llm, scrapingbee alternative]
+links:
+  website: https://www.firecrawl.dev
+  docs: https://docs.firecrawl.dev/contributing/self-host
+  source: https://github.com/firecrawl/firecrawl
+cloudgate: "0.3.11"
+compose: app
+# The API runs its web server and several queue workers in one container, next
+# to a Chromium (Playwright) service, PostgreSQL, Redis and RabbitMQ.
+size: large
+inputs:
+  # Every API call must send "Authorization: Bearer <this key>". Self-hosted
+  # Firecrawl has no accounts or keys of its own, so the template checks it.
+  FIRECRAWL_API_KEY: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+  RABBITMQ_PASSWORD: { generate: password }
+  OPENAI_API_KEY:
+    ask:
+      label: OpenAI API key
+      description: Optional. Needed only for AI features (JSON extraction, /extract and summaries). Scraping and crawling to Markdown work without it.
+      required: false
+      secret: true
+domains:
+  - { service: firecrawl, port: 8080 }
+files:
+  - { path: nginx/firecrawl.conf.tmpl }

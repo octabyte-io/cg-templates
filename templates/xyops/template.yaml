@@ -1,0 +1,20 @@
+name: xyOps
+description: "xyOps is a self-hosted job scheduler with visual workflows, server monitoring and alerts, replacing Control-M and Rundeck's paid edition."
+version: "v1.1.21"
+tags: [job scheduler, workflow automation, server monitoring, cron alternative, control-m alternative, rundeck alternative, cronicle alternative]
+links:
+  website: https://xyops.io
+  docs: https://docs.xyops.io
+  source: https://github.com/pixlcore/xyops
+cloudgate: "0.3.11"
+compose: app
+size: small
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: xyops, port: 5522 }
+inputs:
+  XYOPS_URL: { value: "{{domains.xyops.url}}" }
+  SECRET_KEY: { generate: hex }
+  ADMIN_PASSWORD: { generate: password }

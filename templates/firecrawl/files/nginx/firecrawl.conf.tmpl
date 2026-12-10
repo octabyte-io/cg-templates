@@ -1,0 +1,58 @@
+# The only way into Firecrawl from the internet. Self-hosted Firecrawl accepts
+# every request, so this server lets through only calls that carry
+# "Authorization: Bearer <FIRECRAWL_API_KEY>", the way Firecrawl's SDKs, CLI
+# and MCP server send their key. The nginx image fills in the key
+# when it starts.
+
+# Room for a 64-character key in the map below.
+map_hash_bucket_size 128;
+
+map $http_authorization $firecrawl_authorized {
+    default 0;
+    "Bearer ${FIRECRAWL_API_KEY}" 1;
+}
+
+# Keep the scheme the visitor used (https) when a proxy in front set it, so the
+# links Firecrawl returns (crawl status, next pages) point at the right address.
+map $http_x_forwarded_proto $firecrawl_proto {
+    default $http_x_forwarded_proto;
+    "" $scheme;
+}
+
+server {
+    listen 8080;
+    server_name _;
+
+    client_max_body_size 50m;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $firecrawl_proto;
+    # Scrapes of slow pages and large crawls can take minutes.
+    proxy_read_timeout 300s;
+    proxy_send_timeout 300s;
+
+    # Open without a key: the "Firecrawl API" greeting and the health checks.
+    location = / {
+        proxy_pass http://firecrawl-api:3002;
+    }
+    location /health/ {
+        proxy_pass http://firecrawl-api:3002;
+    }
+
+    location / {
+        if ($firecrawl_authorized = 0) {
+            return 401;
+        }
+        proxy_pass http://firecrawl-api:3002;
+    }
+
+    error_page 401 @unauthorized;
+    location @unauthorized {
+        default_type application/json;
+        add_header WWW-Authenticate 'Bearer realm="firecrawl"' always;
+        return 401 '{"success":false,"error":"Unauthorized: send your API key as Authorization: Bearer <key>"}';
+    }
+}

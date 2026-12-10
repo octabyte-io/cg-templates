@@ -1,0 +1,23 @@
+# garage.toml: Garage's settings for a single server, from the official quick start and
+# "Deploying on a cluster" guides (tag v2.6.0). The secrets (rpc_secret, admin_token) are not
+# written here: the compose file gives them as GARAGE_RPC_SECRET and GARAGE_ADMIN_TOKEN.
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+db_engine = "lmdb"
+metadata_auto_snapshot_interval = "6h"
+
+# One server, so one copy of each object. Required by --single-node.
+replication_factor = 1
+
+rpc_bind_addr = "0.0.0.0:3901"
+rpc_public_addr = "127.0.0.1:3901"
+
+# The S3 API. Path-style requests (https://<s3 address>/<bucket>/<key>) always work;
+# vhost-style needs a wildcard domain, so root_domain is left out.
+[s3_api]
+s3_region = "garage"
+api_bind_addr = "0.0.0.0:3900"
+
+# The admin API and, since v2.6.0, the built-in web interface at /ui/.
+[admin]
+api_bind_addr = "0.0.0.0:3903"
