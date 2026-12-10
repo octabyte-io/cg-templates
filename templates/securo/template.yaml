@@ -1,0 +1,21 @@
+name: Securo
+description: "Securo is a self-hosted personal finance app for your accounts, budgets, goals, shared bills and net worth, replacing Monarch, Mint or Quicken."
+version: "0.25.0"
+tags: [personal finance, budget app, expense tracker, net worth tracker, monarch alternative, mint alternative, quicken alternative]
+links:
+  website: https://usesecuro.com
+  docs: https://docs.usesecuro.com/
+  source: https://github.com/securo-finance/securo
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  FRONTEND_URL: { value: "{{domains.securo.url}}" }
+  SECRET_KEY: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /setup
+    note: "Create the admin account on the setup screen; there is no default password. Do it straight away: until then anyone who opens the address can claim it."
+domains:
+  - { service: securo, port: 8080 }
