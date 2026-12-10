@@ -1,0 +1,29 @@
+name: Tuwunel
+description: "Tuwunel is a lightweight Matrix server written in Rust: self-hosted, encrypted chat in the Element app that runs on a small server and talks to all of Matrix."
+version: "2.1.0"
+tags: [tuwunel, self-hosted matrix server, lightweight matrix server, slack alternative, synapse alternative, conduwuit alternative, encrypted team chat]
+links:
+  website: https://tuwunel.chat
+  docs: https://matrix-construct.github.io/tuwunel/
+  source: https://github.com/matrix-construct/tuwunel
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The Matrix server name, the part after the colon in every user ID
+  # (@alice:<this host>). It is Tuwunel's own address and can't change later.
+  SERVER_NAME: { value: "{{domains.tuwunel.host}}" }
+  TUWUNEL_URL: { value: "{{domains.tuwunel.url}}" }
+  # People sign up in Element with this token; nobody can sign up without it.
+  REGISTRATION_TOKEN: { generate: password }
+  # The password of the administrator "admin" (@admin:<server name>),
+  # created on first start.
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: element, port: 80 }
+  - { service: tuwunel, port: 8008 }
+files:
+  - { path: element-site.conf }

@@ -1,0 +1,90 @@
+# From Dittofeed's docker-compose.lite.yaml (v0.23.0): the "lite" image runs the
+# dashboard, API and worker in one container, next to Postgres, ClickHouse and Temporal.
+x-dittofeed-env: &dittofeed-env
+  NODE_ENV: production
+  DATABASE_HOST: dittofeed-db
+  DATABASE_PORT: "5432"
+  DATABASE_USER: postgres
+  DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+  CLICKHOUSE_HOST: http://dittofeed-clickhouse:8123
+  CLICKHOUSE_USER: dittofeed
+  CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+  TEMPORAL_ADDRESS: dittofeed-temporal:7233
+  WORKSPACE_NAME: Default
+  # Single-tenant: one workspace, signed in to with PASSWORD.
+  AUTH_MODE: single-tenant
+  SECRET_KEY: ${SECRET_KEY}
+  PASSWORD: ${PASSWORD}
+  DASHBOARD_URL: ${DASHBOARD_URL}
+  DASHBOARD_API_BASE: ${DASHBOARD_URL}
+
+services:
+  dittofeed:
+    image: dittofeed/dittofeed-lite:v0.23.0
+    restart: unless-stopped
+    command: node --max-old-space-size=824 ./packages/lite/dist/scripts/startLite.js --workspace-name=Default
+    depends_on:
+      dittofeed-db:
+        condition: service_healthy
+      dittofeed-clickhouse:
+        condition: service_healthy
+      dittofeed-temporal:
+        condition: service_healthy
+    environment:
+      <<: *dittofeed-env
+      # Creates the workspace, its tables and defaults; safe to repeat on each start.
+      BOOTSTRAP: "true"
+
+  dittofeed-temporal:
+    image: temporalio/auto-setup:1.22.4
+    restart: unless-stopped
+    depends_on:
+      dittofeed-db:
+        condition: service_healthy
+    environment:
+      DB: postgresql
+      DB_PORT: "5432"
+      POSTGRES_USER: postgres
+      POSTGRES_PWD: ${DATABASE_PASSWORD}
+      POSTGRES_SEEDS: dittofeed-db
+    healthcheck:
+      test: ["CMD-SHELL", "tctl --address $$(hostname -i):7233 cluster health | grep -q SERVING"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  dittofeed-db:
+    image: postgres:15.20-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: dittofeed
+    volumes:
+      - dittofeed-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  dittofeed-clickhouse:
+    image: clickhouse/clickhouse-server:24.12.6.70-alpine
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_USER: dittofeed
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    volumes:
+      - dittofeed-clickhouse-data:/var/lib/clickhouse
+      - dittofeed-clickhouse-logs:/var/log/clickhouse-server
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8123/ping | grep -q Ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  dittofeed-db-data:
+  dittofeed-clickhouse-data:
+  dittofeed-clickhouse-logs:
