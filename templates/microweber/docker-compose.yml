@@ -1,0 +1,65 @@
+services:
+  microweber:
+    image: microweber/microweber:v2.0.19
+    restart: unless-stopped
+    depends_on:
+      microweber-db:
+        condition: service_healthy
+    # Installs the site on the first start (files/start.sh.txt), then runs Apache as the image does.
+    # Sign in at https://<domain>/admin with the username "admin".
+    entrypoint: ["sh", "/cloudgate/start.sh"]
+    environment:
+      MW_DB_HOST: microweber-db
+      MW_DB_NAME: microweber
+      MW_DB_USER: microweber
+      MW_DB_PASSWORD: ${DB_PASSWORD}
+      MW_ADMIN_EMAIL: ${ADMIN_EMAIL}
+      MW_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      # The whole site: Microweber, its config, uploads and the themes and modules added in the
+      # admin. Filled from the image on the first start; Microweber updates itself in place.
+      - microweber-files:/var/www/html
+      - ../files/start.sh.txt:/cloudgate/start.sh:ro
+      # Marks requests that reached Cloudgate's proxy over HTTPS as HTTPS.
+      - ../files/forwarded-https.conf:/etc/apache2/conf-enabled/forwarded-https.conf:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 180s
+
+  # Builds the scripts of the drag-and-drop editor (Live Edit) into the shared web root: the image
+  # ships without them. Runs once per Microweber version (files/build-assets.sh.txt), then idles.
+  microweber-assets:
+    image: node:20.20.2-bookworm-slim
+    restart: unless-stopped
+    depends_on:
+      microweber:
+        condition: service_started
+    entrypoint: ["sh", "/cloudgate/build-assets.sh"]
+    volumes:
+      - microweber-files:/var/www/html
+      - ../files/build-assets.sh.txt:/cloudgate/build-assets.sh:ro
+
+  microweber-db:
+    image: mariadb:11.8.10
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: microweber
+      MARIADB_USER: microweber
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_AUTO_UPGRADE: 1
+    volumes:
+      - microweber-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  microweber-files:
+  microweber-db-data:

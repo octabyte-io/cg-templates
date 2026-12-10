@@ -1,0 +1,33 @@
+#!/bin/sh
+# Starts Microweber. On the first start it installs the site against the MariaDB service, with
+# the "big" theme, its sample content and the administrator from Cloudgate's settings, so the
+# browser installer never opens. Then it runs Apache as the image does.
+set -eu
+cd /var/www/html
+marker=/var/www/html/config/.cloudgate-installed
+
+if [ ! -f "$marker" ]; then
+  echo "Installing Microweber (first start)..."
+  # The free "big" theme's Blog page uses a blog layout (skin-18) that only shows a "part of the
+  # premium version" notice; use the theme's free blog layout (skin-1) so the sample blog shows posts.
+  sed -i 's|template="blog/skin-18"|template="blog/skin-1"|' userfiles/templates/big/layouts/blog.php
+  # Apache runs as www-data, so install as www-data: the config and cache files it writes stay writable.
+  su -s /bin/sh www-data -c 'php -d memory_limit=1024M artisan microweber:install \
+    --db-driver=mysql \
+    --db-host="$MW_DB_HOST" \
+    --db-name="$MW_DB_NAME" \
+    --db-username="$MW_DB_USER" \
+    --db-password="$MW_DB_PASSWORD" \
+    --db-prefix=mw_ \
+    --email="$MW_ADMIN_EMAIL" \
+    --username=admin \
+    --password="$MW_ADMIN_PASSWORD" \
+    --template=big \
+    --default-content=1 \
+    --language=en_US'
+  # The installer prints its errors and exits 0: stop here unless it marked the site installed.
+  grep -Eq "'is_installed' => (1|true)" config/microweber.php
+  touch "$marker"
+fi
+
+exec docker-php-entrypoint apache2-foreground
