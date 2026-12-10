@@ -18,12 +18,17 @@ apps:
   homarr:
     fit: "Gives a team one start page of app tiles, bookmarks and widgets, such as a calendar, weather, RSS feeds, notes and service status, with several boards that can be public or limited to chosen users and groups, and sign-in through LDAP or single sign-on. Everything is set up in the browser by drag and drop. Unlike start.me it has no browser extension, no ready-made page library and no import, and most of its live integrations are for self-hosted apps rather than office tools such as Microsoft 365."
     import: no
+  flame:
+    fit: "One clean start page with your apps in a grid and your bookmarks in categories, a greeting, the date, weather and a search bar that finds your links or sends the search to Google, DuckDuckGo and other engines. Everything is edited in the browser behind one password, with colour themes and private items only you see after signing in. It has no news feeds, notes or status widgets, no browser extension and no separate pages for each person, and it is maintained only occasionally: its last new features came in 2022, and its latest release, in April 2026, was a security fix."
+    import: no
 moving: |
   There is no import from start.me, so list the bookmarks you want to keep, section by section. In Dashy, sign in, turn on edit mode and add a section for each start.me page or widget group, then an item for each link; the icon is fetched for you. In Glance, add a bookmarks widget with your links, and an RSS widget for each feed you followed on start.me, in its glance.yml settings file. In Homer, replace the example groups and links in its settings file, config.yml, with yours, then reload the page. Set the new address as your browser's home page or new-tab page.
 
   For Homepage, add your links to its bookmarks and services settings files after you sign in, and for each self-hosted app you run, its address and, where its widget needs one, an API key, to show live numbers next to the link.
 
   With Heimdall, set a password for the admin user first, since it opens without one. Then add a tile for each link: type an app's name and Heimdall fills in its icon and colour. Group tiles with tags, set Heimdall as your browser's home page, and keep start.me until your links have moved.
+
+  Flame has no import either. Sign in from its Settings with the password Cloudgate generated, shown on the app's variables page, then add your apps in the Applications editor and your start.me links as bookmarks, one category for each start.me section. Mark any you don't want visitors to see as hidden, since the page itself opens without a password. For the weather widget, add a free WeatherAPI.com key in Settings, under Weather.
 
   Homarr cannot import start.me pages either, so rebuild them by hand. Open each start.me page and list the links your team uses most, then create a board in Homarr and add a tile for each app or a bookmarks widget for groups of links. Add users and groups, or connect your single sign-on, and decide which boards each group can see; anything placed on a public board can be read without signing in. Finally, set the Homarr address as the home page or new tab page in each browser.
 faq:
@@ -39,6 +44,8 @@ faq:
     a: "Not in one copy. Everyone who signs in sees the same page; run a second copy for a different set of links."
   - q: "Should I choose Dashy, Homepage, Heimdall or Homarr?"
     a: "Choose Dashy for a start page of work apps and links that you edit in the browser, with status dots and search. Choose Homepage for live status and numbers from many self-hosted apps, if you don't mind editing settings files. Choose Heimdall for the simplest page of tiles, set up entirely by clicking in the browser, with a separate page for each person. Choose Homarr for a team start page set up by drag and drop, with boards limited to chosen users and groups and sign-in through single sign-on."
+  - q: "Should I choose Flame or Heimdall?"
+    a: "Choose Flame for apps and categorised bookmarks on one page with weather, web search and colour themes, behind one password. Choose Heimdall for a page of app tiles with a separate page for each person and live numbers on a few tiles. Both are set up by clicking in the browser. Flame gets only occasional updates; its last new features came in 2022."
   - q: "Can I import my start.me pages into Homarr?"
     a: "No. Homarr has no start.me importer and does not read browser bookmark files, so you add your links again as tiles or bookmark widgets."
   - q: "Can different teams see different start pages?"
@@ -47,4 +54,4 @@ faq:
 
 start.me is a browser start page: you collect bookmarks, news feeds and widgets on pages that open whenever you start your browser, and teams can share pages with everyone.
 
-People look for an alternative because start.me's free plan shows ads and allows only a few pages, while unlimited pages and the extra widgets sit on paid plans. Some also want the list of tools their team uses kept off a third-party service. A self-hosted Dashy, Glance or Homer gives you an ad-free start page with no page limit, on your own server, and Homepage adds the live status and numbers of the apps you run yourself next to their links. Heimdall does the same job more simply, set up entirely by clicking in the browser. Homarr suits teams that want the shared page signed in with the same accounts as their other tools: it is set up by drag and drop, with boards for chosen users and groups.
+People look for an alternative because start.me's free plan shows ads and allows only a few pages, while unlimited pages and the extra widgets sit on paid plans. Some also want the list of tools their team uses kept off a third-party service. A self-hosted Dashy, Glance or Homer gives you an ad-free start page with no page limit, on your own server, and Homepage adds the live status and numbers of the apps you run yourself next to their links. Heimdall and Flame do the same job more simply, set up entirely by clicking in the browser. Homarr suits teams that want the shared page signed in with the same accounts as their other tools: it is set up by drag and drop, with boards for chosen users and groups.
