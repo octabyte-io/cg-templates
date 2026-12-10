@@ -1,0 +1,25 @@
+name: Label Studio
+description: "Self-hosted Label Studio labels text, images, audio and video to train and test AI models: an open-source Labelbox alternative."
+version: "1.23.2"
+tags: [data labeling, annotation tool, labelbox alternative, open source data labeling, training data, machine learning, image annotation]
+links:
+  website: https://labelstud.io
+  docs: https://labelstud.io/guide/
+  source: https://github.com/HumanSignal/label-studio
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  LABEL_STUDIO_HOST: { value: "{{domains.label-studio.url}}" }
+  POSTGRES_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The email you sign in with. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      format: email
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+domains:
+  - { service: label-studio, port: 8085 }
