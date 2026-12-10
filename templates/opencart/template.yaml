@@ -1,0 +1,31 @@
+name: OpenCart
+description: "Self-hosted OpenCart is a free, open-source e-commerce platform: run your own online store with products, orders, payments and shipping, no monthly fee."
+version: "4.1.0.4"
+tags: [shopify alternative, open source ecommerce, online store software, shopping cart, multi store ecommerce, self-hosted ecommerce]
+links:
+  website: https://www.opencart.com
+  docs: https://docs.opencart.com
+  source: https://github.com/opencart/opencart
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  OPENCART_URL: { value: "{{domains.opencart.url}}" }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The email of the store's first administrator; password resets go here. You sign in with the username admin.
+      format: email
+  # The administrator's password, set on the first start.
+  ADMIN_PASSWORD: { generate: password }
+  DB_PASSWORD: { generate: password }
+  DB_ROOT_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+  path: /admin/
+domains:
+  - { service: opencart, port: 80 }
+files:
+  - { path: start.sh.txt }
+  - { path: php.ini }

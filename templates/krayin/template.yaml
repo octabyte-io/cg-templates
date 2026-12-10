@@ -1,0 +1,40 @@
+name: Krayin CRM
+description: "Self-hosted Krayin CRM is a free, open-source CRM: leads on a drag-and-drop pipeline, contacts, quotes, web forms and email, with no fee per user."
+version: "2.2.0"
+tags: [open source crm, pipedrive alternative, salesforce alternative, sales pipeline, lead management, laravel crm, free crm]
+links:
+  website: https://krayincrm.com
+  docs: https://devdocs.krayincrm.com
+  source: https://github.com/krayin/laravel-crm
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  APP_URL: { value: "{{domains.krayin.url}}" }
+  APP_KEY: { generate: base64 }
+  DB_PASSWORD: { generate: password }
+  DB_ROOT_PASSWORD: { generate: password }
+  ADMIN_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: You sign in to Krayin with this email. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      format: email
+  CURRENCY:
+    ask:
+      label: Currency
+      description: The currency for deal values and quotes, as a three-letter code such as USD, EUR or GBP.
+      default: USD
+      required: false
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: Your team's time zone, as an IANA name such as Europe/Berlin.
+      default: UTC
+      required: false
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+  path: /admin
+domains:
+  - { service: krayin, port: 80 }
