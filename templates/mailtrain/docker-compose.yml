@@ -1,0 +1,102 @@
+# Mailtrain's official docker-compose.yml (v2 branch), with the built-in
+# ZoneMTA sender (and so MongoDB) left out: campaigns go out through an SMTP
+# server or Amazon SES set up in Administration > Send Configurations.
+services:
+  mailtrain:
+    image: mailtrain/mailtrain:v2.20210609.0
+    restart: unless-stopped
+    depends_on:
+      mailtrain-db:
+        condition: service_healthy
+      mailtrain-redis:
+        condition: service_healthy
+    environment:
+      URL_BASE_TRUSTED: ${URL_BASE_TRUSTED}
+      URL_BASE_SANDBOX: ${URL_BASE_SANDBOX}
+      URL_BASE_PUBLIC: ${URL_BASE_PUBLIC}
+      # Behind Cloudgate's proxy: trust its X-Forwarded-* headers.
+      WWW_PROXY: "true"
+      WWW_SECRET: ${WWW_SECRET}
+      MYSQL_HOST: mailtrain-db
+      MYSQL_DATABASE: mailtrain
+      MYSQL_USER: mailtrain
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      REDIS_HOST: mailtrain-redis
+      WITH_ZONE_MTA: "false"
+      # The password of the "admin" account. The image sets it again at every
+      # start, so change it here (the app's variables), not in the app.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - mailtrain-files:/app/server/files
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 3m
+
+  # The sandbox and public addresses. Mailtrain serves them on ports 3003 and
+  # 3004 of the same container; these forward each port unchanged so every
+  # address has a service of its own.
+  mailtrain-sandbox:
+    image: mailtrain/mailtrain:v2.20210609.0
+    restart: unless-stopped
+    depends_on:
+      mailtrain:
+        condition: service_started
+    entrypoint: &forward
+      - node
+      - -e
+      - >-
+        const net = require('net');
+        const port = Number(process.env.FORWARD_PORT);
+        net.createServer((client) => {
+          const app = net.connect(port, 'mailtrain');
+          client.pipe(app); app.pipe(client);
+          client.on('error', () => app.destroy());
+          app.on('error', () => client.destroy());
+        }).listen(port, '0.0.0.0');
+    environment:
+      FORWARD_PORT: "3003"
+
+  mailtrain-public:
+    image: mailtrain/mailtrain:v2.20210609.0
+    restart: unless-stopped
+    depends_on:
+      mailtrain:
+        condition: service_started
+    entrypoint: *forward
+    environment:
+      FORWARD_PORT: "3004"
+
+  mailtrain-db:
+    image: mariadb:11.4.14
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MARIADB_DATABASE: mailtrain
+      MARIADB_USER: mailtrain
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - mailtrain-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  mailtrain-redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    volumes:
+      - mailtrain-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mailtrain-files:
+  mailtrain-db-data:
+  mailtrain-redis-data:
