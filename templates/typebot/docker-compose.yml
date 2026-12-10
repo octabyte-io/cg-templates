@@ -1,0 +1,86 @@
+# Based on Typebot's official docker-compose.yml and .env.example (repo root, tag v3.19.1) and its
+# self-hosting docs (docs.typebot.io/self-hosting): the builder and viewer images, PostgreSQL and
+# Redis. The builder (where people design bots) and the viewer (which serves published bots) each
+# need their own web address. The builder runs the database migrations when it starts.
+# Typebot signs people in with a one-time code sent by email, so the SMTP settings are required.
+# The images have neither curl nor wget, so the builder's healthcheck uses node.
+
+x-typebot-env: &typebot-env
+  DATABASE_URL: postgresql://typebot:${DB_PASSWORD}@typebot-db:5432/typebot
+  REDIS_URL: redis://typebot-redis:6379
+  ENCRYPTION_SECRET: ${ENCRYPTION_SECRET}
+  NODE_OPTIONS: --no-node-snapshot
+  # The images' start scripts listen on $HOSTNAME, which Docker sets to the container's own name;
+  # 0.0.0.0 makes the server answer on every address, including the healthcheck's 127.0.0.1.
+  HOSTNAME: 0.0.0.0
+  NEXTAUTH_URL: ${NEXTAUTH_URL}
+  NEXT_PUBLIC_VIEWER_URL: ${NEXT_PUBLIC_VIEWER_URL}
+  # Only the admin and people they invite can create an account.
+  ADMIN_EMAIL: ${ADMIN_EMAIL}
+  DISABLE_SIGNUP: "true"
+  NEXT_PUBLIC_SMTP_FROM: ${NEXT_PUBLIC_SMTP_FROM}
+  SMTP_HOST: ${SMTP_HOST}
+  SMTP_PORT: ${SMTP_PORT}
+  SMTP_SECURE: ${SMTP_SECURE}
+  SMTP_USERNAME: ${SMTP_USERNAME}
+  SMTP_PASSWORD: ${SMTP_PASSWORD}
+
+services:
+  # The builder, where you sign in and design your bots.
+  typebot-builder:
+    image: baptistearno/typebot-builder:3.19.1
+    restart: unless-stopped
+    depends_on:
+      typebot-db:
+        condition: service_healthy
+      typebot-redis:
+        condition: service_healthy
+    environment:
+      <<: *typebot-env
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/signin').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  # The viewer, which serves the published bots your visitors chat with.
+  typebot-viewer:
+    image: baptistearno/typebot-viewer:3.19.1
+    restart: unless-stopped
+    depends_on:
+      typebot-builder:
+        condition: service_healthy
+    environment:
+      <<: *typebot-env
+
+  typebot-db:
+    image: postgres:16.16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: typebot
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: typebot
+    volumes:
+      - typebot-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U typebot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  typebot-redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+    volumes:
+      - typebot-redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  typebot-db-data:
+  typebot-redis-data:
