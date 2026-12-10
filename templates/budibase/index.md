@@ -62,7 +62,7 @@ screenshots:
     caption: "What staff see: the published app, with a side panel for editing a job."
 ---
 
-Self-hosted Budibase is an open-source, low-code platform for building internal business apps and automations on your own server, as an alternative to Retool or Microsoft Power Apps. You build screens such as tables, forms and edit panels from components, keep the data in Budibase's own database or connect the databases you already run, and add steps that run when a row changes, on a schedule or from a webhook.
+Self-hosted Budibase is a low-code platform, with an open-source core, for building internal business apps and automations on your own server, as an alternative to Retool or Microsoft Power Apps. You build screens such as tables, forms and edit panels from components, keep the data in Budibase's own database or connect the databases you already run, and add steps that run when a row changes, on a schedule or from a webhook.
 
 A bike repair shop, for example, could keep its repair jobs in a Budibase table, generate a screen where mechanics update each job's status, and add an automation that updates a job as soon as its status changes to Ready for pickup. Staff use the finished app in a browser.
 
