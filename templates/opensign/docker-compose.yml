@@ -1,0 +1,94 @@
+# OpenSign 3.3.1, from the official docker-compose.yml and Caddyfile
+# (github.com/OpenSignLabs/OpenSign). OpenSign publishes its images only under
+# the moving "main" tag, so both are pinned by digest to the build of the
+# v3.3.1 release (main and v3.3.1 hold the same code). Changes from the official
+# file: MongoDB is pinned and health-checked; Caddy listens on plain HTTP behind
+# Cloudgate's own HTTPS; settings come from template.yaml instead of .env.prod;
+# and the server makes its own document-signing certificate on first start
+# instead of using the demo certificate in the sample .env file.
+services:
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    volumes:
+      - ../files/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - opensign-client
+      - opensign-server
+
+  # The React web app, served by a small Node server. With no API address set
+  # it uses its own address plus /api/app, which the Caddyfile routes.
+  opensign-client:
+    image: opensign/opensign:main@sha256:3fa853fb8c29050121d02f8e6a77cfaed79fbc94fa8d20f29157de679ac7153a
+    restart: unless-stopped
+    depends_on:
+      - opensign-server
+
+  # The API (Parse Server on Express, with LibreOffice for Word-to-PDF).
+  # On first start it creates a self-signed certificate (PKCS#12) that signs
+  # completed documents, kept in its own volume. A PFX_BASE64 variable holding
+  # your own certificate (with its PASS_PHRASE) is used instead when set.
+  opensign-server:
+    image: opensign/opensignserver:main@sha256:2b935b0d447eed73e63588e10e0c2d873eef9d1b7d6d68174412bbc0715abcc7
+    restart: unless-stopped
+    depends_on:
+      opensign-db:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        if [ -z "$$PFX_BASE64" ]; then
+          if [ ! -s /usr/src/app/certificate/signing.pfx ]; then
+            cd /tmp
+            openssl req -x509 -newkey rsa:2048 -sha256 -days 3650 -nodes \
+              -subj "/CN=OpenSign/O=OpenSign self-hosted" -keyout key.pem -out cert.pem
+            openssl pkcs12 -export -inkey key.pem -in cert.pem -name OpenSign \
+              -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1 \
+              -passout env:PASS_PHRASE -out /usr/src/app/certificate/signing.pfx
+            rm -f key.pem cert.pem
+            cd /usr/src/app
+          fi
+          PFX_BASE64="$$(base64 -w0 /usr/src/app/certificate/signing.pfx)"
+          export PFX_BASE64
+        fi
+        exec npm start
+    environment:
+      NODE_ENV: production
+      APP_ID: opensign
+      MASTER_KEY: ${MASTER_KEY}
+      MONGODB_URI: mongodb://opensign-db:27017/OpenSignDB
+      PARSE_MOUNT: /app
+      SERVER_URL: ${APP_URL}/api/app
+      PUBLIC_URL: ${APP_URL}
+      USE_LOCAL: "true"
+      PFX_BASE64: ${PFX_BASE64:-}
+      PASS_PHRASE: ${PASS_PHRASE}
+      # Optional: an email server for signing requests and password resets.
+      SMTP_ENABLE: ${SMTP_ENABLE:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER_EMAIL: ${SMTP_USER_EMAIL:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+    volumes:
+      - opensign-files:/usr/src/app/files
+      - opensign-certificate:/usr/src/app/certificate
+
+  opensign-db:
+    image: mongo:8.0.38
+    restart: unless-stopped
+    volumes:
+      - opensign-db-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  opensign-files:
+  opensign-certificate:
+  opensign-db-data:

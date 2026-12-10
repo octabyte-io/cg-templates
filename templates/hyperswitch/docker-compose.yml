@@ -1,0 +1,186 @@
+# Hyperswitch, from the official docker-compose.yml at v1.131.0
+# (github.com/juspay/hyperswitch): the payments server (router), its Postgres
+# and Redis, the database migrations, the web payment SDK and the Control Center
+# dashboard. Changes from it:
+#   - images pinned to release tags instead of "latest" / "standalone";
+#   - the migrations run from the v1.131.0 source archive, the way the official
+#     Helm chart (github.com/juspay/hyperswitch-helm) runs them, because this
+#     folder holds no copy of the repository; like the Helm job, it also seeds
+#     the payment_callback setting v1.131.0 needs before it starts;
+#   - secrets, database password and public addresses come from template.yaml
+#     as ROUTER__... environment variables, which override files/router.toml
+#     (the official config/docker_compose.toml, unchanged);
+#   - Superposition (the router's runtime-config service, required at boot)
+#     keeps its built-in database in a volume, so its seeded settings survive
+#     a restart; its seed file and script are fetched from the v1.131.0 tag
+#     and run with bash (the script uses bash syntax that Alpine's sh rejects);
+#   - left out: the demo user with a fixed password, the telemetry hooks and
+#     the "scheduler", "full_kv", "monitoring", "olap" and "full_setup"
+#     profile services.
+services:
+  pg:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: db_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: hyperswitch_db
+    volumes:
+      - hyperswitch-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d hyperswitch_db -U db_user"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  redis-standalone:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    volumes:
+      - hyperswitch-redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep '^PONG$'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Superposition, the configuration service the payments server reads its
+  # runtime settings from. The demo image runs its own Postgres inside.
+  superposition:
+    image: ghcr.io/juspay/superposition-demo:0.113.0
+    restart: unless-stopped
+    environment:
+      API_HOSTNAME: http://localhost:8081
+      REDIS_URL: redis://redis-standalone:6379
+    volumes:
+      - hyperswitch-superposition-data:/var/lib/postgresql
+    depends_on:
+      redis-standalone:
+        condition: service_healthy
+
+  # Loads Hyperswitch's default settings into Superposition, then exits. The
+  # seed file and script are the official ones, fetched from the pinned release.
+  # Safe to run again: existing entries are kept.
+  superposition-init:
+    image: alpine:3.24.4
+    restart: "no"
+    environment:
+      HYPERSWITCH_VERSION: v1.131.0
+      SUPERPOSITION_URL: http://superposition:8080
+      SEED_FILE: /tmp/seed.toml
+      WORKSPACE_ID: dev
+      ORG_ID: localorg
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        apk add --no-cache bash curl jq yq
+        base="https://raw.githubusercontent.com/juspay/hyperswitch/$$HYPERSWITCH_VERSION"
+        curl -fsSL --retry 3 -o /tmp/seed.toml "$$base/config/superposition_seed.toml"
+        curl -fsSL --retry 3 -o /tmp/seed_superposition.sh "$$base/scripts/seed_superposition.sh"
+        bash /tmp/seed_superposition.sh
+    depends_on:
+      superposition:
+        condition: service_started
+
+  # Applies the database migrations of the pinned release, then exits.
+  # It downloads diesel_cli and the release's source archive from GitHub.
+  migration_runner:
+    image: debian:trixie-20261123-slim
+    restart: "no"
+    environment:
+      HYPERSWITCH_VERSION: v1.131.0
+      DATABASE_URL: postgresql://db_user:${DB_PASSWORD}@pg:5432/hyperswitch_db
+      PGPASSWORD: ${DB_PASSWORD}
+    command:
+      - bash
+      - -c
+      - |
+        set -eo pipefail
+        apt-get update -qq
+        apt-get install -y -qq curl ca-certificates xz-utils libpq5 postgresql-client >/dev/null
+        curl --proto '=https' --tlsv1.2 -LsSf https://github.com/diesel-rs/diesel/releases/download/v2.3.5/diesel_cli-installer.sh | sh
+        export PATH="$$HOME/.cargo/bin:$$PATH"
+        mkdir -p /tmp/hs && cd /tmp/hs
+        curl -fsSL --retry 3 --retry-delay 5 -o hs.tar.gz "https://github.com/juspay/hyperswitch/archive/refs/tags/$$HYPERSWITCH_VERSION.tar.gz"
+        tar -xzf hs.tar.gz --strip-components=1 --wildcards '*/migrations/*'
+        diesel migration --database-url "$$DATABASE_URL" run --migration-dir migrations
+        psql "$$DATABASE_URL" -v ON_ERROR_STOP=1 -c "INSERT INTO configs (key, config) VALUES ('payment_callback', json_build_object('mode', 'migration')::text) ON CONFLICT (key) DO NOTHING;"
+        echo "Hyperswitch database migrations done"
+    depends_on:
+      pg:
+        condition: service_healthy
+
+  # The payments server: the REST API merchants and the Control Center call.
+  hyperswitch-server:
+    image: juspaydotin/hyperswitch-router:v1.131.0-standalone
+    restart: unless-stopped
+    command: /local/bin/router -f /local/config/docker_compose.toml
+    environment:
+      ROUTER__MASTER_DATABASE__PASSWORD: ${DB_PASSWORD}
+      ROUTER__REPLICA_DATABASE__PASSWORD: ${DB_PASSWORD}
+      ROUTER__ACCOUNTS_DATABASE__PASSWORD: ${DB_PASSWORD}
+      ROUTER__GLOBAL_DATABASE__PASSWORD: ${DB_PASSWORD}
+      ROUTER__ANALYTICS__SQLX__PASSWORD: ${DB_PASSWORD}
+      ROUTER__SECRETS__ADMIN_API_KEY: ${ADMIN_API_KEY}
+      ROUTER__SECRETS__JWT_SECRET: ${JWT_SECRET}
+      ROUTER__SECRETS__MASTER_ENC_KEY: ${MASTER_ENC_KEY}
+      ROUTER__USER_AUTH_METHODS__ENCRYPTION_KEY: ${USER_AUTH_ENCRYPTION_KEY}
+      ROUTER__USER__BASE_URL: ${DASHBOARD_URL}
+      ROUTER__MULTITENANCY__TENANTS__PUBLIC__BASE_URL: ${API_URL}
+      ROUTER__MULTITENANCY__TENANTS__PUBLIC__MTLS_BASE_URL: ${API_URL}
+      ROUTER__MULTITENANCY__TENANTS__PUBLIC__USER__CONTROL_CENTER_URL: ${DASHBOARD_URL}
+    volumes:
+      - ../files/router.toml:/local/config/docker_compose.toml:ro
+    depends_on:
+      pg:
+        condition: service_healthy
+      redis-standalone:
+        condition: service_healthy
+      migration_runner:
+        condition: service_completed_successfully
+      superposition-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # The web payment SDK (HyperLoader.js) that checkout pages load. The image's
+  # own start command, plus --allowed-hosts all so its server answers on the
+  # SDK's web address and not only on localhost.
+  hyperswitch-web:
+    image: juspaydotin/hyperswitch-web:v0.136.0
+    restart: unless-stopped
+    command: ["/bin/sh", "-c", "npm run re:build && npm run start -- --allowed-hosts all"]
+    environment:
+      ENABLE_LOGGING: "false"
+      SDK_ENV: local
+      ENV_BACKEND_URL: ${API_URL}
+      ENV_LOGGING_URL: ""
+    depends_on:
+      hyperswitch-server:
+        condition: service_healthy
+
+  # The Control Center: the dashboard where you sign up and manage payments.
+  hyperswitch-control-center:
+    image: juspaydotin/hyperswitch-control-center:v1.40.0
+    restart: unless-stopped
+    environment:
+      configPath: /tmp/dashboard-config.toml
+      default__endpoints__api_url: ${API_URL}
+      default__endpoints__sdk_url: ${SDK_URL}/HyperLoader.js
+    volumes:
+      - ../files/dashboard.toml:/tmp/dashboard-config.toml:ro
+    depends_on:
+      hyperswitch-server:
+        condition: service_healthy
+
+volumes:
+  hyperswitch-db-data:
+  hyperswitch-redis-data:
+  hyperswitch-superposition-data:

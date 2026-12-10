@@ -1,0 +1,39 @@
+name: Hyperswitch
+description: "Self-hosted Hyperswitch is an open-source payments switch: connect Stripe, Adyen, PayPal and more through one API, then route and retry each payment."
+version: "v1.131.0"
+tags: [payment orchestration, spreedly alternative, open source payments, payment routing, payments switch, multiple payment processors]
+links:
+  website: https://hyperswitch.io
+  docs: https://docs.hyperswitch.io
+  source: https://github.com/juspay/hyperswitch
+cloudgate: "0.3.11"
+compose: app
+# Six long-running containers (payments server, Postgres, Redis, Superposition,
+# web payment SDK, Control Center); together they used about 1.3 GB in testing.
+size: large
+inputs:
+  # The Control Center, where people sign up and manage payments.
+  DASHBOARD_URL: { value: "{{domains.hyperswitch-control-center.url}}" }
+  # The payments API, which the Control Center and checkout pages call.
+  API_URL: { value: "{{domains.hyperswitch-server.url}}" }
+  # Where checkout pages load the web payment SDK (HyperLoader.js) from.
+  SDK_URL: { value: "{{domains.hyperswitch-web.url}}" }
+  DB_PASSWORD: { generate: password }
+  # The admin API key, for the server's /accounts admin API. Keep it secret.
+  ADMIN_API_KEY: { generate: password }
+  JWT_SECRET: { generate: hex }
+  # Encrypts stored merchant data (32 bytes, hex). Never change it after setup.
+  MASTER_ENC_KEY: { generate: hex }
+  # Encrypts sign-in method settings (32 bytes, hex). Never change it after setup.
+  USER_AUTH_ENCRYPTION_KEY: { generate: hex }
+signIn:
+  firstVisit:
+    path: /
+    note: "Sign up with your email and a password to create your merchant account; sign-ups stay open to anyone who can reach this address."
+domains:
+  - { service: hyperswitch-control-center, port: 9000 }
+  - { service: hyperswitch-server, port: 8080 }
+  - { service: hyperswitch-web, port: 9050 }
+files:
+  - { path: router.toml }
+  - { path: dashboard.toml }
