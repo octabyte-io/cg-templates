@@ -1,0 +1,61 @@
+services:
+  romm:
+    image: rommapp/romm:5.5.2
+    restart: unless-stopped
+    depends_on:
+      romm-db:
+        condition: service_healthy
+        restart: true
+    environment:
+      ROMM_BASE_URL: ${ROMM_BASE_URL}
+      DB_HOST: romm-db
+      DB_NAME: romm
+      DB_USER: romm-user
+      DB_PASSWD: ${DB_PASSWORD}
+      ROMM_AUTH_SECRET_KEY: ${ROMM_AUTH_SECRET_KEY}
+      ROMM_SESSION_SECURE_COOKIE: "true"
+      HASHEOUS_API_ENABLED: "true"
+      SCAN_WORKERS: "4"
+      WEB_SERVER_CONCURRENCY: "2"
+      TZ: ${TIMEZONE:-Etc/UTC}
+      # Cloudgate reaches the app over the IPv4 Docker network; without this
+      # nginx fails to start on hosts that have IPv6 turned off.
+      IPV4_ONLY: "true"
+      # Optional metadata providers: add them later on the app's variables page.
+      SCREENSCRAPER_USER: ${SCREENSCRAPER_USER:-}
+      SCREENSCRAPER_PASSWORD: ${SCREENSCRAPER_PASSWORD:-}
+      RETROACHIEVEMENTS_API_KEY: ${RETROACHIEVEMENTS_API_KEY:-}
+      STEAMGRIDDB_API_KEY: ${STEAMGRIDDB_API_KEY:-}
+      IGDB_CLIENT_ID: ${IGDB_CLIENT_ID:-}
+      IGDB_CLIENT_SECRET: ${IGDB_CLIENT_SECRET:-}
+    volumes:
+      - romm-resources:/romm/resources
+      - romm-redis-data:/redis-data
+      - romm-library:/romm/library
+      - romm-assets:/romm/assets
+      - romm-config:/romm/config
+
+  romm-db:
+    image: mariadb:11.8.10
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: romm
+      MARIADB_USER: romm-user
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - romm-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 30s
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  romm-resources:
+  romm-redis-data:
+  romm-library:
+  romm-assets:
+  romm-config:
+  romm-db-data:

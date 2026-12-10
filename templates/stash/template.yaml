@@ -1,0 +1,26 @@
+name: Stash
+description: "Stash is a self-hosted video and image organizer: scan your collection, tag files, find duplicate videos and play everything in a web player."
+version: "0.32.0"
+tags: [self-hosted video organizer, stashapp, video tagging software, self-hosted image organizer, find duplicate videos, media library manager]
+links:
+  website: https://stashapp.cc
+  docs: https://docs.stashapp.cc
+  source: https://github.com/stashapp/stash
+cloudgate: "0.3.11"
+compose: app
+# Generating previews, thumbnails and transcodes with ffmpeg needs memory and CPU.
+size: medium
+inputs:
+  # The password of Stash's user "admin". Stash stores it as a hash in its
+  # config.yml on the first start; change it later in Settings > Security.
+  ADMIN_PASSWORD: { generate: password }
+  # The password of FileBrowser Quantum's user "admin", used to upload
+  # videos and images at the second address.
+  FILEBROWSER_ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+  path: /login
+domains:
+  - { service: stash, port: 9999 }
+  - { service: filebrowser, port: 80 }

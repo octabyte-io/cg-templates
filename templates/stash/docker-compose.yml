@@ -1,0 +1,108 @@
+services:
+  # Writes Stash's config.yml on the first start only: the library folder, the
+  # storage folders and the sign-in "admin" with ADMIN_PASSWORD (as the bcrypt
+  # hash Stash stores). Stash refuses visits from the internet until a
+  # username and password are set, and its own setup wizard does not set one,
+  # so the template sets them here; this also skips the wizard. Once
+  # config.yml exists this does nothing, so changes made in Stash's settings
+  # stay.
+  stash-init:
+    image: httpd:2.4.72-alpine
+    restart: "no"
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - stash-config:/config
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        if [ -f /config/config.yml ]; then
+          echo "config.yml exists; leaving it as it is."
+          exit 0
+        fi
+        HASH=$$(htpasswd -nbB admin "$$ADMIN_PASSWORD" | cut -d: -f2)
+        cat > /config/config.yml <<CONFIG
+        stash:
+          - path: /data/
+            excludevideo: false
+            excludeimage: false
+        database: /root/.stash/stash-go.sqlite
+        generated: /generated/
+        metadata: /metadata/
+        cache: /cache/
+        blobs_storage: FILESYSTEM
+        blobs_path: /blobs/
+        username: admin
+        password: '$$HASH'
+        CONFIG
+        echo "config.yml written."
+
+  stash:
+    image: stashapp/stash:v0.32.0
+    restart: unless-stopped
+    depends_on:
+      stash-init:
+        condition: service_completed_successfully
+    logging:
+      driver: "json-file"
+      options:
+        max-file: "10"
+        max-size: "2m"
+    environment:
+      STASH_PORT: "9999"
+      TZ: Etc/UTC
+    volumes:
+      # config.yml, the SQLite database, scrapers and plugins.
+      - stash-config:/root/.stash
+      # The library, shared with FileBrowser Quantum below. Stash scans it
+      # when you run Tasks > Scan.
+      - stash-media:/data
+      # Metadata exports and imports.
+      - stash-metadata:/metadata
+      # Cache content; safe to lose.
+      - stash-cache:/cache
+      # Covers and images Stash stores.
+      - stash-blobs:/blobs
+      # Thumbnails, previews, sprites and transcodes; can be generated again.
+      - stash-generated:/generated
+    healthcheck:
+      # Stash answers /healthz without signing in; busybox wget is in the
+      # Alpine-based image.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9999/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 30s
+
+  # FileBrowser Quantum: upload videos and images from the browser at its own
+  # address, into the same volume Stash reads. Its default settings serve
+  # /srv with password sign-in and sign-ups off. FILEBROWSER_ADMIN_PASSWORD
+  # sets the password of the user "admin" (created on first start, and set
+  # back to this value on every start). Runs as root so it can write to the
+  # shared volume, which both images create owned by root.
+  filebrowser:
+    image: gtstef/filebrowser:2.0.2-stable-slim
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      FILEBROWSER_ADMIN_PASSWORD: ${FILEBROWSER_ADMIN_PASSWORD}
+    volumes:
+      - stash-media:/srv
+      # Its database and settings.
+      - filebrowser-data:/home/filebrowser/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  stash-config:
+  stash-media:
+  stash-metadata:
+  stash-cache:
+  stash-blobs:
+  stash-generated:
+  filebrowser-data:

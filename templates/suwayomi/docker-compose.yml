@@ -1,0 +1,17 @@
+services:
+  suwayomi:
+    image: ghcr.io/suwayomi/suwayomi-server:v2.4.2373
+    restart: unless-stopped
+    environment:
+      TZ: Etc/UTC
+      # Ask for a login on the web UI's own sign-in page. These values are
+      # written into the server settings at every start.
+      AUTH_MODE: ui_login
+      AUTH_USERNAME: admin
+      AUTH_PASSWORD: ${AUTH_PASSWORD}
+    volumes:
+      # Library, settings, downloaded chapters, extensions and backups.
+      - suwayomi-data:/home/suwayomi/.local/share/Tachidesk
+
+volumes:
+  suwayomi-data:
