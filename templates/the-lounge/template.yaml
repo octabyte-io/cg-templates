@@ -1,0 +1,19 @@
+name: The Lounge
+description: "The Lounge is a self-hosted web IRC client that stays connected for you, with your scrollback and push notifications on any browser or phone."
+version: "4.5.2"
+tags: [self-hosted irc client, web irc client, irccloud alternative, irc bouncer, always on irc, libera chat client]
+links:
+  website: https://thelounge.chat
+  docs: https://thelounge.chat/docs
+  source: https://github.com/thelounge/thelounge
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  THELOUNGE_ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: THELOUNGE_ADMIN_PASSWORD
+  path: /
+domains:
+  - { service: thelounge, port: 9000 }

@@ -1,0 +1,34 @@
+# From Centrifugo's official Docker Compose example (centrifugal.dev/docs/getting-started/installation,
+# "Docker-compose example"), with the image pinned and the config.json written as environment
+# variables instead (Centrifugo reads every option as CENTRIFUGO_<OPTION>). The host port is left
+# out. Centrifugo keeps its state in memory (the default "memory" engine), so there is no volume:
+# channel history and presence start empty after a restart, as with the official example.
+services:
+  centrifugo:
+    image: centrifugo/centrifugo:v6.10.5
+    restart: unless-stopped
+    command: ["centrifugo"]
+    environment:
+      # The admin web UI, served at the app's address; sign in with the password.
+      CENTRIFUGO_ADMIN_ENABLED: "true"
+      CENTRIFUGO_ADMIN_PASSWORD: ${CENTRIFUGO_ADMIN_PASSWORD}
+      CENTRIFUGO_ADMIN_SECRET: ${CENTRIFUGO_ADMIN_SECRET}
+      # Connections from browsers and apps authenticate with a JWT your backend signs with this key.
+      CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: ${CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY}
+      # Any website may open a connection, as in the official example; each one still needs a
+      # valid token. Narrow it to your own sites (space-separated) if you prefer.
+      CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: "*"
+      # The server API your backend publishes with (POST /api/publish, header X-API-Key).
+      CENTRIFUGO_HTTP_API_KEY: ${CENTRIFUGO_HTTP_API_KEY}
+      # /health, for the healthcheck below.
+      CENTRIFUGO_HEALTH_ENABLED: "true"
+    # The official example also raises "ulimits: nofile" to 65535 (one file descriptor per open
+    # connection). It is left out: some hosts refuse a container raising its own limit, and
+    # Centrifugo (Go) already lifts its soft limit to the host's hard limit, which is usually higher.
+    healthcheck:
+      # The image is Alpine, so busybox wget is there.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s

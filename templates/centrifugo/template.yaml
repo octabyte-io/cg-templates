@@ -1,0 +1,24 @@
+name: Centrifugo
+description: "Self-hosted Centrifugo: an open-source real-time messaging server that pushes live updates to websites and apps over WebSocket and SSE."
+version: "v6.10.5"
+tags: [pusher alternative, self-hosted websocket server, real-time messaging server, ably alternative, pubnub alternative, pub sub server, live updates]
+links:
+  website: https://centrifugal.dev
+  docs: https://centrifugal.dev/docs/getting-started/introduction
+  source: https://github.com/centrifugal/centrifugo
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  # The password of the admin web UI at the app's address.
+  CENTRIFUGO_ADMIN_PASSWORD: { generate: password }
+  # Signs the admin UI's session tokens.
+  CENTRIFUGO_ADMIN_SECRET: { generate: hex }
+  # Your backend signs its users' connection tokens (JWT, HS256) with this key.
+  CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: { generate: hex }
+  # Your backend sends it in the X-API-Key header to publish through the HTTP API (/api).
+  CENTRIFUGO_HTTP_API_KEY: { generate: hex }
+signIn:
+  password: CENTRIFUGO_ADMIN_PASSWORD
+domains:
+  - { service: centrifugo, port: 8000 }

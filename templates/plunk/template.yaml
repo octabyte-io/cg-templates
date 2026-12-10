@@ -1,0 +1,71 @@
+name: Plunk
+description: "Self-hosted Plunk: app emails, newsletters and automated email sequences, sent through your own Amazon SES."
+version: "0.19.0"
+tags: [resend alternative, loops alternative, transactional email, email marketing, email automation, amazon ses, open source email platform]
+links:
+  website: https://www.useplunk.com
+  docs: https://docs.useplunk.com/self-hosting/introduction
+  source: https://github.com/useplunk/plunk
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # The dashboard's and the API's addresses. The dashboard calls the API from
+  # the browser, and Amazon SES posts delivery events to the API.
+  DASHBOARD_URL: { value: "{{domains.plunk.url}}" }
+  DASHBOARD_HOST: { value: "{{domains.plunk.host}}" }
+  API_URL: { value: "{{domains.plunk-api.url}}" }
+  API_HOST: { value: "{{domains.plunk-api.host}}" }
+  # Where uploaded images are served from, so they load in sent emails.
+  UPLOADS_URL: { value: "{{domains.plunk-minio.url}}" }
+  # Signs the sign-in tokens. Changing it signs everyone out.
+  JWT_SECRET: { generate: base64 }
+  DB_PASSWORD: { generate: password }
+  MINIO_ROOT_USER: { value: plunk }
+  MINIO_ROOT_PASSWORD: { generate: password }
+  # Sign-ups are open so you can create your account. Afterwards set this to
+  # true on the variables page to close them.
+  DISABLE_SIGNUPS: { value: "false" }
+  AWS_SES_REGION:
+    ask:
+      label: Amazon SES region
+      description: The AWS region your Amazon SES account sends from, such as us-east-1 or eu-west-1.
+      default: us-east-1
+      pattern: "[a-z]{2}(-[a-z]+)+-[0-9]"
+  AWS_SES_ACCESS_KEY_ID:
+    ask:
+      label: AWS access key ID
+      description: The access key of an IAM user allowed to use Amazon SES, as in Plunk's AWS SES setup guide.
+  AWS_SES_SECRET_ACCESS_KEY:
+    ask:
+      label: AWS secret access key
+      description: The secret that goes with the access key above.
+      secret: true
+  SES_CONFIGURATION_SET:
+    ask:
+      label: SES configuration set (with tracking)
+      description: The SES configuration set that reports sends, deliveries, opens, clicks, bounces and complaints to Plunk.
+      default: plunk-tracking
+  SES_CONFIGURATION_SET_NO_TRACKING:
+    ask:
+      label: SES configuration set (without tracking)
+      description: The SES configuration set without open and click tracking, for projects that turn tracking off.
+      default: plunk-no-tracking
+  EMAIL_RATE_LIMIT_PER_SECOND:
+    ask:
+      label: Sending rate (emails per second)
+      description: Optional. Your SES account's sending rate, such as 1 while it is in the SES sandbox. Empty reads it from AWS.
+      pattern: "[0-9]+"
+      required: false
+signIn:
+  firstVisit:
+    path: /auth/signup
+    note: "Sign up to create your account, then set DISABLE_SIGNUPS to true on the variables page once your team has joined."
+# Three addresses: the dashboard, the API (which the dashboard, your apps and
+# Amazon SES call), and the storage that serves images used in emails.
+domains:
+  - { service: plunk, port: 3000 }
+  - { service: plunk-api, port: 80 }
+  - { service: plunk-minio, port: 9000 }
+files:
+  - { path: api-proxy.conf }

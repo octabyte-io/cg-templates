@@ -1,0 +1,31 @@
+name: Mailtrain
+description: "Self-hosted Mailtrain: mailing lists, sign-up forms and newsletter campaigns for several teams, sent through your own SMTP server or Amazon SES."
+version: "2.20210609.0"
+tags: [mailchimp alternative, self-hosted newsletter, email marketing, mailing list manager, newsletter software, mailerlite alternative, open source email marketing]
+links:
+  website: https://mailtrain.org
+  docs: https://github.com/Mailtrain-org/mailtrain/tree/v2#readme
+  source: https://github.com/Mailtrain-org/mailtrain
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # Mailtrain serves three addresses: the admin app, a sandbox the template
+  # editors run in (it must be a separate origin), and the public pages
+  # subscribers see (sign-up forms, unsubscribe and archive links).
+  URL_BASE_TRUSTED: { value: "{{domains.mailtrain.url}}" }
+  URL_BASE_SANDBOX: { value: "{{domains.mailtrain-sandbox.url}}" }
+  URL_BASE_PUBLIC: { value: "{{domains.mailtrain-public.url}}" }
+  WWW_SECRET: { generate: hex }
+  MYSQL_PASSWORD: { generate: password }
+  MYSQL_ROOT_PASSWORD: { generate: password }
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+  domain: mailtrain
+  path: /login
+domains:
+  - { service: mailtrain, port: 3000 }
+  - { service: mailtrain-sandbox, port: 3003 }
+  - { service: mailtrain-public, port: 3004 }
