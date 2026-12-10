@@ -1,0 +1,31 @@
+services:
+  tautulli:
+    image: tautulli/tautulli:v2.19.2
+    restart: unless-stopped
+    # Before the first start, write a config.ini whose admin login is "admin"
+    # with ADMIN_PASSWORD (stored as Tautulli's own PBKDF2 hash), so the setup
+    # wizard is never open to anyone who finds the address. Without it,
+    # Tautulli makes up a password and prints it only in its log. On later
+    # starts the file exists and is left alone; change the password in
+    # Settings > Web Interface. Then start the image's own entrypoint and
+    # command.
+    entrypoint:
+      - /bin/bash
+      - -c
+      - >-
+        python -c "import os, sys; sys.path.insert(0, '/app/lib');
+        from hashing_passwords import make_hash;
+        p = '/config/config.ini';
+        os.path.exists(p) or open(p, 'w').write('[General]\nhttp_username = admin\nhttp_password = ' + make_hash(os.environ['ADMIN_PASSWORD']) + '\nhttp_hash_password = 1\nhttp_hashed_password = 1\n[Advanced]\n[PMS]\n[Monitoring]\n')"
+        && exec ./start.sh python Tautulli.py --datadir /config
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      TAUTULLI_HTTP_BASE_URL: ${BASE_URL}
+      TZ: UTC
+    volumes:
+      # The settings, database of watch history, logs, backups and cache.
+      - tautulli-config:/config
+    # The image's own healthcheck calls http://localhost:8181/status with curl.
+
+volumes:
+  tautulli-config:

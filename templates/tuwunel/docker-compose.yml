@@ -1,0 +1,61 @@
+services:
+  tuwunel:
+    # Tuwunel's official image (docs/deploying/docker.md), the same build as
+    # jevolk/tuwunel on Docker Hub. It has no shell: the whole configuration is
+    # the TUWUNEL_* environment below.
+    image: ghcr.io/matrix-construct/tuwunel:v2.1.0
+    restart: unless-stopped
+    # As in the official compose file: the first start after an upgrade can run
+    # a database migration that must not be killed part way through.
+    stop_grace_period: 30m
+    environment:
+      # The Matrix server name, the part after the colon in every user ID. It is
+      # recorded in the database on first start and can't change later.
+      TUWUNEL_SERVER_NAME: ${SERVER_NAME}
+      TUWUNEL_DATABASE_PATH: /var/lib/tuwunel
+      TUWUNEL_ADDRESS: 0.0.0.0
+      TUWUNEL_PORT: 8008
+      # Clients and other servers find this one over HTTPS on 443 through
+      # https://<server name>/.well-known/matrix/client and /server, so no
+      # federation port 8448 is needed.
+      TUWUNEL_WELL_KNOWN__CLIENT: ${TUWUNEL_URL}
+      TUWUNEL_WELL_KNOWN__SERVER: ${SERVER_NAME}:443
+      TUWUNEL_ALLOW_FEDERATION: "true"
+      TUWUNEL_TRUSTED_SERVERS: '["matrix.org"]'
+      # Sign-up is open only to people who have the registration token.
+      TUWUNEL_ALLOW_REGISTRATION: "true"
+      TUWUNEL_REGISTRATION_TOKEN: ${REGISTRATION_TOKEN}
+      # Creates the administrator "admin" at every start; once the account
+      # exists the command fails and is ignored, so a password changed in
+      # Element stays. The first account created joins the admin room.
+      TUWUNEL_ADMIN__EXECUTE: '["users create-user admin ${ADMIN_PASSWORD}"]'
+      TUWUNEL_ADMIN__EXECUTE_ERRORS_IGNORE: "true"
+      # Cloudgate's proxy (Traefik) appends the visitor's address here.
+      TUWUNEL_HTTP__IP_SOURCE: rightmost_x_forwarded_for
+    volumes:
+      # The database and uploaded media.
+      - tuwunel-data:/var/lib/tuwunel
+    # Health: the image's own check (tuwunel --health-check).
+
+  element:
+    # Element's official web app image.
+    image: vectorim/element-web:v1.12.35
+    restart: unless-stopped
+    environment:
+      SERVER_NAME: ${SERVER_NAME}
+      TUWUNEL_URL: ${TUWUNEL_URL}
+    volumes:
+      # Replaces the image's nginx site: the same site, but /config.json is
+      # written from the settings above, so Element signs in to this Tuwunel.
+      - ../files/element-site.conf:/etc/nginx/templates/default.conf.template:ro
+    healthcheck:
+      # The image's own check calls localhost, which can resolve to IPv6 (::1)
+      # while the site above listens on IPv4 only, so check 127.0.0.1 instead.
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:80/config.json"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  tuwunel-data:

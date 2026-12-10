@@ -1,0 +1,31 @@
+name: Mail Archiver
+description: "Mail Archiver is a self-hosted email archive: it copies mail from IMAP, Microsoft 365 and Gmail accounts so you can search, export and keep it for years."
+version: "2611.3.1"
+tags: [mailstore alternative, email archiving, self-hosted email archive, imap backup, microsoft 365 email archive, export email to mbox]
+links:
+  website: https://github.com/s1t5/mail-archiver
+  docs: https://s1t5.github.io/mail-archiver/
+  source: https://github.com/s1t5/mail-archiver
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  POSTGRES_PASSWORD: { generate: password }
+  ADMIN_USER:
+    ask:
+      label: Admin username
+      description: The name you sign in with. Cloudgate creates a first password for it, shown afterwards on the app's variables page; Mail Archiver asks you to change it at the first sign-in.
+      default: admin
+      pattern: "[a-z][a-z0-9_-]{2,31}"
+  ADMIN_PASSWORD: { generate: password }
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: Used to show email dates, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+signIn:
+  username: ADMIN_USER
+  password: ADMIN_PASSWORD
+domains:
+  - { service: mail-archiver, port: 5000 }
