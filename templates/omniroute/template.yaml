@@ -1,0 +1,23 @@
+name: OmniRoute
+description: "Self-hosted OmniRoute is an open-source AI gateway: one OpenAI-compatible address and key that routes to your AI providers, with automatic fallback."
+version: "3.8.55"
+tags: [ai gateway, llm router, openrouter alternative, openai compatible api, self-hosted llm proxy, litellm alternative]
+links:
+  website: https://omniroute.online
+  docs: https://github.com/cheaper-inference/OmniRoute/tree/main/docs
+  source: https://github.com/cheaper-inference/OmniRoute
+cloudgate: "0.3.11"
+compose: app
+# The image sets a 2 GB Node heap here; coding agents with long contexts need more.
+size: medium
+inputs:
+  APP_URL: { value: "{{domains.omniroute.url}}" }
+  JWT_SECRET: { generate: base64 }
+  API_KEY_SECRET: { generate: hex }
+  STORAGE_ENCRYPTION_KEY: { generate: hex }
+  OMNIROUTE_WS_BRIDGE_SECRET: { generate: base64 }
+  INITIAL_PASSWORD: { generate: password }
+signIn:
+  password: INITIAL_PASSWORD
+domains:
+  - { service: omniroute, port: 20128 }

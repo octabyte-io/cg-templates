@@ -1,0 +1,144 @@
+# From Firecrawl's official docker-compose.yaml at tag v2.11.945: the API (its
+# web server and queue workers, started together by the image's harness),
+# Playwright, Redis, RabbitMQ and NuQ PostgreSQL, using the prebuilt images
+# the official file names instead of building them. The experimental
+# FoundationDB queue backend is left out: the default queue is PostgreSQL.
+#
+# Self-hosted Firecrawl has no authentication, so a small nginx server in front
+# (files/nginx/firecrawl.conf.tmpl) is the only service with a web address
+# and admits only calls that carry the API key.
+
+services:
+  firecrawl:
+    image: nginx:1.30.9-alpine
+    restart: unless-stopped
+    depends_on:
+      firecrawl-api:
+        condition: service_healthy
+    environment:
+      FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY}
+    volumes:
+      - ../files/nginx/firecrawl.conf.tmpl:/etc/nginx/templates/default.conf.template:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/health/liveness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  firecrawl-api:
+    image: ghcr.io/firecrawl/firecrawl:2.11.945
+    restart: unless-stopped
+    command: ["node", "dist/src/harness.js", "--start-docker"]
+    depends_on:
+      firecrawl-redis:
+        condition: service_healthy
+      firecrawl-rabbitmq:
+        condition: service_healthy
+      firecrawl-postgres:
+        condition: service_healthy
+      firecrawl-playwright:
+        condition: service_started
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3002"
+      WORKER_PORT: "3005"
+      ENV: local
+      # Trust X-Forwarded-Proto from the nginx server in front, so the links
+      # Firecrawl returns (crawl status, next pages) use https.
+      EXPRESS_TRUST_PROXY: "1"
+      REDIS_URL: redis://firecrawl-redis:6379
+      REDIS_RATE_LIMIT_URL: redis://firecrawl-redis:6379
+      PLAYWRIGHT_MICROSERVICE_URL: http://firecrawl-playwright:3000/scrape
+      NUQ_RABBITMQ_URL: amqp://firecrawl:${RABBITMQ_PASSWORD}@firecrawl-rabbitmq:5672
+      # The queue database. Its scheduled clean-up jobs (pg_cron) run in the
+      # "postgres" database, so the name stays as in the official file.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+      POSTGRES_HOST: firecrawl-postgres
+      POSTGRES_PORT: "5432"
+      # How much runs at once. The official file starts 5 queue workers and 8
+      # workers per queue; these lower values fit a 4 GB server. Raise them on
+      # a bigger one.
+      NUQ_WORKER_COUNT: "2"
+      NUM_WORKERS_PER_QUEUE: "4"
+      CRAWL_CONCURRENT_REQUESTS: "5"
+      MAX_CONCURRENT_JOBS: "5"
+      BROWSER_POOL_SIZE: "3"
+      HARNESS_STARTUP_TIMEOUT_MS: "120000"
+      # Optional: AI features (JSON extraction, /extract, summaries).
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3002/health/liveness"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 1m
+
+  firecrawl-playwright:
+    # Firecrawl publishes this image only as "latest" and by commit; this is
+    # the build of the newest commit that changed it before v2.11.945.
+    image: ghcr.io/firecrawl/playwright-service:sha-8b950c45c8ca
+    restart: unless-stopped
+    # What the image's "pnpm start" runs. Calling node directly skips
+    # corepack, which would otherwise download pnpm from npm on every start.
+    command: ["node", "dist/api.js"]
+    environment:
+      PORT: "3000"
+      MAX_CONCURRENT_PAGES: "5"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp/.cache:noexec,nosuid,size=1g
+
+  firecrawl-postgres:
+    # PostgreSQL 17 with pg_cron and the NuQ queue schema. Published only as
+    # "latest" and by commit; this is the build of the newest commit that
+    # changed it before v2.11.945.
+    image: ghcr.io/firecrawl/nuq-postgres:sha-9b966a6b56c0
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+    volumes:
+      - firecrawl-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  firecrawl-redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    volumes:
+      - firecrawl-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  firecrawl-rabbitmq:
+    image: rabbitmq:3.13.7-alpine
+    restart: unless-stopped
+    hostname: firecrawl-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: firecrawl
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - firecrawl-rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  firecrawl-postgres-data:
+  firecrawl-redis-data:
+  firecrawl-rabbitmq-data:

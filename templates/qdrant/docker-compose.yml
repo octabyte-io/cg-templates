@@ -1,0 +1,18 @@
+# From Qdrant's Docker install (https://qdrant.tech/documentation/guides/installation/).
+# The REST API and the web dashboard (/dashboard) share port 6333; the gRPC
+# port 6334 is left internal. The image has neither curl nor wget, so there is
+# no app healthcheck.
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    restart: unless-stopped
+    environment:
+      # Every request, and the dashboard, needs this key.
+      QDRANT__SERVICE__API_KEY: ${QDRANT__SERVICE__API_KEY}
+    volumes:
+      - qdrant-storage:/qdrant/storage
+      - qdrant-snapshots:/qdrant/snapshots
+
+volumes:
+  qdrant-storage:
+  qdrant-snapshots:
