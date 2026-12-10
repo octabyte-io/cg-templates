@@ -1,0 +1,32 @@
+services:
+  budibase:
+    # Official single-image install (what install.budibase.com runs): the
+    # builder, apps server, worker, CouchDB, MinIO, Redis, nginx and the
+    # LiteLLM AI proxy (with its own Postgres) run inside this one container
+    # and keep their data under /data. The image has its own healthcheck.
+    image: budibase/budibase:v4.5.0
+    restart: unless-stopped
+    # The image's nginx also listens on [::]:80, which fails (and fails the
+    # image's healthcheck) on hosts with IPv6 turned off. Drop that line only
+    # when the container has no IPv6, then start the image's own runner.
+    command:
+      - bash
+      - -c
+      - "[ -e /proc/net/if_inet6 ] || sed -i '/listen *\\[::\\]:80/d' /etc/nginx/sites-enabled/default; exec ./runner.sh"
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      API_ENCRYPTION_KEY: ${API_ENCRYPTION_KEY}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      COUCHDB_USER: budibase
+      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD}
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY}
+      LITELLM_DB_PASSWORD: ${LITELLM_DB_PASSWORD}
+    volumes:
+      - budibase-data:/data
+
+volumes:
+  budibase-data:

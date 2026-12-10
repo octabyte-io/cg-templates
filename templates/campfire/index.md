@@ -1,7 +1,7 @@
 ---
 tagline: Simple self-hosted team chat from the makers of Basecamp.
 category: team-chat
-alternativeTo: [slack, microsoft-teams]
+alternativeTo: [slack, microsoft-teams, basecamp]
 ease: easy
 easeNote: Open your Campfire address, create the admin account, then share the join link with your team.
 license: MIT

@@ -1,7 +1,7 @@
 ---
 tagline: Simple project management with boards, timelines, goals and time.
 category: project-management
-alternativeTo: [asana, monday, clickup, trello]
+alternativeTo: [asana, monday, clickup, trello, basecamp]
 ease: easy
 easeNote: Open your new web address straight away and fill in the install page to create your admin account; to send invitation emails, connect a mail server.
 license: AGPL-3.0-only

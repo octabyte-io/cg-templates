@@ -1,7 +1,7 @@
 ---
 tagline: Projects, time tracking and team workload in one place.
 category: project-management
-alternativeTo: [clickup, asana]
+alternativeTo: [clickup, asana, basecamp]
 ease: some-setup
 easeNote: The first person signs up and names the organisation; to send email invitations and reminders, add an outgoing email account.
 license: AGPL-3.0-only

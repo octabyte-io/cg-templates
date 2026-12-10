@@ -1,0 +1,20 @@
+name: AFFiNE
+description: "Self-hosted AFFiNE puts docs, table and Kanban databases and a whiteboard on every page, in one workspace for small teams."
+version: "0.27.4"
+tags: [notion alternative, miro alternative, whiteboard, knowledge base, note taking, kanban board]
+links:
+  website: https://affine.pro
+  docs: https://docs.affine.pro/self-host-affine
+  source: https://github.com/toeverything/AFFiNE
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  AFFINE_SERVER_EXTERNAL_URL: { value: "{{domains.affine.url}}" }
+  DB_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /admin/setup
+    note: "Create the admin account on the setup screen; there is no default password. Set it up straight away: until then anyone who opens the address can claim it."
+domains:
+  - { service: affine, port: 3010 }

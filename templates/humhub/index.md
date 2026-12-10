@@ -1,7 +1,7 @@
 ---
 tagline: A self-hosted social intranet with spaces, news feeds and profiles.
 category: communities
-alternativeTo: [workplace, viva-engage, circle]
+alternativeTo: [workplace, viva-engage, circle, basecamp]
 ease: some-setup
 easeNote: Sign in as admin with the password Cloudgate shows, add your email server, then create your first spaces and invite people.
 license: AGPL-3.0-only
