@@ -50,7 +50,7 @@ faq:
   - q: How much does Firecrawl cost compared with Crawl4AI?
     a: "As of November 2026, Firecrawl is free for 1,000 credits a month, then $19, $99, $399 or $749 a month for 5,000 to 1,000,000 credits, billed monthly. A basic scrape is 1 credit a page. Self-hosted Crawl4AI has no credits; you pay for the server."
   - q: Isn't Firecrawl open source too?
-    a: "Yes. Firecrawl's core is open source under the AGPL-3.0 and can be self-hosted, but its self-hosting guide says Fire-engine, anti-bot handling, screenshots, page actions and the Agent need Firecrawl Cloud or separate services. Crawl4AI uses the Apache-2.0 licence."
+    a: "Yes. Firecrawl's core is open source under the AGPL-3.0 and can be self-hosted, and Cloudgate has a template for it, but its self-hosting guide says Fire-engine, anti-bot handling, screenshots, page actions and the Agent need Firecrawl Cloud or separate services. Crawl4AI uses the Apache-2.0 licence."
   - q: Can Crawl4AI get past bot protection like Firecrawl?
     a: "Not on its own. Crawl4AI loads each page in a real Chromium browser, but requests come from your server's address and there is no built-in proxy network, so some sites block them. You can add proxies of your own. Firecrawl's cloud runs rotating proxies for you."
   - q: Can I use Crawl4AI and Firecrawl from Claude Code?
@@ -89,7 +89,7 @@ Self-hosted Crawl4AI has no credits and no page limit. Your cost is the server, 
 
 Crawl4AI is under the Apache-2.0 licence, and its README asks anyone who uses it to credit the project with a badge or a line of text.
 
-Firecrawl's core is under the AGPL-3.0. Its self-hosting guide says Fire-engine, advanced anti-bot handling, screenshots, page actions, the Agent and the Browser sandbox are not in the default self-hosted stack and need Firecrawl Cloud or separate services.
+Firecrawl's core is under the AGPL-3.0, and [self-hosted Firecrawl](../../templates/firecrawl/) is in the catalogue too, with the scrape, crawl, map and batch scrape API and no credits. Its self-hosting guide says Fire-engine, advanced anti-bot handling, screenshots, page actions, the Agent and the Browser sandbox are not in the default self-hosted stack and need Firecrawl Cloud or separate services.
 
 ### Features: what Crawl4AI and Firecrawl each do
 
