@@ -4430,6 +4430,27 @@ export const PRODUCTS: Product[] = [
     lede: 'ShadowBroker is a free, open-source Liveuamap alternative: a live map you host that places news, conflict events from GDELT, front lines and public Telegram channels where they happen, together with live flights, ships and natural hazards. Liveuamap is a hosted map with paid ad-free plans; ShadowBroker runs on your own server with no ads, accounts or analytics, though its events come from public feeds, each with its own terms, and it needs a server with about 4 GB of memory.',
     pick: 'shadowbroker',
   },
+  {
+    id: 'character-ai',
+    name: 'Character.AI',
+    job: 'chatting with AI characters',
+    lede: 'SillyTavern is a free, open-source Character.AI alternative for chatting with AI characters and writing interactive stories, with character cards, group chats and lorebooks, using the AI model you choose. Character.AI is a hosted app with its own models, free messaging and an optional c.ai+ subscription; SillyTavern has no model of its own, so you pay the AI provider you connect or run a model yourself, and it takes more setup and has no phone app.',
+    pick: 'sillytavern',
+  },
+  {
+    id: 'braintrust',
+    name: 'Braintrust',
+    job: 'evaluating and tracing AI apps',
+    lede: 'Opik is a free, open-source Braintrust alternative for testing and tracing AI apps: datasets, experiments, LLM-as-a-judge scoring and test suites with pass rates, plus traces of every model call with tokens and estimated cost, all on your own server. Braintrust is hosted, bills its plans by data processed and scores, and offers self-hosting only on its custom-priced Enterprise plan; self-hosted Opik has no usage bill or retention limit, though it has no user accounts, so a team shares one sign-in.',
+    pick: 'opik',
+  },
+  {
+    id: 'drawsql',
+    name: 'DrawSQL',
+    job: 'drawing database diagrams',
+    lede: 'ChartDB is a free, open-source DrawSQL alternative for database diagrams: it draws a database you already have from one read-only query, or from SQL or DBML, and lets you edit tables and relationships on the canvas or as DBML, then export SQL and images. DrawSQL’s free plan keeps diagrams public with up to 15 tables, and private diagrams start at $19 a month; self-hosted ChartDB has no plan or table limit, though it saves diagrams in each person’s browser, with no real-time editing or team space.',
+    pick: 'chartdb',
+  },
 ];
 
 export const productById = new Map(PRODUCTS.map((product) => [product.id, product]));

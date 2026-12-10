@@ -1,0 +1,19 @@
+name: SillyTavern
+description: "SillyTavern is a self-hosted app for AI character chat, roleplay and interactive stories, using OpenAI, Claude, OpenRouter or local models with your own keys."
+version: "1.19.1"
+tags: [character ai alternative, ai roleplay, ai character chat, sillytavern self-hosted, llm frontend, chat with local models]
+links:
+  website: https://sillytavern.app
+  docs: https://docs.sillytavern.app
+  source: https://github.com/SillyTavern/SillyTavern
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The password SillyTavern's own sign-in prompt asks for (username: admin).
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: sillytavern, port: 8000 }
