@@ -1,0 +1,79 @@
+# From AFFiNE's official self-host compose (.docker/selfhost/compose.yml at v0.27.4).
+# affine-migration runs the database migrations and creates the server's private
+# key in the config volume, then exits; the app starts only after it succeeds.
+services:
+  affine:
+    image: ghcr.io/toeverything/affine:0.27.4
+    restart: unless-stopped
+    depends_on:
+      affine-db:
+        condition: service_healthy
+      affine-redis:
+        condition: service_healthy
+      affine-migration:
+        condition: service_completed_successfully
+    environment:
+      AFFINE_SERVER_EXTERNAL_URL: ${AFFINE_SERVER_EXTERNAL_URL}
+      DATABASE_URL: postgresql://affine:${DB_PASSWORD}@affine-db:5432/affine
+      REDIS_SERVER_HOST: affine-redis
+      AFFINE_INDEXER_ENABLED: "false"
+    volumes:
+      - affine-storage:/root/.affine/storage
+      - affine-config:/root/.affine/config
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3010/info').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  affine-migration:
+    image: ghcr.io/toeverything/affine:0.27.4
+    restart: "no"
+    command: ["sh", "-c", "node ./scripts/self-host-predeploy.js"]
+    depends_on:
+      affine-db:
+        condition: service_healthy
+      affine-redis:
+        condition: service_healthy
+    environment:
+      AFFINE_SERVER_EXTERNAL_URL: ${AFFINE_SERVER_EXTERNAL_URL}
+      DATABASE_URL: postgresql://affine:${DB_PASSWORD}@affine-db:5432/affine
+      REDIS_SERVER_HOST: affine-redis
+      AFFINE_INDEXER_ENABLED: "false"
+    volumes:
+      - affine-storage:/root/.affine/storage
+      - affine-config:/root/.affine/config
+
+  affine-redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    volumes:
+      - affine-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  affine-db:
+    image: pgvector/pgvector:0.8.7-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: affine
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: affine
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    volumes:
+      - affine-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U affine -d affine"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  affine-storage:
+  affine-config:
+  affine-redis-data:
+  affine-db-data:

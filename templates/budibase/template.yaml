@@ -1,0 +1,28 @@
+name: Budibase
+description: "Self-hosted Budibase: a low-code builder for internal apps, forms, approval flows and automations on its own database or the ones you already run."
+version: "4.5.0"
+tags: [retool alternative, power apps alternative, internal tools, low-code app builder, open source app builder, workflow automation]
+links:
+  website: https://budibase.com
+  docs: https://docs.budibase.com
+  source: https://github.com/Budibase/budibase
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  JWT_SECRET: { generate: hex }
+  API_ENCRYPTION_KEY: { generate: hex }
+  INTERNAL_API_KEY: { generate: hex }
+  COUCHDB_PASSWORD: { generate: password }
+  MINIO_ACCESS_KEY: { generate: hex }
+  MINIO_SECRET_KEY: { generate: hex }
+  REDIS_PASSWORD: { generate: password }
+  LITELLM_MASTER_KEY: { generate: hex }
+  LITELLM_SALT_KEY: { generate: hex }
+  LITELLM_DB_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /builder/admin
+    note: "Create the admin account (email and a password of at least 12 characters); the first account made is the admin."
+domains:
+  - { service: budibase, port: 80 }

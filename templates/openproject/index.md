@@ -1,7 +1,7 @@
 ---
 tagline: Gantt charts, agile boards and time tracking for projects.
 category: project-management
-alternativeTo: [microsoft-project, jira, asana, monday]
+alternativeTo: [microsoft-project, basecamp, jira, asana, monday]
 ease: some-setup
 easeNote: Sign in with the default admin account right after setup, set a new password, then add your email settings so OpenProject can send invitations and notifications.
 license: GPL-3.0-only

@@ -760,6 +760,14 @@ export const PRODUCTS: Product[] = [
     pick: 'plane',
   },
   {
+    id: 'basecamp',
+    name: 'Basecamp',
+    icon: 'basecamp',
+    job: 'running projects and team communication',
+    lede: 'Leantime is the free, open-source Basecamp alternative we recommend for small teams: to-dos as lists, boards or a calendar, milestones on a timeline, and docs, files and comments in one calm app on your own server. Basecamp is hosted only and caps active projects and people on every plan below Pro Unlimited, which costs $199 a month billed yearly; self-hosted Leantime has no fee per project or person, though it has no message board or group chat like Basecamp’s.',
+    pick: 'leantime',
+  },
+  {
     id: 'monday',
     name: 'monday.com',
     job: 'managing team work',
@@ -3707,8 +3715,8 @@ export const PRODUCTS: Product[] = [
     name: 'Miro',
     icon: 'miro',
     job: 'shared online whiteboards',
-    lede: 'WBO is a free, open-source Miro alternative for a quick shared whiteboard: several people draw on one board at once in the browser, and every board is saved on your own server. Miro keeps only three boards editable on its free plan and charges per member after that; WBO has no board limit or per-person fee, though it has only drawing tools, with no sticky notes, templates or images.',
-    pick: 'wbo',
+    lede: 'AFFiNE is the self-hosted Miro alternative we recommend: an endless whiteboard with sticky notes, shapes, connectors, frames and live editing together, where every board is also a page you can write in. Miro keeps only three boards editable on its free plan and charges per member after that; AFFiNE is free on your own server for up to 10 members per workspace, though it has far fewer templates and integrations than Miro.',
+    pick: 'affine',
   },
   {
     id: 'onetimesecret',
