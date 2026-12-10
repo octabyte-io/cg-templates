@@ -128,7 +128,7 @@ const jsonLd = graph(breadcrumbSchema(trail), softwareSchema(a), howToSchema(a, 
         <h2 class="h2">What is {a.name}?</h2>
         <div class="prose">
           <p>{a.description}</p>
-          {a.bodyHtml && <Fragment set:html={a.bodyHtml} />}
+          {a.bodyMarkdown && <Fragment set:html={markdownHtml(a.bodyMarkdown, href())} />}
         </div>
       </div>
 
