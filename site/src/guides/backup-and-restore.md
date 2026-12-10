@@ -65,7 +65,7 @@ None of this protects you if the server itself fails. For that you need a copy s
 
 This is the backup to set up for every app in the catalogue. It copies all of the app's volumes in one run, so the database and the files always come from the same moment.
 
-1. **Add your storage once.** Under **Settings → Destinations**, add an S3-compatible bucket (AWS S3, Cloudflare R2, MinIO, Wasabi or any other S3-compatible service) and use **Test connection**. Destinations are shared by the whole organization. Cloudgate's user guide shows how to [add a backup destination](https://cloudgate.octabyte.io/docs/guide/destinations#add-a-destination) and what Test connection checks.
+1. **Add your storage once.** Under **Settings → Destinations**, add an S3-compatible bucket (AWS S3, Cloudflare R2, MinIO, Wasabi, a [self-hosted SeaweedFS](/templates/seaweedfs/) on another server, or any other S3-compatible service) and use **Test connection**. Destinations are shared by the whole organization. Cloudgate's user guide shows how to [add a backup destination](https://cloudgate.octabyte.io/docs/guide/destinations#add-a-destination) and what Test connection checks.
 2. **Open the app's Compose stack** and go to its **Volume backups** tab.
 3. **Choose Add a backup** and keep **The whole stack**, the default.
 4. **Pick the destination, a prefix** (the folder inside the bucket) **and a cron schedule**, such as `0 2 * * *` for every night at 02:00.

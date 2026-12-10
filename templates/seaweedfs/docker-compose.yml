@@ -1,0 +1,61 @@
+# Based on SeaweedFS's official Docker Compose files (docker/seaweedfs-compose.yml and
+# docker/seaweedfs-dev-compose.yml, tag 4.57) for a single server: one "weed server" runs the
+# master, a volume server, the filer and the S3 gateway, and "weed admin" runs the Admin UI.
+# WebDAV, Prometheus and the separate per-component containers are left out.
+# The filer's own web page (port 8888) has no sign-in, so it gets no web address; files are
+# reached through S3 (with keys) or the Admin UI (with the admin password).
+
+services:
+  # Storage and the S3 endpoint.
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.57
+    restart: unless-stopped
+    command:
+      - server
+      - -dir=/data
+      - -ip=seaweedfs
+      - -ip.bind=0.0.0.0
+      - -filer
+      - -s3
+      # The public S3 address, so request signatures check out behind the proxy.
+      - -s3.externalUrl=${S3_URL}
+      # Smaller volumes and a volume count sized to the free disk, as "weed mini" does for one
+      # server; the defaults (30 GB volumes, at most 10) run out of room after a few buckets.
+      - -master.volumeSizeLimitMB=1024
+      - -volume.max=0
+    environment:
+      # The first S3 access key, with full rights. Add more S3 users in the Admin UI.
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+    volumes:
+      - seaweedfs-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:9333/cluster/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  # The Admin UI: cluster status, buckets, S3 users and a file browser.
+  seaweedfs-admin:
+    image: chrislusf/seaweedfs:4.57
+    restart: unless-stopped
+    command:
+      - admin
+      - -master=seaweedfs:9333
+      - -ip=0.0.0.0
+      - -port=12535
+      - -port.legacy=0
+      - -dataDir=/data
+    environment:
+      WEED_ADMIN_USER: admin
+      WEED_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    depends_on:
+      seaweedfs:
+        condition: service_healthy
+    volumes:
+      - seaweedfs-admin-data:/data
+
+volumes:
+  seaweedfs-data:
+  seaweedfs-admin-data:

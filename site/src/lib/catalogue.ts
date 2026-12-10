@@ -635,8 +635,8 @@ export function openSourceCount(): number {
 
 /** How an app's code is shared: the words a visitor understands, from its SPDX licence id. */
 export function licenceKind(license: string): { label: string; openSource: boolean; note: string } {
-  // A mixed licence with a closed-source or source-available part (Netdata's NCUL1 dashboard, Enonic's Content Studio, AFFiNE's Enterprise Edition server code) is only partly open source.
-  if (/\b(NCUL|Enonic|AFFiNE-EE)/i.test(license)) {
+  // A mixed licence with a closed-source or source-available part (Netdata's NCUL1 dashboard, Enonic's Content Studio, AFFiNE's and Infisical's Enterprise Edition code) is only partly open source.
+  if (/\b(NCUL|Enonic|AFFiNE-EE|Infisical-EE)/i.test(license)) {
     return { label: 'Partly open source', openSource: false, note: 'Most of the code is open source; one part has extra conditions.' };
   }
   if (/^(BUSL|SUL|FSL|MSCL|Elastic|SSPL|Commons-Clause|Open-WebUI|LobeHub|NPL|WPL|Proprietary|FIT2CLOUD|erxes|Evolution-API|Reloop|Countly|PolyForm)/i.test(license)) {
