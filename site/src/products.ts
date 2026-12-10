@@ -42,6 +42,20 @@ export const PRODUCTS: Product[] = [
     pick: 'nodedr',
   },
   {
+    id: 'cloudbeds',
+    name: 'Cloudbeds',
+    job: 'hotel management and direct bookings',
+    lede: 'QloApps is a free, open-source Cloudbeds alternative for independent hotels: a booking website where guests choose dates and rooms and pay online, with a back office for hotels, rooms, rates, bookings, check-in and check-out, and reports. Cloudbeds is paid software that also offers a channel manager for sites such as Booking.com and Expedia; QloApps has no subscription and no fee per booking, but syncing with those sites is a separate paid QloApps service.',
+    pick: 'qloapps',
+  },
+  {
+    id: 'little-hotelier',
+    name: 'Little Hotelier',
+    job: 'small hotel and B&B management',
+    lede: 'QloApps is a free, open-source Little Hotelier alternative for B&Bs, guest houses and small hotels: your own booking website, a booking calendar, rooms and rates, check-in and check-out, and reports in one back office. Little Hotelier charges a fixed monthly fee, or a daily fee plus a share of each booking’s value; self-hosted QloApps has neither, though syncing with Booking.com or Expedia needs QloApps’ paid channel manager.',
+    pick: 'qloapps',
+  },
+  {
     id: 'booqable',
     name: 'Booqable',
     job: 'equipment rental bookings',
@@ -1909,6 +1923,21 @@ export const PRODUCTS: Product[] = [
     pick: 'documenso',
   },
   {
+    id: 'signnow',
+    name: 'SignNow',
+    job: 'e-signatures',
+    lede: 'OpenSign is a free, open-source SignNow alternative: upload a PDF, Word file or image, place signature, date and other fields, and send it to several signers in order, with a digitally sealed PDF, audit trail and completion certificate at the end. SignNow is a paid subscription that keeps features such as bulk sending for higher plans; self-hosted OpenSign has no per-document fee and keeps signed documents on your server, though its API, webhooks and bulk sending are only on OpenSign’s paid cloud plans.',
+    pick: 'opensign',
+  },
+  {
+    id: 'zoho-sign',
+    name: 'Zoho Sign',
+    icon: 'zoho',
+    job: 'e-signatures',
+    lede: 'OpenSign is a free, open-source Zoho Sign alternative: send PDFs to be signed in any browser, in a set order if you like, with templates, reminders, a document drive and a completion certificate. Zoho Sign’s business plans are priced per user and live in Zoho’s cloud; self-hosted OpenSign has no per-user fee and keeps signed documents on your own server, though it does not connect to other Zoho apps.',
+    pick: 'opensign',
+  },
+  {
     id: 'tally',
     name: 'Tally',
     job: 'online forms',
@@ -2432,6 +2461,20 @@ export const PRODUCTS: Product[] = [
     job: 'subscription and usage-based billing',
     lede: 'Lago is a free, open-source Stripe Billing alternative for usage-based and subscription billing: it meters usage from your product, applies your plans and prices and creates invoices, while Stripe can still collect the payments. Stripe Billing’s pay-as-you-go fee is 0.7% of billing volume, on top of payment fees; self-hosted Lago takes no percentage.',
     pick: 'lago',
+  },
+  {
+    id: 'spreedly',
+    name: 'Spreedly',
+    job: 'payment orchestration',
+    lede: 'Hyperswitch is a free, open-source Spreedly alternative: one API to over a hundred payment processors such as Stripe, Adyen and PayPal, with routing rules, retries on another processor when a payment fails, and one dashboard for every payment, run on your own servers. Spreedly is a paid hosted service; the self-hosted Hyperswitch Community Edition has no platform fee, though you still pay each processor’s fees and take on PCI DSS compliance yourself.',
+    pick: 'hyperswitch',
+  },
+  {
+    id: 'primer',
+    name: 'Primer',
+    job: 'payment orchestration',
+    lede: 'Hyperswitch is a free, open-source Primer alternative: it connects your checkout to Stripe, Adyen, PayPal and over a hundred other processors through one API, with routing rules, retries, checkout kits and a dashboard for every payment. Primer is a paid hosted platform with a no-code workflow builder; Hyperswitch runs on your own servers with no platform fee, is set up by a developer through its API and Control Center, and leaves PCI DSS compliance to you.',
+    pick: 'hyperswitch',
   },
   {
     id: 'chargebee',
@@ -4217,6 +4260,13 @@ export const PRODUCTS: Product[] = [
     job: 'push alerts from scripts and servers',
     lede: 'ntfy is the free, open-source Pushover alternative we recommend: any script, server or monitoring tool sends a push notification to your phone or desktop with one web request, through a server you run yourself. Pushover is a one-time $4.99 purchase for each platform with a monthly message allowance; self-hosted ntfy is free and has no monthly message cap, though its iPhone app is more basic than Pushover’s and instant iPhone alerts use the public ntfy.sh server as a wake-up relay.',
     pick: 'ntfy',
+  },
+  {
+    id: 'airdrop',
+    name: 'AirDrop',
+    job: 'sending files between nearby devices',
+    lede: 'PairDrop is a free, open-source AirDrop alternative that sends photos, files and text between iPhones, Android phones, Windows PCs, Macs and Linux straight from the web browser. AirDrop works only between Apple devices; PairDrop works in any modern browser with no app to install and stores nothing on the server, though both devices must have it open at the same time.',
+    pick: 'pairdrop',
   },
 ];
 

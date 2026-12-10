@@ -1,0 +1,16 @@
+services:
+  pairdrop:
+    # The project's own image (Alpine + Node.js); it has a built-in wget
+    # healthcheck on port 3000.
+    image: ghcr.io/schlagmichdoch/pairdrop:v1.11.3
+    restart: unless-stopped
+    environment:
+      # Send files through the server over WebSocket when a direct
+      # peer-to-peer (WebRTC) connection can't be made, e.g. on a VPN or
+      # between networks without a TURN server.
+      WS_FALLBACK: "true"
+      # Use the default public STUN server (stun.l.google.com). To use your
+      # own STUN/TURN servers, point this at a JSON file (see the docs).
+      RTC_CONFIG: "false"
+      RATE_LIMIT: "false"
+      DEBUG_MODE: "false"

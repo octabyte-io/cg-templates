@@ -1,0 +1,31 @@
+# From AList's official docker-compose.yml, with the image pinned, the ports
+# left out (Cloudgate routes the web address) and the admin password set at the
+# first start.
+services:
+  alist:
+    # The standard image: the full web interface, without the optional aria2
+    # and ffmpeg add-ons.
+    image: xhofe/alist:v3.66.0
+    restart: unless-stopped
+    environment:
+      # As in the official compose file: run as root so the new volume is writable.
+      PUID: "0"
+      PGID: "0"
+      UMASK: "022"
+      TZ: UTC
+      # Creates the user "admin" with this password on the first start only.
+      ALIST_ADMIN_PASSWORD: ${ALIST_ADMIN_PASSWORD}
+      # The public address, used in share links and file links.
+      SITE_URL: ${SITE_URL}
+    volumes:
+      # config.json, the SQLite database, and files kept on the "local" storage.
+      - alist-data:/opt/alist/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5244/ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  alist-data:
