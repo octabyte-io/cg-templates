@@ -85,7 +85,7 @@ Coze Studio has no fee, no credits and no paid self-hosted edition. You pay for 
 
 ### AI models and credits
 
-Hosted Coze offers a set list of models, and every call uses your daily credits. In Coze Studio you add models yourself in the admin area: OpenAI, Claude, Gemini, DeepSeek, Qwen, Volcengine Ark or BytePlus ModelArk, or local models through Ollama. You pay each provider at its own rates, and a local model costs nothing per call. You also need an embedding model before you use knowledge bases.
+Hosted Coze offers a set list of models, and every call uses your daily credits. In Coze Studio you add models yourself in the admin area: OpenAI, Claude, Gemini, DeepSeek, Qwen, Volcengine Ark or BytePlus ModelArk, or local models through [Ollama](../../templates/ollama/). You pay each provider at its own rates, and a local model costs nothing per call. You also need an embedding model before you use knowledge bases.
 
 ### Building agents: the same editor
 

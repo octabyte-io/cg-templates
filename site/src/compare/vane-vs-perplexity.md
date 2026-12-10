@@ -93,7 +93,7 @@ How good Vane's answers are depends on the model you connect and the search resu
 
 ### Privacy and where your data goes
 
-Vane keeps your searches, history, settings and uploaded files on your server. With a cloud AI provider, your questions still go to that provider; with a local model in Ollama or LM Studio, nothing leaves your machines.
+Vane keeps your searches, history, settings and uploaded files on your server. With a cloud AI provider, your questions still go to that provider; with a local model in [Ollama](../../templates/ollama/) or LM Studio, nothing leaves your machines.
 
 With Perplexity, every question goes through Perplexity's service. Its Enterprise plans state that your data is never used for training.
 

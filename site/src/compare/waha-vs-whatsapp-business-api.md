@@ -96,7 +96,7 @@ The WhatsApp Business API is Meta's supported route. In return you work inside i
 
 WAHA offers five engines, WEBJS, WPP, GOWS, NOWEB and VENOM, so you can pick how each session talks to WhatsApp. Its dashboard starts and stops sessions, shows QR codes and lets you tag each number, and the built-in API docs list every message type: text, image, file, voice, video, sticker, link preview, reactions and more.
 
-It goes beyond one-to-one chats: your tools can create and manage groups and post to WhatsApp Channels and Status. An n8n community node, Chatwoot and Typebot cover the common no-code uses.
+It goes beyond one-to-one chats: your tools can create and manage groups and post to WhatsApp Channels and Status. An n8n community node, Chatwoot and [Typebot](../../templates/typebot/) cover the common no-code uses.
 
 ### What the official platform gives you
 

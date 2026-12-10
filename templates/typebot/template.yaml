@@ -1,0 +1,60 @@
+name: Typebot
+description: "Self-hosted Typebot is a drag-and-drop chatbot builder: make chatbots and chat-style forms for your website or WhatsApp, and keep every answer on your server."
+version: "3.19.1"
+tags: [chatbot builder, self-hosted chatbot, landbot alternative, typeform alternative, conversational forms, whatsapp chatbot, lead generation]
+links:
+  website: https://typebot.io
+  docs: https://docs.typebot.io/self-hosting/get-started
+  source: https://github.com/baptisteArno/typebot.io
+cloudgate: "0.3.11"
+compose: app
+# Two Next.js servers (the builder and the viewer), PostgreSQL and Redis.
+size: medium
+inputs:
+  NEXTAUTH_URL: { value: "{{domains.typebot-builder.url}}" }
+  NEXT_PUBLIC_VIEWER_URL: { value: "{{domains.typebot-viewer.url}}" }
+  # Typebot requires exactly 32 characters; a generated password is 32 letters and digits.
+  ENCRYPTION_SECRET: { generate: password }
+  DB_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: Your email address. Sign-ups are closed, so only this address (and people you invite) can create an account; it gets a workspace with no plan limits.
+      format: email
+  # Typebot signs people in with a one-time code sent by email, so it needs an email server.
+  NEXT_PUBLIC_SMTP_FROM:
+    ask:
+      label: Send emails from
+      description: The address sign-in codes and notifications come from, such as bots@yourshop.com.
+      format: email
+  SMTP_HOST:
+    ask:
+      label: Email server (SMTP) address
+      description: Needed to sign in, because Typebot emails you a sign-in code. Your email provider gives you this, such as smtp.mailgun.org.
+  SMTP_PORT:
+    ask:
+      label: Email server port
+      default: "587"
+      format: number
+  SMTP_SECURE:
+    ask:
+      label: Use TLS from the start
+      description: "Type true if the port is 465. Keep false for 587 or 25 (the connection still switches to TLS when the server offers it)."
+      default: "false"
+      pattern: "true|false"
+  SMTP_USERNAME:
+    ask:
+      label: Email server username
+  SMTP_PASSWORD:
+    ask:
+      label: Email server password
+      secret: true
+signIn:
+  firstVisit:
+    path: /signin
+    note: "Enter the admin email; Typebot emails you a 6-digit sign-in code."
+domains:
+  # The builder, where you sign in and design your bots.
+  - { service: typebot-builder, port: 3000 }
+  # The viewer, which serves the published bots your visitors chat with.
+  - { service: typebot-viewer, port: 3000 }

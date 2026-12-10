@@ -85,7 +85,7 @@ As of November 2026, NotebookLM (now Gemini Notebook) is free with a Google acco
 
 For companies, Gemini with Google Workspace starts at $14 per seat a month and Gemini Enterprise at $30 per seat a month. On every plan, one source can hold up to 500,000 words or 200 MB.
 
-Open Notebook has no licence fee and no plan limits. Your costs are the server, which needs at least 4 GB of memory and 8 GB is recommended, and the AI provider you connect, which bills you for what you use. With a local model through Ollama there is no AI bill, but you need a much bigger server.
+Open Notebook has no licence fee and no plan limits. Your costs are the server, which needs at least 4 GB of memory and 8 GB is recommended, and the AI provider you connect, which bills you for what you use. With a local model through [Ollama](../../templates/ollama/) there is no AI bill, but you need a much bigger server.
 
 ### Your choice of AI, or Google's
 

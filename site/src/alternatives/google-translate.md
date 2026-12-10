@@ -9,7 +9,7 @@ apps:
 moving: |
   There is nothing to import: translation services keep no data you need to bring over. Choose the languages you need when you install LibreTranslate, and wait for them to download on the first start. Then point each tool that offers a LibreTranslate option at your own web address and API key. Code that calls the Google Cloud Translation API has to be changed to LibreTranslate's API, which uses different requests. Run both side by side on a sample of your texts, and keep Google for the language pairs where LibreTranslate's quality is not good enough.
 
-  For papers and technical PDFs, PDFMathTranslate needs no move at all: upload the PDF or paste its link, pick the languages, and leave Google as the service to get Google's translations with the layout and formulas intact. Switch to a model on your own server, such as one served by Ollama, when the text must not leave your server.
+  For papers and technical PDFs, PDFMathTranslate needs no move at all: upload the PDF or paste its link, pick the languages, and leave Google as the service to get Google's translations with the layout and formulas intact. Switch to a model on your own server, such as one served by [Ollama](../../templates/ollama/), when the text must not leave your server.
 faq:
   - q: "Can I swap the Google Translate API for LibreTranslate in my app?"
     a: "Yes, if the app supports LibreTranslate or you change its code. LibreTranslate's API is not the same as Google's, so the app must send its requests to LibreTranslate's translate endpoint with your API key. Many plugins and tools already offer LibreTranslate as an option."

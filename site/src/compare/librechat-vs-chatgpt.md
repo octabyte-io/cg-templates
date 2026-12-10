@@ -86,7 +86,7 @@ LibreChat is free under the MIT licence, with no paid plan or edition. You pay f
 
 ### One chat for many AI providers
 
-ChatGPT Business gives your team OpenAI's models. LibreChat connects to OpenAI, Anthropic, Google, Mistral, OpenRouter and model servers you run, such as Ollama, and people can switch models in the middle of a chat. A team can use Claude for writing and GPT for code without paying for two subscriptions.
+ChatGPT Business gives your team OpenAI's models. LibreChat connects to OpenAI, Anthropic, Google, Mistral, OpenRouter and model servers you run, such as [Ollama](../../templates/ollama/), and people can switch models in the middle of a chat. A team can use Claude for writing and GPT for code without paying for two subscriptions.
 
 Answer quality and speed depend on the models you connect, so LibreChat with a good model feels close to ChatGPT, and a small local model does not.
 

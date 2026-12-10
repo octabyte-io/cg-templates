@@ -1,0 +1,26 @@
+name: Odysseus
+description: "Odysseus is a self-hosted AI workspace for chat, research, documents, email and notes."
+version: "1.0.3-9d0d372"
+tags: [self-hosted ai workspace, chatgpt alternative, chatgpt plus alternative, self-hosted deep research, ai email assistant, ollama web ui]
+links:
+  website: https://odysseus-dev.github.io/odysseus/
+  docs: https://github.com/odysseus-dev/odysseus/blob/main/website/setup.md
+  source: https://github.com/odysseus-dev/odysseus
+cloudgate: "0.3.11"
+compose: app
+# The image bundles Chromium, Node and Python; with ChromaDB and SearXNG
+# alongside, 2 GB is the comfortable minimum. Local models need far more.
+size: medium
+inputs:
+  APP_URL: { value: "{{domains.odysseus.url}}" }
+  # The password of the "admin" account Odysseus creates on its first start.
+  ODYSSEUS_ADMIN_PASSWORD: { generate: password }
+  # Signs SearXNG's preference cookies (the private search engine Odysseus uses).
+  SEARXNG_SECRET: { generate: hex }
+signIn:
+  username: { value: admin }
+  password: ODYSSEUS_ADMIN_PASSWORD
+domains:
+  - { service: odysseus, port: 7000 }
+files:
+  - { path: searxng-settings.yml }

@@ -105,7 +105,7 @@ Raindrop.io has browser extensions for Chrome, Safari, Firefox and Opera, apps f
 
 ### AI tags, summaries and assistants
 
-Both offer AI, in different ways. Raindrop.io's AI assistant and AI suggestions are Pro features. Grimoire's summaries, automatic tags and categories work with the provider you choose, such as OpenAI, Anthropic, OpenRouter or your own Ollama, and everything else works without one. The text of your links is sent to the provider you connect.
+Both offer AI, in different ways. Raindrop.io's AI assistant and AI suggestions are Pro features. Grimoire's summaries, automatic tags and categories work with the provider you choose, such as OpenAI, Anthropic, OpenRouter or your own [Ollama](../../templates/ollama/), and everything else works without one. The text of your links is sent to the provider you connect.
 
 ### Hosting and your data
 

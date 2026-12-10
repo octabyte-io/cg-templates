@@ -1,0 +1,39 @@
+services:
+  localai:
+    # The official CPU image (localai/localai:<version>, the same image the
+    # project's docker-compose.yaml uses as :latest). It has no models in it
+    # and none are preloaded: install models, and the backends they need, from
+    # the gallery in the web UI. No GPU is needed.
+    image: localai/localai:v5.2.0
+    init: true
+    restart: unless-stopped
+    environment:
+      # Accounts with email and password. The first account registered is the
+      # admin; with approval mode, anyone who registers later waits until the
+      # admin approves them. Accounts live in SQLite in the data volume.
+      LOCALAI_AUTH: "true"
+      LOCALAI_REGISTRATION_MODE: approval
+      # Hashes the API keys users create; set here so they keep working after a
+      # container rebuild.
+      LOCALAI_AUTH_HMAC_SECRET: ${LOCALAI_AUTH_HMAC_SECRET}
+      # The app's own address, for links to generated images, audio and video.
+      LOCALAI_BASE_URL: ${LOCALAI_BASE_URL}
+    volumes:
+      - localai-models:/models
+      - localai-backends:/backends
+      - localai-data:/data
+      - localai-configuration:/configuration
+    # The image's own check (it finds the API port itself), with a shorter
+    # start period than the image's 60 minutes.
+    healthcheck:
+      test: ["CMD", "/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      start_period: 5m
+      retries: 5
+
+volumes:
+  localai-models:
+  localai-backends:
+  localai-data:
+  localai-configuration:

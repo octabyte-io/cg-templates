@@ -98,7 +98,7 @@ ChatGPT deep research can search the public web or specific sites, use files you
 
 ### AI models and search engines
 
-ChatGPT deep research uses OpenAI's models only. GPT Researcher uses OpenAI by default, and also works with Anthropic, Google Gemini, Azure OpenAI, Mistral, Groq and local models through Ollama. For search it supports Tavily, DuckDuckGo, Brave, Google and academic sources such as arXiv, and it can draw on MCP sources. The project says it is tested most on OpenAI's models.
+ChatGPT deep research uses OpenAI's models only. GPT Researcher uses OpenAI by default, and also works with Anthropic, Google Gemini, Azure OpenAI, Mistral, Groq and local models through [Ollama](../../templates/ollama/). For search it supports Tavily, DuckDuckGo, Brave, Google and academic sources such as arXiv, and it can draw on MCP sources. The project says it is tested most on OpenAI's models.
 
 ### What ChatGPT has that GPT Researcher lacks
 

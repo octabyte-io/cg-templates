@@ -84,7 +84,7 @@ Sim builds workflows from blocks on a canvas: agent, condition, loop and app blo
 
 Relevance AI runs GPT and Claude models for you, and you can add your own OpenAI or Anthropic key. Its security page says it does not train models on your data. Knowledge comes from uploaded files or synced sources such as Google Drive, SharePoint, Notion and websites.
 
-Sim brings no AI of its own. You add keys for providers such as OpenAI, Anthropic, Google, xAI, Groq, DeepSeek, Azure, AWS Bedrock or OpenRouter, or run local models through Ollama or vLLM so prompts stay on your server. It has more than 270 ready-made integrations, knowledge bases for your documents and built-in tables for structured data. Logs show each run's inputs, outputs, errors, timing and cost, block by block.
+Sim brings no AI of its own. You add keys for providers such as OpenAI, Anthropic, Google, xAI, Groq, DeepSeek, Azure, AWS Bedrock or OpenRouter, or run local models through [Ollama](../../templates/ollama/) or vLLM so prompts stay on your server. It has more than 270 ready-made integrations, knowledge bases for your documents and built-in tables for structured data. Logs show each run's inputs, outputs, errors, timing and cost, block by block.
 
 ### Hosting and security
 
