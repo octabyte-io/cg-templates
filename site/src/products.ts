@@ -4381,6 +4381,14 @@ export const PRODUCTS: Product[] = [
     pick: 'pairdrop',
   },
   {
+    id: 'thingiverse',
+    name: 'Thingiverse',
+    icon: 'thingiverse',
+    job: 'collecting and sharing 3D-print models',
+    lede: 'Manyfold is a free, open-source Thingiverse alternative you host yourself: one library for your 3D-print files, with rendered previews, a 3D viewer in the browser, tags, creators and collections, and public sharing when you want it. Thingiverse is a free public site, now run by MyMiniFactory, for sharing models, paid for by ads, with a huge catalogue; Manyfold keeps the models you have downloaded or designed on your own server, under your control, though it has no public catalogue or audience of its own.',
+    pick: 'manyfold',
+  },
+  {
     id: 'openrouter',
     name: 'OpenRouter',
     job: 'reaching many AI models through one API',

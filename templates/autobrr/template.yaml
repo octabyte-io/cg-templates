@@ -1,0 +1,20 @@
+name: autobrr
+description: "Self-hosted autobrr watches private tracker IRC announce channels and RSS feeds and sends new releases to your torrent client or Sonarr and Radarr in seconds."
+version: "1.92.0"
+tags: [autobrr, autodl-irssi alternative, irc announce automation, private tracker automation, qbittorrent automation, sonarr radarr companion]
+links:
+  website: https://autobrr.com
+  docs: https://autobrr.com/introduction
+  source: https://github.com/autobrr/autobrr
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: Used for dates, times and schedules in autobrr, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+domains:
+  - { service: autobrr, port: 7474 }
