@@ -78,7 +78,7 @@ As of November 2026, Spotify's US site shows these plans, each billed monthly:
 - **Premium Family**: $21.99 a month for up to six people at the same address.
 - **Premium Student**: $6.99 a month for eligible students.
 
-AudioMuse-AI has no licence fee and no paid edition. Your costs are the server, which must be fairly large, and the music server it works with. Instant Playlists, where you type what you want, need an AI model: your own Ollama costs nothing extra, while OpenAI, Gemini or Mistral charge for their keys.
+AudioMuse-AI has no licence fee and no paid edition. Your costs are the server, which must be fairly large, and the music server it works with. Instant Playlists, where you type what you want, need an AI model: your own [Ollama](../../templates/ollama/) costs nothing extra, while OpenAI, Gemini or Mistral charge for their keys.
 
 ### An add-on, not a streaming service
 

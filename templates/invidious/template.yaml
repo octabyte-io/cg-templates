@@ -1,0 +1,29 @@
+name: Invidious
+description: "Self-hosted Invidious lets you watch YouTube without ads, tracking or a Google account, with subscriptions, playlists and history on your own server."
+version: "2.20261114.0"
+tags: [youtube premium alternative, youtube without ads, private youtube, youtube front end, ad-free youtube, invidious, piped alternative]
+links:
+  website: https://invidious.io
+  docs: https://docs.invidious.io
+  source: https://github.com/iv-org/invidious
+cloudgate: "0.3.11"
+compose: app
+# Invidious, its companion (which fetches the video streams) and PostgreSQL.
+size: medium
+inputs:
+  INVIDIOUS_HOST: { value: "{{domains.invidious.host}}" }
+  # Signs Invidious's tokens and cookies.
+  HMAC_KEY: { generate: password }
+  # Shared by Invidious and its companion; the compose file uses its first 16 characters,
+  # the length both require.
+  COMPANION_SECRET: { generate: password }
+  POSTGRES_PASSWORD: { generate: password }
+  REGISTRATION_ENABLED:
+    ask:
+      label: Let visitors create accounts
+      description: Type false to stop new sign-ups once you have made your own account. Accounts keep subscriptions, playlists and watch history.
+      default: "true"
+      pattern: "true|false"
+      required: false
+domains:
+  - { service: invidious, port: 3000 }

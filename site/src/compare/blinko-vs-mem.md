@@ -82,7 +82,7 @@ That changes the comparison. Blinko is not only an alternative to Mem; it is one
 
 As of November 2026, Mem's pricing page shows no plans or prices. It says Mem no longer offers new paid subscriptions, that all charging has been paused, and that paid features and limits people already paid for are honoured until the service ends.
 
-Blinko has no licence fee and no paid features. Your cost is the server, which Cloudgate runs as a small one, plus your AI provider if you turn on the AI features; a local model through Ollama costs nothing beyond the hardware it runs on.
+Blinko has no licence fee and no paid features. Your cost is the server, which Cloudgate runs as a small one, plus your AI provider if you turn on the AI features; a local model through [Ollama](../../templates/ollama/) costs nothing beyond the hardware it runs on.
 
 ### AI search and chat over your notes
 

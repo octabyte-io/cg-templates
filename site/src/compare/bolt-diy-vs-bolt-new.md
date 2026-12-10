@@ -88,7 +88,7 @@ As of December 2026, Bolt.new has four plans:
 
 Bolt.new offers monthly or yearly billing, and says yearly billing saves up to 28%.
 
-bolt.diy has no plans and no paid edition. You pay your AI provider for the tokens you use, or nothing for a local model through Ollama or LM Studio, plus the server it runs on. How much you spend depends on the model you pick and how much you build.
+bolt.diy has no plans and no paid edition. You pay your AI provider for the tokens you use, or nothing for a local model through [Ollama](../../templates/ollama/) or LM Studio, plus the server it runs on. How much you spend depends on the model you pick and how much you build.
 
 ### How bolt.diy relates to Bolt.new
 

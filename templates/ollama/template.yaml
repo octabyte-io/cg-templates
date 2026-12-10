@@ -1,0 +1,22 @@
+name: Ollama
+description: "Self-hosted Ollama runs open AI models like Gemma, Llama and Qwen on your own server, with an OpenAI-style API your chat apps and code can call."
+version: "0.40.21"
+tags: [openai api alternative, self-hosted ollama, local llm, private ai api, run llama locally, ollama api key]
+links:
+  website: https://ollama.com
+  docs: https://docs.ollama.com
+  source: https://github.com/ollama/ollama
+cloudgate: 0.1.0
+compose: app
+# Ollama runs models on the CPU here (no GPU). The server itself needs little,
+# but a model needs about its download size in memory: 4 GB fits small models
+# (1B to 4B parameters); 7B to 8B models want xlarge.
+size: large
+inputs:
+  # The key every API request must send as "Authorization: Bearer <key>"
+  # (see files/Caddyfile). Ollama has no sign-in of its own.
+  API_KEY: { generate: hex }
+domains:
+  - { service: ollama-gateway, port: 8080 }
+files:
+  - { path: Caddyfile }

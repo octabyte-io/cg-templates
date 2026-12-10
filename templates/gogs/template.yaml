@@ -1,0 +1,34 @@
+name: Gogs
+description: "Self-hosted Gogs is a light, open-source Git server for private code, issues, pull requests and wikis, that runs well on a small server."
+version: "0.14.4"
+tags: [self-hosted gogs, git server, private git hosting, github alternative, lightweight git server, gitea alternative]
+links:
+  website: https://gogs.io
+  docs: https://gogs.io/getting-started/introduction
+  source: https://github.com/gogs/gogs
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  EXTERNAL_URL: { value: "{{domains.gogs.url}}/" }
+  DOMAIN: { value: "{{domains.gogs.host}}" }
+  DB_PASSWORD: { generate: password }
+  SECRET_KEY: { generate: hex }
+  DISABLE_REGISTRATION:
+    ask:
+      label: Turn off open sign-up
+      description: >-
+        Leave this "false" for now: the first account registered becomes the
+        admin. Once your team has accounts, change it to "true" in this app's
+        variables and redeploy, so only the admin can add people. "true" at
+        setup leaves nobody able to register, not even the admin.
+      default: "false"
+      pattern: "true|false"
+signIn:
+  firstVisit:
+    path: /user/sign_up
+    note: "Register an account; the first account registered becomes the admin."
+domains:
+  - { service: gogs, port: 3000 }
+files:
+  - { path: app.ini }

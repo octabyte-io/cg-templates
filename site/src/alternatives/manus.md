@@ -12,7 +12,7 @@ apps:
 moving: |
   Nothing moves across from Manus, so start with a task you already know the answer to. Sign in to Agent Zero as admin with the password Cloudgate shows you, then connect an AI provider with your own API key, a ChatGPT account, or a model server you run, and choose the models it uses. Create a project for each area of work, with its own instructions, files and secrets, and store any account passwords the agent needs as project secrets rather than in the chat. Review what it does before you let it touch accounts, money or private data.
 
-  With OpenClaw, connect an AI model in its settings, a provider such as Anthropic or OpenAI or a local model through Ollama, then connect the chat apps you want to use, one at a time. Read the security guide before you let other people message it, and recreate the tasks you ran in Manus as prompts, skills or scheduled jobs.
+  With OpenClaw, connect an AI model in its settings, a provider such as Anthropic or OpenAI or a local model through [Ollama](../../templates/ollama/), then connect the chat apps you want to use, one at a time. Read the security guide before you let other people message it, and recreate the tasks you ran in Manus as prompts, skills or scheduled jobs.
 
   With Hermes Agent, sign in as admin with the password Cloudgate shows you, add your AI provider's API key on the Keys page and pick a model. Connect the chat apps you want on the Channels page, and approve the people allowed to message it on the Pairing page. Recreate the jobs you ran in Manus as chats, skills or scheduled jobs that report back to your chat app.
 faq:

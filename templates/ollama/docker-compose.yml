@@ -1,0 +1,38 @@
+# Ollama's official image, CPU only, as in its Docker docs
+# (docs.ollama.com/docker), plus a small Caddy gateway in front. Ollama's API
+# has no sign-in, so the gateway lets a request through only with the API key
+# from template.yaml (see files/Caddyfile). No model is downloaded at setup:
+# pull one through the API, e.g. POST /api/pull {"model": "gemma3:1b"}.
+services:
+  ollama-gateway:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      OLLAMA_API_KEY: ${API_KEY}
+    volumes:
+      - ../files/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  ollama:
+    image: ollama/ollama:0.40.21
+    restart: unless-stopped
+    environment:
+      # The image already listens on 0.0.0.0:11434; only the gateway reaches it.
+      OLLAMA_HOST: 0.0.0.0:11434
+      # How long a model stays loaded in memory after its last request.
+      OLLAMA_KEEP_ALIVE: 5m
+    volumes:
+      # Downloaded models and the server's identity key.
+      - ollama-data:/root/.ollama
+    # The image has neither curl nor wget; "ollama list" asks the running server.
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  ollama-data:

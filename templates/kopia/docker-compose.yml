@@ -1,0 +1,32 @@
+services:
+  kopia:
+    image: kopia/kopia:0.23.1
+    restart: unless-stopped
+    # The repository server with its web UI. Plain HTTP inside the network
+    # (--insecure); Cloudgate's proxy serves the web address over HTTPS.
+    command:
+      - server
+      - start
+      - --insecure
+      - --address=0.0.0.0:51515
+      - --server-username=admin
+      - --server-password=${SERVER_PASSWORD}
+    hostname: kopia
+    environment:
+      # The repository's encryption password. The image does not save it in
+      # repository.config, so the server reads it from here to reopen the
+      # repository after a restart: use this value when creating the repository.
+      KOPIA_PASSWORD: ${REPOSITORY_PASSWORD}
+      USER: admin
+    volumes:
+      - kopia-config:/app/config
+      - kopia-cache:/app/cache
+      - kopia-logs:/app/logs
+      # A place for a "Local directory" repository; or use S3, B2, SFTP and others.
+      - kopia-repository:/repository
+
+volumes:
+  kopia-config:
+  kopia-cache:
+  kopia-logs:
+  kopia-repository:

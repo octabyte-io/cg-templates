@@ -1,0 +1,33 @@
+name: Novu
+description: "Self-hosted Novu sends your product's notifications by email, SMS, push, chat and an in-app inbox from one API and dashboard on your own server."
+version: "3.21.0"
+tags: [knock alternative, courier alternative, open source notification infrastructure, in-app notification inbox, notification api, transactional notifications]
+links:
+  website: https://novu.co
+  docs: https://docs.novu.co/community/self-hosting-novu/overview
+  source: https://github.com/novuhq/novu
+cloudgate: "0.3.11"
+compose: app
+# Four Node.js services (dashboard, API, worker, WebSocket) plus MongoDB and Redis use about
+# 1.2 GB of memory at rest in template try, so 4 GB leaves room for sending under load.
+size: large
+inputs:
+  DASHBOARD_URL: { value: "{{domains.novu.url}}" }
+  API_URL: { value: "{{domains.novu-api.url}}" }
+  WS_URL: { value: "{{domains.novu-ws.url}}" }
+  JWT_SECRET: { generate: hex }
+  NOVU_SECRET_KEY: { generate: hex }
+  # Novu requires exactly 32 characters; a generated password is 32 letters and digits.
+  STORE_ENCRYPTION_KEY: { generate: password }
+  MONGO_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /auth/sign-up
+    note: "Create the first account with your name, email and password, then name your organization."
+domains:
+  # The dashboard, where people sign in and build notification workflows.
+  - { service: novu, port: 4000 }
+  # The API, which the dashboard and your own apps' SDKs call.
+  - { service: novu-api, port: 3000 }
+  # The WebSocket service, which pushes live updates to the in-app inbox.
+  - { service: novu-ws, port: 3002 }

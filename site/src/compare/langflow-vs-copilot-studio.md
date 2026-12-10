@@ -80,7 +80,7 @@ As of November 2026, Microsoft sells Copilot Studio in US dollars in these ways:
 
 Credits depend on what an agent does: a classic answer uses 1 credit, a generative answer 2, an agent action 5 and grounding in your Microsoft Graph data 10. Reasoning models add 10 credits per 1,000 tokens.
 
-Langflow has no licence fee and no credits. You pay for the server and for your AI provider's usage, or nothing beyond the server if you run local models through Ollama.
+Langflow has no licence fee and no credits. You pay for the server and for your AI provider's usage, or nothing beyond the server if you run local models through [Ollama](../../templates/ollama/).
 
 ### Hosting and your data
 

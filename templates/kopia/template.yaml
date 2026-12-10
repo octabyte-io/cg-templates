@@ -1,0 +1,22 @@
+name: Kopia
+description: "Self-hosted Kopia keeps encrypted, deduplicated backups of your files on a server disk, S3 or Backblaze B2, in place of Arq or Backblaze."
+version: "0.23.1"
+tags: [backup software, encrypted backup, backup server, self-hosted backup, arq alternative, backblaze alternative, crashplan alternative]
+links:
+  website: https://kopia.io
+  docs: https://kopia.io/docs/
+  source: https://github.com/kopia/kopia
+cloudgate: "0.3.11"
+compose: app
+size: small
+# REPOSITORY_PASSWORD encrypts the backups. Type it (from the app's variables page) as the
+# repository password when creating the repository: Kopia reads it again after a restart.
+inputs:
+  SERVER_PASSWORD: { generate: password }
+  REPOSITORY_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: SERVER_PASSWORD
+  path: /
+domains:
+  - { service: kopia, port: 51515 }
