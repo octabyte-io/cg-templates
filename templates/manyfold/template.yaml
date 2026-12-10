@@ -1,0 +1,17 @@
+name: Manyfold
+description: "Organise, tag, preview and share your 3D printing files (STL, 3MF, OBJ and more) in a self-hosted library."
+version: "0.154.4"
+tags: [3d printing, stl library, 3d model manager, thingiverse alternative, printables alternative]
+links:
+  website: https://manyfold.app
+  docs: https://manyfold.app/get-started/
+  source: https://github.com/manyfold3d/manyfold
+cloudgate: 0.1.0
+compose: app
+size: medium
+inputs:
+  PUBLIC_HOSTNAME: { value: "{{domains.manyfold.host}}" }
+  SECRET_KEY_BASE: { generate: hex }
+  DB_PASSWORD: { generate: password }
+domains:
+  - { service: manyfold, port: 3214 }

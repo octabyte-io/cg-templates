@@ -1,0 +1,65 @@
+# From Tracearr's recommended compose file (docker/examples/docker-compose.pg18.yml):
+# the app, TimescaleDB (PostgreSQL 18) and Redis.
+services:
+  tracearr:
+    image: ghcr.io/connorgallopo/tracearr:3.3.0
+    restart: unless-stopped
+    depends_on:
+      timescale:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      TZ: ${TIMEZONE:-Etc/UTC}
+      DATABASE_URL: postgres://tracearr:${DB_PASSWORD}@timescale:5432/tracearr
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      COOKIE_SECRET: ${COOKIE_SECRET}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      # Cloudgate serves the app over HTTPS through one reverse proxy.
+      CORS_ORIGIN: ${APP_URL}
+      TRUST_PROXY: "true"
+      LOG_LEVEL: info
+    volumes:
+      - tracearr-backups:/data/backup
+      - tracearr-images:/data/tracearr/image-cache
+
+  timescale:
+    image: timescale/timescaledb-ha:pg18.4-ts2.29.1
+    restart: unless-stopped
+    # Tracearr's file also raises nofile to 65536; left out because some hosts refuse
+    # that limit, and each PostgreSQL process keeps to max_files_per_process (1000).
+    shm_size: 512mb
+    command: postgres -c timescaledb.license=timescale -c timescaledb.max_tuples_decompressed_per_dml_transaction=100000 -c max_locks_per_transaction=4096 -c timescaledb.telemetry_level=off -c max_connections=150
+    environment:
+      POSTGRES_USER: tracearr
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: tracearr
+    volumes:
+      - tracearr-db:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracearr"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8.6.8-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - tracearr-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  tracearr-backups:
+  tracearr-images:
+  tracearr-db:
+  tracearr-redis:

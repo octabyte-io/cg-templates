@@ -1,0 +1,65 @@
+services:
+  manyfold:
+    image: ghcr.io/manyfold3d/manyfold:0.154.4
+    restart: unless-stopped
+    depends_on:
+      manyfold-db:
+        condition: service_healthy
+      manyfold-redis:
+        condition: service_healthy
+    environment:
+      DATABASE_ADAPTER: postgresql
+      DATABASE_HOST: manyfold-db
+      DATABASE_NAME: manyfold
+      DATABASE_USER: manyfold
+      DATABASE_PASSWORD: ${DB_PASSWORD}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      REDIS_URL: redis://manyfold-redis:6379/1
+      PUBLIC_HOSTNAME: ${PUBLIC_HOSTNAME}
+      MULTIUSER: enabled
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - manyfold-models:/models
+      - manyfold-plugins:/usr/src/app/plugins
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+
+  manyfold-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: manyfold
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: manyfold
+    volumes:
+      - manyfold-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U manyfold"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  manyfold-redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    volumes:
+      - manyfold-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  manyfold-models:
+  manyfold-plugins:
+  manyfold-db-data:
+  manyfold-redis-data:
