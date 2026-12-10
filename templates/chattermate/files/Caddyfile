@@ -1,0 +1,25 @@
+# One address for ChatterMate, routed the way upstream's own self-host setup
+# (chattermate-deploy) routes it: the API, websockets, the public help center
+# and the two widget files go to the backend; everything else (the dashboard,
+# /config.js, the widget loader under /webclient) goes to the frontend. Sharing
+# one origin keeps the backend's sign-in cookies on the dashboard's address.
+{
+	# Cloudgate's proxy in front terminates HTTPS: keep the scheme and client
+	# address it forwards.
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	encode gzip
+
+	@backend path /api/* /socket.io/* /help/* /assets/widget.js /assets/widget.css
+	handle @backend {
+		reverse_proxy chattermate-backend:8000
+	}
+
+	handle {
+		reverse_proxy chattermate-frontend:80
+	}
+}

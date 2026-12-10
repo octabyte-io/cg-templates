@@ -454,8 +454,8 @@ export const PRODUCTS: Product[] = [
     id: 'tidio',
     name: 'Tidio',
     job: 'website live chat and chatbots',
-    lede: 'Tiledesk is a free, open-source Tidio alternative for website live chat: no-code chatbots answer visitors first and hand the conversation to your team when a person is needed. Tidio is a monthly subscription; self-hosted Tiledesk has no fee per agent and keeps chats on your own server, though in this setup it does not answer from your own documents the way Tidio’s Lyro AI agent does.',
-    pick: 'tiledesk',
+    lede: 'ChatterMate is the free, open-source Tidio alternative we recommend: a website chat widget whose AI agent answers customers from your own help pages and documents, like Tidio’s Lyro, and hands the chat to your team in a shared inbox when a person is needed. Tidio is a monthly subscription; self-hosted ChatterMate has no fee per agent or per conversation and keeps chats on your own server, though you connect your own AI provider key and pay that provider for what is used.',
+    pick: 'chattermate',
   },
   {
     id: 'zendesk',

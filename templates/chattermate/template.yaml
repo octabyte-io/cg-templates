@@ -1,0 +1,32 @@
+name: ChatterMate
+description: "Self-hosted ChatterMate: an open-source AI customer support chatbot that answers from your own docs and hands hard chats to your team."
+version: "1.0.42"
+tags: [ai customer support, ai chatbot for website, intercom alternative, chatbase alternative, tidio alternative, live chat, help desk]
+links:
+  website: https://chattermate.chat
+  docs: https://docs.chattermate.chat
+  source: https://github.com/chattermate/chattermate.chat
+cloudgate: "0.3.11"
+compose: app
+# A Python backend plus three workers, each loading the local embedding model,
+# next to PostgreSQL, Redis and the frontend.
+size: large
+inputs:
+  APP_URL: { value: "{{domains.chattermate.url}}" }
+  DB_PASSWORD: { generate: password }
+  JWT_SECRET_KEY: { generate: hex }
+  CONVERSATION_SECRET_KEY: { generate: hex }
+  # 32 random bytes; the compose file turns them into ChatterMate's ENCRYPTION_KEY.
+  # Back it up: chats and stored API keys can't be read without it.
+  ENCRYPTION_SECRET: { generate: hex }
+signIn:
+  firstVisit:
+    path: /setup
+    note: "Create your organization and its admin account (name, email and password); only the first organization can be created."
+domains:
+  # Caddy, which sends the API, websockets, help center and widget files to the
+  # backend and everything else to the dashboard.
+  - { service: chattermate, port: 80 }
+files:
+  - { path: Caddyfile }
+  - { path: init-vector.sql }
