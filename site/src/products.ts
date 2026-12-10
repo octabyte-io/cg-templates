@@ -4329,6 +4329,63 @@ export const PRODUCTS: Product[] = [
     lede: 'PairDrop is a free, open-source AirDrop alternative that sends photos, files and text between iPhones, Android phones, Windows PCs, Macs and Linux straight from the web browser. AirDrop works only between Apple devices; PairDrop works in any modern browser with no app to install and stores nothing on the server, though both devices must have it open at the same time.',
     pick: 'pairdrop',
   },
+  {
+    id: 'tophub',
+    name: 'TopHub (今日热榜)',
+    job: 'trending lists from Chinese sites',
+    lede: 'NewsNow is a free, open-source TopHub (今日热榜) alternative: one page that shows the hot lists and latest headlines from more than 40 sites side by side, including Weibo, Zhihu, Baidu, Bilibili, Douyin, Toutiao, Hacker News and GitHub. TopHub is a commercial site with an app, daily digests and a paid membership; self-hosted NewsNow has no ads, accounts or membership, though it has fewer sources and no digests, trend alerts or phone app, and its interface is in Chinese only.',
+    pick: 'newsnow',
+  },
+  {
+    id: 'yahoo-finance',
+    name: 'Yahoo Finance',
+    job: 'following stock prices, news and watchlists',
+    lede: 'OpenStock is a free, open-source Yahoo Finance alternative for following the market: stock search, interactive charts, company financials, market news and your own watchlists, on a server you run. Yahoo Finance is free with ads and keeps extra data for paid plans; self-hosted OpenStock has no ads and keeps your watchlists with you, though in Cloudgate’s template quotes refresh once an hour and it does not track your holdings.',
+    pick: 'openstock',
+  },
+  {
+    id: 'arq',
+    name: 'Arq',
+    job: 'encrypted backups to storage you choose',
+    lede: 'Kopia is the free, open-source Arq alternative we recommend: like Arq, it sends encrypted, deduplicated backups of your files to storage you choose, such as a NAS, Amazon S3, Backblaze B2, Google Cloud, Azure or an SFTP server. Arq is a paid app for Mac and Windows; Kopia is free on Windows, macOS and Linux and adds a web console on your server, though its interface is plainer and you pay your storage provider separately.',
+    pick: 'kopia',
+  },
+  {
+    id: 'backblaze-computer-backup',
+    name: 'Backblaze Computer Backup',
+    icon: 'backblaze',
+    job: 'backing up your computers to the cloud',
+    lede: 'Kopia is a free, open-source Backblaze Computer Backup alternative: it keeps encrypted, deduplicated snapshots of the folders you choose, on storage you pick, which can still be a Backblaze B2 bucket. Backblaze Computer Backup is a subscription for each computer that stores everything in Backblaze’s cloud with little to set up; Kopia has no per-computer fee and lets you choose the folders, schedule and how long backups are kept, but takes more setup and you pay for storage separately.',
+    pick: 'kopia',
+  },
+  {
+    id: 'crashplan',
+    name: 'CrashPlan',
+    job: 'cloud backup for computers',
+    lede: 'Kopia is a free, open-source CrashPlan alternative: it backs up the files on your computers as encrypted, deduplicated snapshots, to storage you choose and with a password only you hold. CrashPlan is a subscription cloud backup service that stores your files on its own servers; with Kopia there is no subscription, and you decide where backups live and how long they are kept, though you set up storage yourself and pay for it separately.',
+    pick: 'kopia',
+  },
+  {
+    id: 'flightradar24',
+    name: 'Flightradar24',
+    job: 'tracking flights live on a map',
+    lede: 'ShadowBroker is a free, open-source Flightradar24 alternative that shows live commercial, private and military flights on a map you host, from the public OpenSky and adsb.lol feeds, next to ships, satellites, weather and world events. Flightradar24 is a commercial tracker with its own receiver network, phone apps and paid plans for history and extra data; ShadowBroker has no subscription or accounts, but it has no phone app or long flight-history archive and needs a server with about 4 GB of memory.',
+    pick: 'shadowbroker',
+  },
+  {
+    id: 'marinetraffic',
+    name: 'MarineTraffic',
+    job: 'tracking ships live on a map',
+    lede: 'ShadowBroker is a free, open-source MarineTraffic alternative that shows ships live on a map you host, from AIS data through a free aisstream.io key, alongside flights, satellites, weather and news. MarineTraffic is a commercial ship tracker with paid plans and port data; ShadowBroker costs nothing to run beyond your server, but it has less detail and history for each vessel.',
+    pick: 'shadowbroker',
+  },
+  {
+    id: 'liveuamap',
+    name: 'Liveuamap',
+    job: 'a live map of conflicts and news',
+    lede: 'ShadowBroker is a free, open-source Liveuamap alternative: a live map you host that places news, conflict events from GDELT, front lines and public Telegram channels where they happen, together with live flights, ships and natural hazards. Liveuamap is a hosted map with paid ad-free plans; ShadowBroker runs on your own server with no ads, accounts or analytics, though its events come from public feeds, each with its own terms, and it needs a server with about 4 GB of memory.',
+    pick: 'shadowbroker',
+  },
 ];
 
 export const productById = new Map(PRODUCTS.map((product) => [product.id, product]));

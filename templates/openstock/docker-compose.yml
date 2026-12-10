@@ -1,0 +1,44 @@
+# Based on OpenStock's docker-compose.yml, .env.example and README ("Docker Compose" and "Prebuilt image") at
+# tag v2026.11.22: the OpenStock web app and MongoDB 7. The build: section is swapped for the prebuilt image the
+# project publishes on GitHub Container Registry, as its README describes. That image runs in cached mode
+# (quotes refresh hourly); realtime mode needs a build from source.
+services:
+  openstock:
+    image: ghcr.io/open-dev-society/openstock:2026.11.22
+    restart: unless-stopped
+    depends_on:
+      openstock-mongo:
+        condition: service_healthy
+    environment:
+      MONGODB_URI: mongodb://root:${MONGO_PASSWORD}@openstock-mongo:27017/openstock?authSource=admin
+      # Signs sessions; auth refuses to run in production without it.
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      # The public address, used in sign-in callbacks and links in emails.
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL}
+      # Market data from Finnhub (a free key at finnhub.io). Several keys, comma-separated, are rotated.
+      FINNHUB_API_KEYS: ${FINNHUB_API_KEY}
+    healthcheck:
+      # The sign-in page, as the project's railway.json checks; the image is Alpine, so busybox wget is there.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/sign-in || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  openstock-mongo:
+    image: mongo:7.0.50
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - openstock-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  openstock-mongo-data:
