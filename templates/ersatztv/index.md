@@ -53,6 +53,6 @@ ErsatzTV is a free, open-source, self-hosted app that turns your own films, TV s
 
 You build each channel from your collection and give it a schedule, such as cooking shows at 6, a film at 8 and a shuffle of sitcoms through the night. A family, for example, could make a Saturday-morning cartoons channel for the children and a 24/7 channel of a favourite series for the adults, both from videos they already own.
 
-ErsatzTV works with Plex, Jellyfin and Emby, as a source of videos and as a place to watch: they add it as a live TV tuner. VLC, TiviMate, Kodi, Channels and other IPTV apps open its channel list too. This is the full-featured edition its makers now call ErsatzTV Legacy. The server has no graphics card, so each channel being watched uses processor time.
+ErsatzTV works with Plex, [Jellyfin](/templates/jellyfin/) and Emby, as a source of videos and as a place to watch: they add it as a live TV tuner. VLC, TiviMate, Kodi, Channels and other IPTV apps open its channel list too. This is the full-featured edition its makers now call ErsatzTV Legacy; see [ErsatzTV vs Tunarr](/compare/ersatztv-vs-tunarr/) for the closest alternative. The server has no graphics card, so each channel being watched uses processor time.
 
 Cloudgate installs ErsatzTV on a server Cloudgate provides or one you connect, gives it a secure web address behind a password, and adds a second address for uploading your videos.

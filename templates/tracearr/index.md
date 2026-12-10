@@ -40,7 +40,7 @@ faq:
 screenshots: []
 ---
 
-Tracearr is a free, open-source, self-hosted monitoring dashboard for Plex, Jellyfin and Emby that shows who is streaming what across all your media servers, keeps a full watch history and flags shared accounts. Its makers built it to replace Tautulli, which covers only Plex, and Jellystat, which covers only Jellyfin and Emby, with one install for every server.
+Tracearr is a free, open-source, self-hosted monitoring dashboard for Plex, Jellyfin and Emby that shows who is streaming what across all your media servers, keeps a full watch history and flags shared accounts. Its makers built it to replace [Tautulli](/templates/tautulli/), which covers only Plex ([Tracearr vs Tautulli](/compare/tracearr-vs-tautulli/)), and [Jellystat](/templates/jellystat/), which covers only Jellyfin and Emby, with one install for every server.
 
 You see live streams and server health, statistics on playback and your libraries, and a page for each person that counts their Plex and Jellyfin logins as one. Rules spot account sharing, such as plays from two cities an hour apart or more streams than you allow, and can warn you, message the viewer or stop the stream. A family that shares one Plex server with friends and keeps a Jellyfin server for the grandparents, for example, could follow both in one place and get a Discord alert when a login turns up in another country.
 

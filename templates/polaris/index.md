@@ -1,5 +1,5 @@
 ---
-tagline: A fast self-hosted music server for the music files you own.
+tagline: A fast self-hosted music server for very large libraries you own.
 category: music-audio
 alternativeTo: [spotify, apple-music]
 ease: some-setup
@@ -63,7 +63,7 @@ screenshots:
       url: https://github.com/agersant/polaris/blob/0.16.1/res/readme/dark_mode.png
 ---
 
-Polaris is a free, open-source, self-hosted music server that streams the music files you own to any web browser or Android phone, a personal alternative to Spotify or Apple Music for your own collection. It plays FLAC, MP3, Ogg, Opus, WAV, AIFF and other formats, and lets you browse by album, artist, genre or folder.
+Polaris is a free, open-source, self-hosted music server that streams the music files you own to any web browser or Android phone, a personal alternative to [Spotify](/alternatives/spotify/) or [Apple Music](/alternatives/apple-music/) for your own collection. It plays FLAC, MP3, Ogg, Opus, WAV, AIFF and other formats, and lets you browse by album, artist, genre or folder.
 
 Polaris is built for speed and for very large libraries of 100,000 songs or more. Everyone in the household gets their own account and playlists, and the player shows each song as a waveform you can click to jump around. A family with decades of ripped CDs, for example, could put them all on Polaris and play them from any laptop or Android phone.
 

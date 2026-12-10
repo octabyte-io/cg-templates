@@ -56,7 +56,7 @@ screenshots:
     caption: "One model file with its preview, size and dimensions, slicing, and any problems Manyfold found."
 ---
 
-Manyfold is a free, open-source, self-hosted 3D model library: it gathers your 3D-printing files (STL, 3MF, OBJ, STEP and more) into one searchable collection with previews, so you no longer depend on Thingiverse or a folder of downloads to find a model. Point it at folders you already have, or upload files and archives, and it sorts them into models.
+Manyfold is a free, open-source, self-hosted 3D model library: it gathers your 3D-printing files (STL, 3MF, OBJ, STEP and more) into one searchable collection with previews, so you no longer depend on [Thingiverse](/alternatives/thingiverse/) or a folder of downloads to find a model. Point it at folders you already have, or upload files and archives, and it sorts them into models.
 
 You can tag models, group them by creator and collection, keep notes and sources, link remixes to their originals, and spin any model around in 3D before printing. Manyfold also flags duplicates and wasteful file formats and can tidy your folders on disk. A makerspace, for example, could keep every member's print files in one library, give each person an account, and send a chosen file straight to the printer.
 

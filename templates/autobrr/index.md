@@ -48,7 +48,7 @@ screenshots:
     credit: { text: "autobrr · GPL-2.0-or-later", url: https://github.com/autobrr/autobrr }
 ---
 
-Self-hosted autobrr is free, open-source download automation for torrents and Usenet: it watches the IRC channels where private trackers announce new uploads, checks each release against your filters and sends the matches to your download client seconds after upload. It is the modern, web-based replacement for autodl-irssi.
+Self-hosted autobrr is free, open-source download automation for torrents and Usenet: it watches the IRC channels where private trackers announce new uploads, checks each release against your filters and sends the matches to your download client seconds after upload. It is the modern, web-based replacement for autodl-irssi ([autobrr vs autodl-irssi](/compare/autobrr-vs-autodl-irssi/)).
 
 Trackers that don't announce on IRC, and Usenet indexers, are covered through RSS, Torznab and Newznab feeds. Filters can pick by resolution, source, size, release group, freeleech and more, and the release history shows why each release was grabbed or skipped. Someone building ratio on a private tracker could, for example, grab only freeleech 1080p releases from a few favourite groups the moment they appear, before the rush of other downloaders.
 
