@@ -1,0 +1,11 @@
+# One address for OpenSign, as in the official Caddyfile: requests to /api go
+# to the API server (with /api taken off), everything else to the web app.
+# The web app calls its API at <its own address>/api/app by default.
+:80 {
+	handle_path /api/* {
+		reverse_proxy opensign-server:8080
+	}
+	handle {
+		reverse_proxy opensign-client:3000
+	}
+}

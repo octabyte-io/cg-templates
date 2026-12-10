@@ -1,0 +1,83 @@
+#!/bin/sh
+# Starts OpenCart. On the first start it puts OpenCart's release into the web folder, installs
+# the shop with OpenCart's own command-line installer (so the browser installer never opens),
+# moves the storage folder out of the web folder and removes the installer, then runs Apache.
+set -eu
+web=/var/www/html
+storage=/var/www/storage
+marker="$storage/.cloudgate-installed"
+url="${OPENCART_URL%/}/"
+
+if [ ! -f "$marker" ]; then
+  cd "$web"
+  if [ ! -f install/cli_install.php ]; then
+    echo "Downloading OpenCart $OPENCART_VERSION..."
+    curl -fsSL --retry 5 --retry-delay 5 -o /tmp/opencart.zip \
+      "https://github.com/opencart/opencart/releases/download/$OPENCART_VERSION/opencart-$OPENCART_VERSION.zip"
+    # The release holds the shop in upload/; copy only that into the web folder.
+    php -r '
+      $zip = new ZipArchive();
+      if ($zip->open("/tmp/opencart.zip") !== true) { fwrite(STDERR, "Cannot open the OpenCart zip\n"); exit(1); }
+      for ($i = 0; $i < $zip->numFiles; $i++) {
+        $name = $zip->getNameIndex($i);
+        $pos = strpos($name, "upload/");
+        if ($pos === false) continue;
+        $rel = substr($name, $pos + 7);
+        if ($rel === "" || strpos($rel, "..") !== false) continue;
+        $dest = "/var/www/html/" . $rel;
+        if (substr($name, -1) === "/") { @mkdir($dest, 0755, true); continue; }
+        @mkdir(dirname($dest), 0755, true);
+        file_put_contents($dest, $zip->getFromIndex($i));
+      }
+      $zip->close();
+    '
+    rm -f /tmp/opencart.zip
+  fi
+
+  echo "Installing OpenCart (first start)..."
+  # The installer writes both config files; start them empty, as the release ships them.
+  : > config.php
+  : > admin/config.php
+  # OpenCart's installer takes a password of 5 to 20 characters: install with the first 20
+  # characters, then set the full generated password below.
+  first=$(printf '%s' "$ADMIN_PASSWORD" | cut -c1-20)
+  php install/cli_install.php install \
+    --username admin \
+    --password "$first" \
+    --email "$ADMIN_EMAIL" \
+    --http_server "$url" \
+    --language en-gb \
+    --db_driver mysqli \
+    --db_hostname "$DB_HOSTNAME" \
+    --db_username "$DB_USERNAME" \
+    --db_password "$DB_PASSWORD" \
+    --db_database "$DB_DATABASE" \
+    --db_port 3306 \
+    --db_prefix oc_ | tee /tmp/opencart-install.log
+  grep -q '^SUCCESS' /tmp/opencart-install.log
+
+  php -r '
+    $db = new mysqli(getenv("DB_HOSTNAME"), getenv("DB_USERNAME"), getenv("DB_PASSWORD"), getenv("DB_DATABASE"));
+    $hash = password_hash(getenv("ADMIN_PASSWORD"), PASSWORD_DEFAULT);
+    $st = $db->prepare("UPDATE oc_user SET password = ? WHERE username = ?");
+    $user = "admin";
+    $st->bind_param("ss", $hash, $user);
+    $st->execute() or exit(1);
+  '
+
+  # Keep the storage folder (cache, logs, sessions, downloads, libraries) outside the web
+  # folder, as OpenCart's security check asks, and remove the installer.
+  cp -a system/storage/. "$storage/"
+  rm -rf system/storage install
+  # Empty WordPress folders the image leaves in the web folder; OpenCart doesn't use them.
+  rm -rf wp-content
+  sed -i "s#define('DIR_STORAGE', DIR_SYSTEM . 'storage/');#define('DIR_STORAGE', '$storage/');#" \
+    config.php admin/config.php
+  grep -q "define('DIR_STORAGE', '$storage/');" config.php
+  grep -q "define('DIR_STORAGE', '$storage/');" admin/config.php
+
+  chown -R www-data:www-data "$web" "$storage"
+  touch "$marker"
+fi
+
+exec apache2-foreground

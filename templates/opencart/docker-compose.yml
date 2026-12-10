@@ -1,0 +1,60 @@
+services:
+  opencart:
+    # OpenCart publishes no ready-made image: its own Dockerfile builds php:apache with the gd,
+    # zip and mysqli extensions and unpacks the release. The official WordPress image is that same
+    # php:apache base with those extensions already built, so it runs OpenCart's release as is.
+    # files/start.sh.txt puts OpenCart in the web folder and installs it on the first start, then
+    # runs Apache directly (WordPress's own start-up script is not used).
+    image: wordpress:7.2.0-php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      opencart-db:
+        condition: service_healthy
+    entrypoint: ["sh", "/cloudgate/start.sh"]
+    environment:
+      OPENCART_VERSION: "4.1.0.4"
+      OPENCART_URL: ${OPENCART_URL}
+      # The first administrator: username "admin", this email and password. Sign in at /admin/.
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      DB_HOSTNAME: opencart-db
+      DB_DATABASE: opencart
+      DB_USERNAME: opencart
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      # OpenCart's code, its config files (written by the installer), themes, extensions and
+      # product images.
+      - opencart-files:/var/www/html
+      # Cache, logs, sessions, downloads and OpenCart's libraries, outside the web folder.
+      - opencart-storage:/var/www/storage
+      - ../files/start.sh.txt:/cloudgate/start.sh:ro
+      - ../files/php.ini:/usr/local/etc/php/conf.d/opencart.ini:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 300s
+
+  opencart-db:
+    image: mariadb:11.8.9
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: opencart
+      MARIADB_USER: opencart
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_AUTO_UPGRADE: 1
+    volumes:
+      - opencart-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  opencart-files:
+  opencart-storage:
+  opencart-db-data:
