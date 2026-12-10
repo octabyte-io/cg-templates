@@ -1,0 +1,20 @@
+name: Qdrant
+description: "Self-hosted Qdrant is an open-source vector database for AI search, document chatbots (RAG) and recommendations: a Pinecone alternative."
+version: "v1.20.3"
+tags: [vector database, pinecone alternative, vector search engine, semantic search, rag, embeddings database, self-hosted qdrant]
+links:
+  website: https://qdrant.tech
+  docs: https://qdrant.tech/documentation/
+  source: https://github.com/qdrant/qdrant
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The API key every request must send (api-key header or Bearer token); the
+  # web dashboard at /dashboard asks for it too.
+  QDRANT__SERVICE__API_KEY: { generate: hex }
+signIn:
+  password: QDRANT__SERVICE__API_KEY
+  path: /dashboard
+domains:
+  - { service: qdrant, port: 6333 }

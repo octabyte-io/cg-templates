@@ -1,0 +1,59 @@
+services:
+  # nginx in front of the app, as in Label Studio's official compose file:
+  # it serves the web address and proxies to the app container.
+  label-studio:
+    image: heartexlabs/label-studio:1.23.2
+    restart: unless-stopped
+    command: nginx
+    depends_on:
+      - label-studio-app
+    environment:
+      APP_HOST: label-studio-app
+      LABEL_STUDIO_HOST: ${LABEL_STUDIO_HOST}
+    volumes:
+      - label-studio-data:/label-studio/data:rw
+
+  # The Django app (uWSGI on port 8000). On each start it runs the database
+  # migrations and creates the admin account from LABEL_STUDIO_USERNAME and
+  # LABEL_STUDIO_PASSWORD if it doesn't exist yet.
+  label-studio-app:
+    image: heartexlabs/label-studio:1.23.2
+    restart: unless-stopped
+    command: label-studio-uwsgi
+    depends_on:
+      label-studio-db:
+        condition: service_healthy
+    environment:
+      DJANGO_DB: default
+      POSTGRE_NAME: label-studio
+      POSTGRE_USER: label-studio
+      POSTGRE_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRE_PORT: 5432
+      POSTGRE_HOST: label-studio-db
+      LABEL_STUDIO_HOST: ${LABEL_STUDIO_HOST}
+      CSRF_TRUSTED_ORIGINS: ${LABEL_STUDIO_HOST}
+      LABEL_STUDIO_USERNAME: ${ADMIN_EMAIL}
+      LABEL_STUDIO_PASSWORD: ${ADMIN_PASSWORD}
+      LABEL_STUDIO_DISABLE_SIGNUP_WITHOUT_LINK: "true"
+      JSON_LOG: 1
+    volumes:
+      - label-studio-data:/label-studio/data:rw
+
+  label-studio-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: label-studio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: label-studio
+    volumes:
+      - label-studio-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U label-studio -d label-studio"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  label-studio-data:
+  label-studio-db-data:
