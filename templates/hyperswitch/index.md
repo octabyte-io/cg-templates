@@ -36,7 +36,7 @@ faq:
   - q: Does Hyperswitch replace Stripe?
     a: No, Hyperswitch is not a payment processor. It sits between your checkout and processors such as Stripe, Adyen and PayPal, so you still need an account with at least one of them and pay their fees. What it adds is routing, retries and one dashboard across them.
   - q: Is Hyperswitch a good alternative to Spreedly?
-    a: Yes, if you have a developer and want payment orchestration on your own server. Hyperswitch does routing, retries and card storage like Spreedly, but you run and secure it yourself, including PCI DSS compliance, and there is no confirmed tool to move cards stored at Spreedly.
+    a: Yes, if you have a developer and want payment orchestration on your own server. Hyperswitch does routing and retries like Spreedly, and stores cards once you add its separate card vault, but you run and secure it yourself, including PCI DSS compliance, and there is no confirmed tool to move cards stored at Spreedly.
   - q: How do I sign in to Hyperswitch the first time?
     a: Open the Control Center's web address and sign up with your email and a strong password; there is no default admin account. You can skip the two-step sign-in step. Sign-up stays open to anyone who can reach the address, so create your account straight away.
   - q: Can Hyperswitch take real payments straight away?
