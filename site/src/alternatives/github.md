@@ -6,13 +6,16 @@ apps:
   forgejo:
     fit: "Does the same everyday GitHub work as Gitea, which it was forked from: repositories, pull requests with reviews, issues, project boards, a wiki, releases, a package registry and Forgejo Actions in the GitHub Actions style. It is run by a non-profit community under the GPL licence with no paid edition; it has fewer third-party integrations than GitHub, and in this setup developers connect over HTTPS rather than SSH."
     import: yes
+  gogs:
+    fit: "The lightest option: private repositories, issues with labels and milestones, pull requests, protected branches and a wiki, in one small program that runs happily on a small server. It has no built-in automatic builds, package registry or project boards, so builds run in a separate tool such as Jenkins, and its migration brings code and wikis across but not issues or pull requests."
+    import: partly
 moving: |
-  Gitea and Forgejo both have a built-in GitHub migration that takes a GitHub access token. It copies each repository's code and history, and can also bring its issues, pull requests, labels, milestones, releases and wiki. Then update each developer's remote address; with the Forgejo template they push and pull over HTTPS with a password or access token. Existing GitHub Actions workflows usually run in Gitea Actions or Forgejo Actions with few changes, once you connect a runner, a separate machine that does the builds.
+  Gitea and Forgejo both have a built-in GitHub migration that takes a GitHub access token. It copies each repository's code and history, and can also bring its issues, pull requests, labels, milestones, releases and wiki. Gogs can migrate or mirror a GitHub repository with its code, history and wiki, but not its issues or pull requests. Then update each developer's remote address; with the Forgejo and Gogs templates they push and pull over HTTPS with a password or access token. Existing GitHub Actions workflows usually run in Gitea Actions or Forgejo Actions with few changes, once you connect a runner, a separate machine that does the builds. Gogs has no built-in builds, so connect a build server such as Jenkins through its webhooks.
 faq:
   - q: "Do GitHub Actions workflows work in Gitea or Forgejo?"
     a: "Mostly. Gitea Actions and Forgejo Actions use the GitHub Actions workflow format and many of the same actions, though some workflows need small edits; each needs a runner, a machine that does the builds, connected to it."
-  - q: "Should I choose Gitea or Forgejo?"
-    a: "Either covers everyday GitHub work, with much the same features. Choose Gitea for the longer-established project, with a company behind it that sells support. Choose Forgejo if you want a project run by a non-profit community, under the GPL licence, with no paid edition."
+  - q: "Should I choose Gitea, Forgejo or Gogs?"
+    a: "Gitea or Forgejo for most teams, because both cover everyday GitHub work with built-in builds and a package registry. Choose Gitea for the longer-established project, with a company behind it that sells support, and Forgejo for a project run by a non-profit community, under the GPL licence, with no paid edition. Choose Gogs only if you want the simplest, lightest Git server with issues, pull requests and wikis and nothing more."
   - q: "Can we keep using GitHub for open-source projects?"
     a: "Yes. Many teams keep public projects on GitHub for its community and host private code on Gitea; Gitea can also mirror repositories."
   - q: "Does GitHub have a self-hosted edition?"
@@ -21,4 +24,4 @@ faq:
 
 GitHub, owned by Microsoft, is the largest home for code: Git repositories, pull requests, issues, Actions for builds, packages and a huge open-source community.
 
-Teams look for an alternative when they want private code on their own server, for client confidentiality, compliance or simple control. Paid GitHub plans are charged per user, and private repositories get a monthly allowance of Actions minutes and package storage. A self-hosted Gitea keeps your code on your own server, with no price per user and build machines you run yourself. Forgejo, a community fork of Gitea run by a non-profit, does the same with no paid edition.
+Teams look for an alternative when they want private code on their own server, for client confidentiality, compliance or simple control. Paid GitHub plans are charged per user, and private repositories get a monthly allowance of Actions minutes and package storage. A self-hosted Gitea keeps your code on your own server, with no price per user and build machines you run yourself. Forgejo, a community fork of Gitea run by a non-profit, does the same with no paid edition, and Gogs covers the basics of code, issues and pull requests on the smallest server.
