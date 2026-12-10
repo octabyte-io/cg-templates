@@ -4154,6 +4154,13 @@ export const PRODUCTS: Product[] = [
     lede: 'ntfy is the free, open-source Pushover alternative we recommend: any script, server or monitoring tool sends a push notification to your phone or desktop with one web request, through a server you run yourself. Pushover is a one-time $4.99 purchase for each platform with a monthly message allowance; self-hosted ntfy is free and has no monthly message cap, though its iPhone app is more basic than Pushover’s and instant iPhone alerts use the public ntfy.sh server as a wake-up relay.',
     pick: 'ntfy',
   },
+  {
+    id: 'airdrop',
+    name: 'AirDrop',
+    job: 'sending files between nearby devices',
+    lede: 'PairDrop is a free, open-source AirDrop alternative that sends photos, files and text between iPhones, Android phones, Windows PCs, Macs and Linux straight from the web browser. AirDrop works only between Apple devices; PairDrop works in any modern browser with no app to install and stores nothing on the server, though both devices must have it open at the same time.',
+    pick: 'pairdrop',
+  },
 ];
 
 export const productById = new Map(PRODUCTS.map((product) => [product.id, product]));
