@@ -1,0 +1,39 @@
+name: QloApps
+description: "Self-hosted QloApps is free, open-source hotel booking software: your own booking website plus a back office for rooms, rates, bookings and guests."
+version: "1.8.0"
+tags: [hotel booking system, cloudbeds alternative, hotel booking engine, hotel reservation system, open source hotel software, hotel property management system]
+links:
+  website: https://qloapps.com
+  docs: https://docs.qloapps.com
+  source: https://github.com/Qloapps/QloApps
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  PS_DOMAIN: { value: "{{domains.qloapps.host}}" }
+  ADMIN_FOLDER: { generate: password }
+  ADMIN_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: You sign in to the hotel's back office with this email.
+      format: email
+  COUNTRY:
+    ask:
+      label: Country
+      description: The hotel's country, as a two-letter code such as us, gb or de. It sets the default currency, taxes and address format when QloApps is installed.
+      default: us
+      required: false
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: The hotel's time zone, as an IANA name such as Europe/Berlin. Bookings and reports use it.
+      default: UTC
+      required: false
+  DB_PASSWORD: { generate: password }
+  DB_ROOT_PASSWORD: { generate: password }
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+domains:
+  - { service: qloapps, port: 80 }

@@ -9,17 +9,20 @@ apps:
   relaticle:
     fit: "Centres on a pipeline board like Pipedrive, with companies, people, tasks on a list or board, and notes, plus a built-in AI assistant whose changes you approve and an MCP server for AI tools. It has no phone apps and no workflow automation, and email and calendar sync are off until the admin sets up a Google or Microsoft app."
     import: partly
+  krayin:
+    fit: "Feels the most like Pipedrive: leads move across a drag-and-drop board from New to Won or Lost, each with its value, owner, close date and a timeline of calls, meetings, notes and emails, and products, quotes, web forms and workflows are included under the MIT licence. It has far fewer integrations than Pipedrive's marketplace, reporting is a single dashboard, and its phone apps are paid extensions."
+    import: partly
 moving: |
-  There is no Pipedrive importer, so export your organizations, people and deals from Pipedrive as CSV files. In Twenty, invite your team first so deal owners can be matched, delete the example records, set up your pipeline stages (Twenty starts with New, Screening, Meeting, Proposal and Customer) and add any custom fields. Then import companies, then people, then opportunities, mapping the columns as you go; each file can hold up to 10,000 records. Activities, automations and filters need setting up again. Connect Gmail, Microsoft 365 or another mailbox so emails appear on each contact. EspoCRM imports the same CSV files under Administration > Import: accounts first, then contacts, then opportunities. Relaticle's import wizard takes them in the same order, companies, people, then opportunities, matching existing records by email, phone or domain.
+  There is no Pipedrive importer, so export your organizations, people and deals from Pipedrive as CSV files. In Twenty, invite your team first so deal owners can be matched, delete the example records, set up your pipeline stages (Twenty starts with New, Screening, Meeting, Proposal and Customer) and add any custom fields. Then import companies, then people, then opportunities, mapping the columns as you go; each file can hold up to 10,000 records. Activities, automations and filters need setting up again. Connect Gmail, Microsoft 365 or another mailbox so emails appear on each contact. EspoCRM imports the same CSV files under Administration > Import: accounts first, then contacts, then opportunities. Relaticle's import wizard takes them in the same order, companies, people, then opportunities, matching existing records by email, phone or domain. Krayin imports leads, people and products from CSV files; set up your pipeline stages first, then import people, then your deals as leads, and add your email server so mail can be sent and received from each lead.
 faq:
   - q: "Does Twenty have a pipeline board like Pipedrive?"
     a: "Yes. Opportunities show on a kanban board by stage, with the amount, owner, close date and company on each card, and you drag a deal to move it to the next stage."
-  - q: "Can I use Twenty, EspoCRM or Relaticle on my phone?"
-    a: "In the phone's browser, yes, but none of them has an official phone app, unlike Pipedrive."
-  - q: "Do Twenty, EspoCRM and Relaticle have automations like Pipedrive?"
-    a: "Twenty does: its workflows create tasks, update records or send an email when a deal changes or on a schedule, at no extra cost. EspoCRM's workflows are part of a paid extension, and Relaticle has no workflow automation."
+  - q: "Can I use Twenty, EspoCRM, Relaticle or Krayin on my phone?"
+    a: "In the phone's browser, yes, but none of them has an official free phone app, unlike Pipedrive. Krayin's maker sells phone apps as paid extensions."
+  - q: "Do Twenty, EspoCRM, Relaticle and Krayin have automations like Pipedrive?"
+    a: "Twenty does: its workflows create tasks, update records or send an email when a deal changes or on a schedule, at no extra cost. Krayin's workflows and webhooks are free as well. EspoCRM's workflows are part of a paid extension, and Relaticle has no workflow automation."
 ---
 
 Pipedrive is a sales CRM built around the deal pipeline. Each deal sits on a board by stage, and salespeople log calls, emails and meetings against it; it adds reports, automations, phone apps and a marketplace of integrations.
 
-Teams look for an alternative because Pipedrive charges for every seat, and features such as automations and fuller reporting depend on the plan. A self-hosted CRM such as Twenty, EspoCRM or Relaticle gives the same pipeline board, contacts and email sync with no per-user price, and the customer data stays on your own server.
+Teams look for an alternative because Pipedrive charges for every seat, and features such as automations and fuller reporting depend on the plan. A self-hosted CRM such as Twenty, EspoCRM, Relaticle or Krayin gives the same pipeline board, contacts and email sync with no per-user price, and the customer data stays on your own server.

@@ -1,0 +1,72 @@
+# From QloApps' official image (webkul/qloapps_docker on Docker Hub, linked from the QloApps
+# README). The image bundles MySQL and an SSH server next to Apache and PHP; here only Apache
+# runs in it, and the database is a MySQL container next to it, in the 8.4 series the QloApps
+# README supports.
+services:
+  qloapps:
+    image: webkul/qloapps_docker:1.8.0
+    restart: unless-stopped
+    # The image's own entrypoint starts its bundled MySQL and SSH; this replaces it. On the
+    # first start it runs QloApps' command-line installer (install/index_cli.php) with the
+    # address, admin and database below, so there is no setup wizard. Then it does the two
+    # steps QloApps asks for after installing: it deletes the install folder and gives the
+    # back office folder ("admin") the ADMIN_FOLDER name. The back office is at
+    # https://<domain>/<ADMIN_FOLDER>/.
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        cd /home/qloapps/www/QloApps
+        if [ -d install ]; then
+          echo "* Installing QloApps"
+          sudo -u qloapps php install/index_cli.php \
+            --domain="$$PS_DOMAIN" --ssl=1 \
+            --db_server=qloapps-db --db_name=qloapps --db_user=qloapps \
+            --db_password="$$DB_PASSWORD" --db_clear=1 --prefix=qlo_ \
+            --email="$$ADMIN_EMAIL" --password="$$ADMIN_PASSWORD" \
+            --firstname=Hotel --lastname=Admin \
+            --language=en --country="$$COUNTRY" --timezone="$$TIMEZONE" \
+            --newsletter=0 | tee /tmp/install.log
+          grep -q "Installation successfull" /tmp/install.log
+          rm -rf install
+          mv admin "$$ADMIN_FOLDER"
+          echo "* Installed; back office folder is $$ADMIN_FOLDER"
+        fi
+        exec apache2ctl -D FOREGROUND
+    depends_on:
+      qloapps-db:
+        condition: service_healthy
+    environment:
+      PS_DOMAIN: ${PS_DOMAIN}
+      DB_PASSWORD: ${DB_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_FOLDER: ${ADMIN_FOLDER}
+      COUNTRY: ${COUNTRY:-us}
+      TIMEZONE: ${TIMEZONE:-UTC}
+    volumes:
+      # QloApps' code, its settings (written by the installer), modules, themes and room images.
+      - qloapps-files:/home/qloapps/www/QloApps
+
+  qloapps-db:
+    image: mysql:8.4.13
+    restart: unless-stopped
+    # QloApps, like the image's bundled MySQL, runs with an empty SQL mode.
+    command: ["--sql-mode=", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: qloapps
+      MYSQL_USER: qloapps
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - qloapps-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin -uroot -p$$MYSQL_ROOT_PASSWORD ping -h 127.0.0.1 --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  qloapps-files:
+  qloapps-db-data:
