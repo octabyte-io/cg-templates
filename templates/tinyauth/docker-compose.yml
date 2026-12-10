@@ -1,0 +1,60 @@
+# Based on Tinyauth's official example (docker-compose.example.yml in the
+# tinyauth repo, v5.2.0) and its Docker docs: one container, data in /data.
+# The example's Traefik proxy and "whoami" demo app are left out; Cloudgate's
+# own proxy gives Tinyauth its web address. Point your reverse proxy's
+# forward-auth at this address (e.g. https://<this host>/api/auth/traefik).
+services:
+  tinyauth:
+    image: ghcr.io/tinyauthapp/tinyauth:v5.2.0
+    restart: unless-stopped
+    # On the first start: writes a users file with one user, "admin", whose
+    # password Cloudgate made, stored as a bcrypt hash made by Tinyauth's own
+    # "user create" command. Then starts Tinyauth.
+    # Tinyauth needs an address of the form name.domain.tld (it sets its login
+    # cookie on the parent domain); a local test run whose host is plain
+    # "localhost" uses tinyauth.localhost instead. Secure cookies are turned on
+    # when the address is https.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        if [ ! -s /data/users.txt ]; then
+          esc="$$(printf '\033')"
+          user="$$(tinyauth user create --username admin --password "$$ADMIN_PASSWORD" | sed "s/$${esc}\[[0-9;]*m//g" | sed -n 's/^TINYAUTH_AUTH_USERS=//p')"
+          [ -n "$$user" ]
+          printf '%s\n' "$$user" > /data/users.txt
+          echo "Created the user 'admin'."
+        fi
+        unset ADMIN_PASSWORD
+        host="$${TINYAUTH_APPURL#*://}"
+        host="$${host%%[:/]*}"
+        case "$$host" in
+          *.*) ;;
+          *) TINYAUTH_APPURL="$$(printf '%s' "$$TINYAUTH_APPURL" | sed 's#://#://tinyauth.#')" ;;
+        esac
+        case "$$TINYAUTH_APPURL" in
+          https://*) TINYAUTH_AUTH_SECURECOOKIE=true ;;
+        esac
+        export TINYAUTH_APPURL TINYAUTH_AUTH_SECURECOOKIE
+        exec tinyauth
+    environment:
+      # Read only by the start command above.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      TINYAUTH_APPURL: ${APP_URL}
+      # Add more users as lines of "name:bcrypt-hash" (make one with
+      # "tinyauth user create") and restart the app.
+      TINYAUTH_AUTH_USERSFILE: /data/users.txt
+      # Cloudgate gives the app no Docker socket, so no access rules from
+      # container labels; set them with TINYAUTH_APPS_* variables instead.
+      TINYAUTH_LABELPROVIDER: none
+      # Don't send Tinyauth's periodic version report.
+      TINYAUTH_ANALYTICS_ENABLED: "false"
+    volumes:
+      # The users file, the SQLite database (sessions), the OIDC signing keys
+      # and the login page's resources.
+      - tinyauth-data:/data
+    # The image's own healthcheck runs "tinyauth healthcheck".
+
+volumes:
+  tinyauth-data:

@@ -1,0 +1,26 @@
+name: Flame
+description: "Flame is a self-hosted start page for your web apps and bookmarks, with search, themes and a weather widget, all edited in the browser."
+version: "2.4.0"
+tags:
+  - self-hosted start page
+  - start.me alternative
+  - homelab dashboard
+  - bookmarks page
+  - browser new tab page
+  - flame dashboard
+links:
+  website: https://github.com/pawelmalak/flame
+  docs: https://github.com/pawelmalak/flame/wiki
+  source: https://github.com/pawelmalak/flame
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  # Password for Flame's login (Settings > App); there is no user name.
+  PASSWORD: { generate: password }
+  SECRET: { generate: hex }
+signIn:
+  password: PASSWORD
+  path: /settings/app
+domains:
+  - { service: flame, port: 5005 }
