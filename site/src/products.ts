@@ -4170,6 +4170,13 @@ export const PRODUCTS: Product[] = [
     lede: 'Langfuse is a free, open-source LangSmith alternative for tracing, evaluating and costing every AI call in your chatbots and agents, with versioned prompts and test datasets, and it works with LangChain and most other frameworks. LangSmith charges per seat and per trace and offers self-hosting only on its Enterprise plan; Langfuse’s open-source core self-hosts for free with no usage limits, though it cannot import your LangSmith trace history.',
     pick: 'langfuse',
   },
+  {
+    id: 'airdrop',
+    name: 'AirDrop',
+    job: 'sending files between nearby devices',
+    lede: 'PairDrop is a free, open-source AirDrop alternative that sends photos, files and text between iPhones, Android phones, Windows PCs, Macs and Linux straight from the web browser. AirDrop works only between Apple devices; PairDrop works in any modern browser with no app to install and stores nothing on the server, though both devices must have it open at the same time.',
+    pick: 'pairdrop',
+  },
 ];
 
 export const productById = new Map(PRODUCTS.map((product) => [product.id, product]));

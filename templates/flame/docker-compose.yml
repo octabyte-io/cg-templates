@@ -1,0 +1,17 @@
+services:
+  flame:
+    image: pawelmalak/flame:2.4.0
+    restart: unless-stopped
+    environment:
+      # The one password that unlocks Flame's settings and editors.
+      PASSWORD: ${PASSWORD}
+      # Signs login tokens; Flame would otherwise generate one into the data volume.
+      SECRET: ${SECRET}
+    # The official compose file also mounts /var/run/docker.sock for the
+    # optional Docker integration; it is left out because it gives the app
+    # control of the server's Docker.
+    volumes:
+      - flame-data:/app/data
+
+volumes:
+  flame-data:
