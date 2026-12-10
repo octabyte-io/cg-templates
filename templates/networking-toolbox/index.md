@@ -65,6 +65,6 @@ Self-hosted Networking Toolbox is a free, open-source web app of network tools f
 
 An IT person at a small firm, for example, could split one office network into subnets for staff, guest Wi-Fi and cameras with the VLSM calculator, then check that a new mail domain's SPF and DMARC records are right before the first newsletter goes out, all from one bookmarked address.
 
-The calculators and builders answer as you type. Live lookups, such as DNS propagation, blacklist and TLS certificate checks, run from your server. There are no accounts: bookmarks and settings stay in each person's browser, and a free API lets scripts use the same tools.
+The calculators and builders answer as you type. Live lookups, such as DNS propagation, blacklist and TLS certificate checks, run from your server. There are no accounts: bookmarks and settings stay in each person's browser, and a free API lets scripts use the same tools. [Networking Toolbox vs MxToolbox](/compare/networking-toolbox-vs-mxtoolbox/) compares the lookups and price, and to keep a record of the subnets you plan, [phpIPAM](/templates/phpipam/) and [NetBox](/templates/netbox/) track your IP addresses.
 
 Cloudgate installs Networking Toolbox on a server Cloudgate provides or one you connect and gives it a secure web address. There is no sign-in, so anyone with the address can use it.

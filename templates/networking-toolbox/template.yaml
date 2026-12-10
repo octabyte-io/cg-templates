@@ -1,5 +1,5 @@
 name: Networking Toolbox
-description: "Self-hosted Networking Toolbox: subnet calculators, DNS and email lookups and DNS record builders for IT teams."
+description: "Networking Toolbox is a self-hosted set of network tools for IT teams: subnet calculators, DNS and email lookups, and DNS record builders."
 version: "1.6.0"
 tags: [mxtoolbox alternative, subnet calculator, dns lookup tool, network tools, vlsm calculator, cidr calculator, spf dmarc checker]
 links:

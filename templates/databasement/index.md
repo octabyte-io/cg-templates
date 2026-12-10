@@ -48,7 +48,7 @@ faq:
   - q: What server size do I need for Databasement?
     a: A small server is enough to start, because Databasement is one light web app, a worker that runs the backups and its own PostgreSQL database, which Cloudgate sets up together. Allow extra disk space if you keep backups on the server rather than in a bucket.
   - q: How do I back up self-hosted Databasement?
-    a: "Back up its two volumes together: the PostgreSQL database (databasement-db-data), with your servers, schedules, users and the list of snapshots, and the data volume (databasement-data), with backups kept on local storage. Keep a copy of the APP_KEY and DB_PASSWORD variables, which a restored copy still needs. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([how it works](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back together."
+    a: "Back up its two volumes together: the PostgreSQL database (databasement-db-data), with your servers, schedules, users and the list of snapshots, and the data volume (databasement-data), with backups kept on local storage. Keep a copy of the APP_KEY and DB_PASSWORD variables, which a restored copy still needs. In Cloudgate, a whole-stack backup on the stack's Volume backups tab copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back together."
 screenshots:
   - src: screenshots/dashboard.webp
     alt: "The Databasement dashboard in dark mode, with cards for 90 verified snapshots, total storage and a 100% success rate, a bar chart of backup jobs over the last 14 days, a list of the latest completed backups of SQLite, MongoDB, Redis, PostgreSQL and MySQL databases, and a job status ring chart"
@@ -60,6 +60,6 @@ Databasement is a free, open-source, self-hosted database backup manager that re
 
 Every backup shows up as a snapshot you can download, restore to the same database or copy to another server. A small web agency, for example, could back up every client's shop database each night to an S3 bucket, keep a month of copies, get a Slack message if a backup fails, and refresh its staging site from last night's production backup before testing an update.
 
-Backups can go to the server's disk, Amazon S3 or compatible storage, Azure, a Samba share, or SFTP and FTP, compressed or encrypted. It also reaches databases in private networks through an SSH tunnel, and has an API for scripts.
+Backups can go to the server's disk, Amazon S3 or compatible storage such as a self-hosted [Garage](/templates/garage/) on another server, Azure, a Samba share, or SFTP and FTP, compressed or encrypted. It also reaches databases in private networks through an SSH tunnel, and has an API for scripts. [Databasement vs SimpleBackups](/compare/databasement-vs-simplebackups/) compares price, databases and restores, and the [backup and restore guide](/guides/backup-and-restore/) covers backing up the app itself.
 
 Cloudgate installs Databasement on a server Cloudgate provides or one you connect, with the worker and database it needs, and gives it a secure web address. Open it straight away to create the admin account.

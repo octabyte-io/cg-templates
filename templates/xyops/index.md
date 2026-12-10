@@ -46,7 +46,7 @@ faq:
   - q: Can xyOps start Docker containers as jobs?
     a: No, xyOps cannot start Docker containers as Cloudgate installs it, because it has no access to the server's Docker, so its Docker plugin and Marketplace plugins that run containers do not work. Shell scripts, web requests and other plugins run normally.
   - q: How do I back up self-hosted xyOps?
-    a: "Back up all three xyOps volumes: xyops-data holds your events, job history, tickets and files, xyops-conf holds the settings, and xyops-logs holds the logs. Keep a copy of the SECRET_KEY variable too: it unlocks your stored secrets and lets your servers connect. In Cloudgate, a whole-stack backup on the stack's Volume backups tab copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back together ([Cloudgate user guide](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack))."
+    a: "Back up all three xyOps volumes: xyops-data holds your events, job history, tickets and files, xyops-conf holds the settings, and xyops-logs holds the logs. Keep a copy of the SECRET_KEY variable too: it unlocks your stored secrets and lets your servers connect. In Cloudgate, a whole-stack backup on the stack's Volume backups tab copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back together."
 screenshots:
   - src: screenshots/workflow-editor.webp
     alt: "The xyOps workflow editor showing a Morning close-out workflow: an on-demand trigger starts Nightly database backup and Sync online orders side by side, both lead on success to a Join, which runs Daily sales report, and an error on the report leads to a Send Email action"
@@ -66,7 +66,7 @@ xyOps is an open-source, self-hosted job scheduler that runs your scripts on a s
 
 Each task is an event with a schedule: every night, every 15 minutes or a cron expression. Workflows connect events on a canvas, and alerts can save a snapshot of the server, open a ticket, send an email or call a web hook to Slack or Discord. A small online shop, for example, can back up its database at 2am, sync web orders every 15 minutes and email the owner a sales report at 7am, and see on one dashboard which run failed and why.
 
-xyOps works in any browser, including a phone's. Other Linux, macOS and Windows servers join through a small agent, and Cronicle users can import their data.
+xyOps works in any browser, including a phone's. Other Linux, macOS and Windows servers join through a small agent, and Cronicle users can import their data. [xyOps vs Control-M](/compare/xyops-vs-control-m/) compares price and features; to connect web apps to each other rather than run scripts on servers, [n8n](/templates/n8n/) is the closer fit.
 
 ### How Cloudgate installs xyOps
 

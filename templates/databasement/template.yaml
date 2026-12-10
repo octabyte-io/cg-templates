@@ -1,7 +1,7 @@
 name: Databasement
 description: "Databasement is a self-hosted database backup manager: schedule backups of MySQL, PostgreSQL, MongoDB and more, and restore any snapshot from your browser."
 version: "1.12.0"
-tags: [database backup, simplebackups alternative, self-hosted database backup, mysql backup, postgresql backup, mongodb backup, open source]
+tags: [database backup, simplebackups alternative, self-hosted database backup, mysql backup, postgresql backup, mongodb backup, database restore]
 links:
   website: https://david-crty.github.io/databasement/
   docs: https://david-crty.github.io/databasement/self-hosting/docker-compose
