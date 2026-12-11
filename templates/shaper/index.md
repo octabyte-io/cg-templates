@@ -5,7 +5,7 @@ alternativeTo: [power-bi, looker-studio, tableau, looker]
 ease: some-setup
 easeNote: You sign in with your admin email and the password Cloudgate created, connect your data in SQL, then write your first dashboard.
 license: MPL-2.0
-goodFor: Teams with someone who writes SQL who want dashboards, PDF reports and dashboards for their own customers
+goodFor: Teams with someone who writes SQL who want dashboards and PDF reports, for themselves or inside their own app for customers
 features:
   - title: Build a dashboard by writing SQL
     text: Each query becomes a chart, a headline number, a table or a filter, so one SQL file describes the whole dashboard.

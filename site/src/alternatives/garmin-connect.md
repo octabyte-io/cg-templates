@@ -7,7 +7,7 @@ apps:
     fit: "A private log for runs, rides, hikes and more, across 27 sports: upload the GPX or FIT files from your Garmin and see each workout on a map with pace, elevation and heart-rate charts, plus calendars, statistics and records, and friends or a club can follow, like and comment. It does not sync from Garmin Connect on its own; the community tool garmin-to-fittrackee can copy workouts across for you."
     import: partly
   workout-tracker:
-    fit: "A light, single-app training log, tested with GPX files exported from Garmin Connect and able to read FIT and TCX files: each workout on a map coloured by elevation, records per sport, a calendar, monthly charts, a heatmap of everywhere you have trained, route segments to compare your times, gear, and daily weight and steps. It has no automatic Garmin sync and no phone app, and its own notes say FIT import can get elevation wrong, so GPX works best."
+    fit: "A light, single-app training log, tested with GPX files exported from Garmin Connect and able to read FIT and TCX files: each workout on a map coloured by elevation, records per sport, a calendar, monthly charts, a heatmap of everywhere you have trained, route segments to compare your times, gear, and daily weight and steps. It has no automatic Garmin sync and no phone app, and its README still calls FIT import rough, so GPX files work best."
     import: partly
 moving: |
   First get your history out of Garmin. Single activities download from Garmin Connect's website as their original file, and the Export Your Data option in your Garmin account's data management settings sends a link to an archive of all your activities as FIT, GPX or TCX files, which usually arrives within two days but can take longer.
