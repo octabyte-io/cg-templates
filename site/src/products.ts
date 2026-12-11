@@ -1280,6 +1280,13 @@ export const PRODUCTS: Product[] = [
     pick: 'convertx',
   },
   {
+    id: 'freeconvert',
+    name: 'FreeConvert',
+    job: 'converting and compressing files online',
+    lede: 'Transmute is a free, open-source FreeConvert alternative that converts and compresses images, video, audio, documents, e-books and more between 169 formats on your own server, with an API key for each user. FreeConvert’s free tier caps files at 1 GB and conversion minutes each day, and every file is uploaded to its servers; self-hosted Transmute has no file size or daily limits beyond your own server, and your files never leave it.',
+    pick: 'transmute',
+  },
+  {
     id: 'zoho-crm',
     name: 'Zoho CRM',
     icon: 'zoho',

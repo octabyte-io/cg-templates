@@ -53,7 +53,7 @@ faq:
   - q: How much does CloudConvert cost compared with VERT?
     a: "As of December 2026, CloudConvert is free for 10 conversions a day and then sells credits, as one-off packages from $9 for 500 credits that never expire, or as monthly subscriptions from $9 a month for 1,000 credits that reset each month. VERT has no fee; you pay only for a small server."
   - q: Does VERT have an API like CloudConvert?
-    a: "No. VERT is used only in the browser and has no API, while CloudConvert has a REST API with SDKs for PHP, Node.js, Python, Ruby, Java and .NET. If you need an API on your own server, SnapOtter offers one for every tool."
+    a: "No. VERT is used only in the browser and has no API, while CloudConvert has a REST API with SDKs for PHP, Node.js, Python, Ruby, Java and .NET. If you need an API on your own server, Transmute is a converter with a REST API and API keys, and SnapOtter offers one for every tool."
 sources:
   - title: CloudConvert pricing
     url: https://cloudconvert.com/pricing
@@ -63,6 +63,8 @@ sources:
     url: https://cloudconvert.com/security
   - title: CloudConvert formats
     url: https://cloudconvert.com/
+  - title: Transmute repository
+    url: https://github.com/transmute-app/transmute
   - title: VERT repository
     url: https://github.com/VERT-sh/VERT
   - title: VERT FAQ

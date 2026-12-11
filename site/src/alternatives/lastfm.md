@@ -13,7 +13,7 @@ faq:
   - q: "Does Maloja recommend new music like Last.fm?"
     a: "No. Maloja has no recommendations, radio, friends or social profile, by design; it keeps your listening history and shows charts from it."
   - q: "Which players can send plays to Maloja?"
-    a: "Any player or scrobbler that lets you set your own ListenBrainz or Last.fm-compatible server. A music server such as Navidrome can send its plays to a ListenBrainz-compatible server, and you can add plays by hand on Maloja's web page, for a vinyl record or a concert."
+    a: "Any player or scrobbler that lets you set your own ListenBrainz or Last.fm-compatible server. A music server such as Navidrome can send its plays to a ListenBrainz-compatible server. For services that can't, such as Spotify, Plex or YouTube Music, [multi-scrobbler](../../templates/multi-scrobbler/) watches what you play there and sends each play to Maloja. You can also add plays by hand on Maloja's web page, for a vinyl record or a concert."
   - q: "Are my Maloja charts private?"
     a: "No. Maloja's charts are public, so anyone with its web address can read them without signing in; only the admin area needs the password."
 ---
