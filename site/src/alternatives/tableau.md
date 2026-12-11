@@ -14,6 +14,7 @@ apps:
     import: no
   shaper:
     fit: "A code-first way to build dashboards: each SQL query becomes a chart, number, table or filter, over CSV, Excel or Parquet files, S3 storage, PostgreSQL or MySQL, with PDF downloads, password-protected links and dashboards embedded in your own app, at no licence cost. It has far fewer chart types and none of Tableau's drag-and-drop visual design, and someone has to write SQL."
+    import: no
   rill:
     fit: "Fast, interactive dashboards on event data: time series with leaderboards, comparisons, filters and pivots, plus Canvas dashboards with line, donut, heatmap and bullet charts, on CSV or Parquet files, S3, databases or warehouses, served from its built-in DuckDB engine. Dashboards are built from SQL and YAML files rather than drag and drop. The self-hosted app has no sign-in, users, sharing, alerts or scheduled reports, which are in the paid Rill Cloud, so it suits one analyst or a small team on a private address."
     import: no

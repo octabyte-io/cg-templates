@@ -14,6 +14,7 @@ apps:
     import: no
   shaper:
     fit: "Builds dashboards by writing SQL, one query per chart, number, table or filter, over CSV and Excel files, S3 storage, PostgreSQL or MySQL, with whole-dashboard PDF downloads, links that need a password and dashboards embedded in your own app, where each customer sees only their own data. It has no drag-and-drop report builder, nothing like Power Query and DAX, no desktop app and no view-only accounts, so viewers use share links."
+    import: no
   rill:
     fit: "Builds fast, interactive dashboards on event data from CSV or Parquet files, S3, databases or warehouses, with measures and dimensions defined once in a YAML metrics view, much as DAX measures are, and served from its built-in DuckDB engine. Everything is written in SQL and YAML files, with nothing like Power Query and no desktop app. The self-hosted app has no sign-in, users, sharing, alerts or scheduled reports, which are in the paid Rill Cloud, so it suits one analyst or a small team on a private address."
     import: no

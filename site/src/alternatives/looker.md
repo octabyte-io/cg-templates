@@ -17,6 +17,7 @@ apps:
     import: no
   shaper:
     fit: "Keeps dashboards in code like Looker does, but as plain SQL rather than a modelling language: each dashboard is one SQL file you can keep in git, where every query becomes a chart, number, table or filter, with PDF downloads, password-protected links and dashboards embedded in your own app with per-customer data. It has no semantic layer of shared metrics like LookML, no view-only accounts and no point-and-click alerts; scheduled tasks and notifications are written in SQL too."
+    import: no
   rill:
     fit: "Close to Looker's way of working: measures and dimensions are defined once in a YAML metrics view, with a visual editor, and every model and dashboard is a SQL or YAML file you can keep in git. It brings its own DuckDB engine, fast on time-based event data, and connects to files, S3, PostgreSQL, BigQuery, Snowflake and more. The self-hosted app has no sign-in, users, sharing, alerts or scheduled reports, which are in the paid Rill Cloud, so it suits one analyst or a small team on a private address."
     import: no
