@@ -1,0 +1,24 @@
+name: Frappe CRM
+description: "Frappe CRM is a self-hosted Pipedrive replacement for sales teams: leads and deals on a Kanban board, email, calls and unlimited users with no per-user fee."
+version: "16.8.0"
+tags: [crm, sales crm, open source crm, pipedrive alternative, salesforce alternative, lead management, erpnext crm]
+links:
+  website: https://frappe.io/crm
+  docs: https://docs.frappe.io/crm
+  source: https://github.com/frappe/crm
+cloudgate: "0.3.11"
+compose: app
+# Nine containers (web, nginx, websocket, two queue workers, scheduler, MariaDB
+# and two Redis); creating the site on the first start takes a few minutes.
+size: medium
+inputs:
+  APP_URL: { value: "{{domains.frontend.url}}" }
+  DB_ROOT_PASSWORD: { generate: password }
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: Administrator }
+  password: ADMIN_PASSWORD
+# Frappe's own nginx serves the web pages (the CRM app at /crm) and routes
+# /socket.io to the websocket container, so it gets the address.
+domains:
+  - { service: frontend, port: 8080 }

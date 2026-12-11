@@ -1,0 +1,28 @@
+name: ErsatzTV
+description: "Self-hosted ErsatzTV turns your own films and shows into live 24/7 TV channels with a programme guide, for Plex, Jellyfin, Emby or any IPTV app."
+version: "26.15.0"
+tags: [personal tv channels, self-hosted iptv, iptv server with epg, plex live tv channels, jellyfin live tv, dizquetv alternative, pseudotv alternative]
+links:
+  website: https://ersatztv.org
+  docs: https://ersatztv.org/docs/
+  source: https://github.com/ErsatzTV/legacy
+cloudgate: "0.3.11"
+compose: app
+# Scanning libraries and transcoding streams with FFmpeg in software needs
+# memory and CPU; each channel being watched runs its own FFmpeg.
+size: medium
+inputs:
+  # The password the sign-in prompt in front of ErsatzTV asks for
+  # (username: admin). ErsatzTV has no sign-in of its own.
+  ADMIN_PASSWORD: { generate: password }
+  # The password of FileBrowser Quantum's user "admin", used to upload
+  # media at the second address.
+  FILEBROWSER_ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: proxy, port: 80 }
+  - { service: filebrowser, port: 80 }
+files:
+  - { path: Caddyfile.txt }

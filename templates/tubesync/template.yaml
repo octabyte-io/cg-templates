@@ -1,0 +1,21 @@
+name: TubeSync
+description: "TubeSync is a self-hosted YouTube PVR: it follows the channels and playlists you choose and saves each new video to your server for Plex or Jellyfin."
+version: "0.19.4"
+tags: [youtube pvr, 4k video downloader alternative, youtube channel downloader, auto download youtube to plex, jellyfin youtube, sonarr for youtube, yt-dlp web ui]
+links:
+  website: https://github.com/meeb/tubesync
+  docs: https://github.com/meeb/tubesync/wiki
+  source: https://github.com/meeb/tubesync
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # TubeSync has no accounts; its built-in HTTP sign-in prompt asks for this
+  # username and password before any page (username: admin).
+  HTTP_PASS: { generate: password }
+  DJANGO_SECRET_KEY: { generate: hex }
+signIn:
+  username: { value: admin }
+  password: HTTP_PASS
+domains:
+  - { service: tubesync, port: 4848 }

@@ -1,0 +1,22 @@
+services:
+  networking-toolbox:
+    # The official image, published by the project to Docker Hub for each
+    # release. A SvelteKit (Node.js) app on Alpine, listening on port 3000.
+    image: lissy93/networking-toolbox:1.6.0
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOST: 0.0.0.0
+      # The image sends page views to the author's own analytics by default;
+      # a self-hosted copy turns that off.
+      NTB_ANALYTICS_DOMAIN: "false"
+      NTB_ANALYTICS_DSN: "false"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    # No volumes: the app keeps no data on the server. Bookmarks and settings
+    # stay in each visitor's browser.

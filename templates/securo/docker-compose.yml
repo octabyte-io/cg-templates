@@ -1,0 +1,105 @@
+# From Securo's official docker-compose.prod.yml at v0.25.0. "migrate" runs the
+# database migrations once and exits; the API, worker and scheduler wait for it.
+# The optional "agents" and "plugins" profiles, the Traefik labels and the host
+# bind mounts are left out. "securo" is the bundled nginx frontend that serves
+# the web app and proxies /api to "securo-backend".
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD}@securo-db:5432/securo
+  SECRET_KEY: ${SECRET_KEY}
+  REQUIRE_SECRET_KEY: "true"
+  FRONTEND_URL: ${FRONTEND_URL}
+  REDIS_URL: redis://securo-redis:6379/0
+  DB_JIT: "off"
+  # Cloudgate's proxy and the bundled nginx sit in front of the API.
+  TRUSTED_PROXY_HOPS: "2"
+  STORAGE_PROVIDER: local
+  STORAGE_LOCAL_PATH: /app/data/attachments
+  AGENTS_KNOWLEDGE_STORAGE_PATH: /app/data/agent_knowledge
+
+x-backend-base: &backend-base
+  image: ghcr.io/securo-finance/securo-backend:0.25.0
+  working_dir: /app
+  environment: *backend-env
+  # Each service refuses to start until the schema is at head.
+  entrypoint: ["sh", "-c", 'alembic current --check-heads && exec "$$@"', "sh"]
+  depends_on:
+    securo-db: { condition: service_healthy }
+    securo-redis: { condition: service_healthy }
+    securo-migrate: { condition: service_completed_successfully }
+  volumes:
+    - securo-attachments:/app/data/attachments
+    - securo-backups:/app/data/backups
+    - securo-agent-knowledge:/app/data/agent_knowledge
+  restart: unless-stopped
+
+services:
+  securo:
+    image: ghcr.io/securo-finance/securo-frontend:0.25.0
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://securo-backend:8000
+      FRONTEND_URL: ${FRONTEND_URL}
+    depends_on:
+      securo-backend: { condition: service_healthy }
+
+  securo-backend:
+    <<: *backend-base
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      start_period: 30s
+      retries: 12
+
+  securo-migrate:
+    <<: *backend-base
+    restart: "no"
+    entrypoint: ["alembic"]
+    command: upgrade head
+    depends_on:
+      securo-db: { condition: service_healthy }
+      securo-redis: { condition: service_healthy }
+
+  securo-worker:
+    <<: *backend-base
+    command: celery -A app.worker worker --loglevel=info --concurrency=2
+
+  securo-beat:
+    <<: *backend-base
+    command: celery -A app.worker beat --loglevel=info
+
+  securo-redis:
+    image: redis:8.6.8-alpine
+    restart: unless-stopped
+    volumes:
+      - securo-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  securo-db:
+    # pgvector is required by the knowledge-base migration added in v0.11.0.
+    image: pgvector/pgvector:0.8.7-pg16
+    restart: unless-stopped
+    command: ["postgres", "-c", "jit=off"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: securo
+    volumes:
+      - securo-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d securo"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  securo-attachments:
+  securo-backups:
+  securo-agent-knowledge:
+  securo-redis-data:
+  securo-db-data:

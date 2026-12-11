@@ -1,0 +1,58 @@
+services:
+  polaris:
+    image: agersant/polaris:0.16.1-alpine3.24.2
+    restart: unless-stopped
+    # On the first start, write a polaris.toml that points Polaris at the
+    # /music volume, so the library is set up already. Polaris keeps editing
+    # this file (settings changed in its web UI, hashed passwords), so it lives
+    # in the data volume and is never overwritten once it has content.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        [ -s /var/lib/polaris/polaris.toml ] || printf '[[mount_dirs]]\nsource = "/music"\nname = "Music"\n' > /var/lib/polaris/polaris.toml
+        exec /bin/run-polaris
+    volumes:
+      # The configuration (polaris.toml), user accounts, playlists and the
+      # collection index.
+      - polaris-data:/var/lib/polaris
+      # Thumbnails and audio waveforms.
+      - polaris-cache:/var/cache/polaris
+      # The music library, shared with FileBrowser Quantum below. Polaris only
+      # reads it.
+      - polaris-music:/music
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5050/api/version"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # FileBrowser Quantum: upload music from the browser at its own address,
+  # into the same volume Polaris plays from. Its default settings serve /srv
+  # with password sign-in and sign-ups off. FILEBROWSER_ADMIN_PASSWORD sets the
+  # password of the user "admin" (created on first start, and set back to this
+  # value on every start). Runs as root so it can write to the shared volume,
+  # which the images create owned by root.
+  filebrowser:
+    image: gtstef/filebrowser:2.0.2-stable-slim
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      FILEBROWSER_ADMIN_PASSWORD: ${FILEBROWSER_ADMIN_PASSWORD}
+    volumes:
+      - polaris-music:/srv
+      # Its database and settings.
+      - filebrowser-data:/home/filebrowser/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  polaris-data:
+  polaris-cache:
+  polaris-music:
+  filebrowser-data:

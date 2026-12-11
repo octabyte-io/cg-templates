@@ -95,7 +95,8 @@ export function faqSchema(faq: Faq[]): Json {
     mainEntity: faq.map((item) => ({
       '@type': 'Question',
       name: item.q,
-      acceptedAnswer: { '@type': 'Answer', text: item.a },
+      // Answers are written in Markdown; structured data states them as plain text.
+      acceptedAnswer: { '@type': 'Answer', text: item.a.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1') },
     })),
   };
 }
