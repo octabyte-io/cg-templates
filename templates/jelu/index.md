@@ -1,5 +1,5 @@
 ---
-tagline: A self-hosted reading tracker with reviews, quotes and Goodreads import.
+tagline: A self-hosted book tracker with reviews, quotes and Goodreads import.
 category: reading
 alternativeTo: [goodreads, storygraph]
 ease: easy
