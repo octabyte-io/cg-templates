@@ -3943,6 +3943,14 @@ export const PRODUCTS: Product[] = [
     pick: 'privatebin',
   },
   {
+    id: 'github-gist',
+    name: 'GitHub Gist',
+    icon: 'github',
+    job: 'sharing code snippets',
+    lede: 'Opengist is a free, open-source GitHub Gist alternative for keeping and sharing code snippets, notes and config files on your own server: every snippet is a Git repository you can clone and push, with public, unlisted and private snippets, search, revisions, forks and embeds. GitHub Gist is free, but its secret gists are only unlisted, so anyone with the link can read them; Opengist keeps private snippets behind your own sign-in, though it has none of GitHub’s community or integrations.',
+    pick: 'opengist',
+  },
+  {
     id: 'slido',
     name: 'Slido',
     job: 'live audience Q&A and polls',

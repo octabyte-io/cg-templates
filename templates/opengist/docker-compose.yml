@@ -1,0 +1,18 @@
+services:
+  opengist:
+    image: ghcr.io/thomiceli/opengist:1.16.0
+    restart: unless-stopped
+    environment:
+      OG_EXTERNAL_URL: ${EXTERNAL_URL}
+      OG_SECRET_KEY: ${SECRET_KEY}
+      # Logs go to the container output only; Cloudgate collects them.
+      OG_LOG_OUTPUT: stdout
+      # Git over SSH needs its own port, which Cloudgate doesn't route;
+      # clone, pull and push work over HTTPS instead.
+      OG_SSH_GIT_ENABLED: disabled
+    volumes:
+      # Snippets (Git repositories), the SQLite database and the search index.
+      - opengist-data:/opengist
+
+volumes:
+  opengist-data:
