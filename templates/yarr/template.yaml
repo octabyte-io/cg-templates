@@ -1,0 +1,32 @@
+name: yarr
+description: "yarr (yet another rss reader) is a small, self-hosted RSS reader for one person: news sites, blogs and podcasts in one fast, three-pane web app."
+version: "v2.9"
+tags:
+  - yarr rss reader
+  - lightweight rss reader
+  - self-hosted rss reader
+  - single-user rss reader
+  - fever api
+  - feedly alternative
+  - inoreader alternative
+links:
+  website: https://github.com/nkanaev/yarr
+  docs: https://github.com/nkanaev/yarr#readme
+  source: https://github.com/nkanaev/yarr
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  ADMIN_USERNAME:
+    ask:
+      label: Username
+      description: The name you sign in to yarr with. Cloudgate creates a strong password for it, shown afterwards on the app's variables page as ADMIN_PASSWORD.
+      default: admin
+      pattern: "[a-z][a-z0-9_-]{2,31}"
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /
+    note: "Sign in with your username and ADMIN_PASSWORD from the app's variables page; yarr has a single account."
+domains:
+  - { service: yarr, port: 7070 }

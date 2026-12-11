@@ -1,0 +1,27 @@
+name: MicroBin
+description: "MicroBin is a tiny self-hosted pastebin and file-sharing app: share text, code, files and short links that expire, with passwords and QR codes."
+version: "2.1.4"
+tags:
+  - self-hosted pastebin
+  - pastebin alternative
+  - privatebin alternative
+  - file sharing
+  - url shortener
+  - encrypted paste
+  - onetime secret alternative
+links:
+  website: https://microbin.eu
+  docs: https://microbin.eu/docs/intro/
+  source: https://github.com/szabodanika/microbin
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  MICROBIN_PUBLIC_PATH: { value: "{{domains.microbin.url}}" }
+  MICROBIN_ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: MICROBIN_ADMIN_PASSWORD
+  path: /admin
+domains:
+  - { service: microbin, port: 8080 }

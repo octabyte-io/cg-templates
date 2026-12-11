@@ -1,0 +1,27 @@
+name: 2FAuth
+description: "2FAuth is a self-hosted 2FA authenticator that keeps your two-factor accounts on your own server and shows their one-time codes in any browser."
+version: "9.1.0"
+tags:
+  - self-hosted 2fa
+  - 2fa authenticator
+  - authy alternative
+  - google authenticator alternative
+  - totp authenticator
+  - two-factor authentication
+  - web authenticator
+links:
+  website: https://docs.2fauth.app
+  docs: https://docs.2fauth.app
+  source: https://github.com/Bubka/2FAuth
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  APP_URL: { value: "{{domains.twofauth.url}}" }
+  APP_KEY: { generate: base64 }
+signIn:
+  firstVisit:
+    path: /register
+    note: "Register the first account; it becomes the administrator. There is no default password."
+domains:
+  - { service: twofauth, port: 8000 }

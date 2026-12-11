@@ -1,0 +1,29 @@
+services:
+  twofauth:
+    image: 2fauth/2fauth:9.1.0
+    restart: unless-stopped
+    # The image's nginx also listens on [::]:8000, which stops it on a server whose
+    # kernel has IPv6 turned off. Drop that line only there, then start as usual.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ ! -e /proc/net/if_inet6 ]; then
+          sed '/listen \[::\]:8000;/d' /etc/nginx/nginx.conf > /tmp/nginx.conf && cat /tmp/nginx.conf > /etc/nginx/nginx.conf
+        fi
+        exec /usr/local/bin/entrypoint.sh
+    environment:
+      APP_NAME: 2FAuth
+      APP_URL: ${APP_URL}
+      # Laravel's APP_KEY (32 random bytes, base64); it encrypts the stored 2FA secrets.
+      APP_KEY: base64:${APP_KEY}
+      # Cloudgate's proxy terminates HTTPS in front of the app.
+      TRUSTED_PROXIES: "*"
+      DB_CONNECTION: sqlite
+      MAIL_MAILER: log
+    volumes:
+      # SQLite database, storage (icons, OAuth keys, logs) and the install marker.
+      - twofauth-data:/2fauth
+
+volumes:
+  twofauth-data:

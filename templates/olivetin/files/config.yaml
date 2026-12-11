@@ -1,0 +1,66 @@
+# OliveTin's configuration: the buttons (actions) it shows and who can use them.
+# Docs: https://docs.olivetin.app
+#
+# Actions run inside the OliveTin container, which includes curl, ping, ssh,
+# git, jq, kubectl and apprise. It cannot reach the Cloudgate server itself or
+# its Docker socket; to run commands on another machine, use ssh from an action:
+# https://docs.olivetin.app/action_examples/ssh-easy.html
+#
+# Change this file and restart the app to apply it.
+
+listenAddressSingleHTTPFrontend: 0.0.0.0:1337
+logLevel: "INFO"
+pageTitle: OliveTin
+
+# Everyone must sign in; guests can do nothing.
+authRequireGuestsToLogin: true
+
+authLocalUsers:
+  enabled: true
+  users:
+    - username: admin
+      usergroup: admins
+      # Filled in at start from the ADMIN_PASSWORD variable.
+      password: "${{ OLIVETIN_ADMIN_PASSWORD_HASH }}"
+
+accessControlLists:
+  - name: admins
+    matchUsergroups: [admins]
+    addToEveryAction: true
+    permissions:
+      view: true
+      exec: true
+      logs: true
+      kill: true
+
+# Sample actions. They only read; replace them with your own.
+actions:
+  - title: Check a website
+    icon: ping
+    exec: ["curl", "-sS", "-o", "/dev/null", "-w", "HTTP %{http_code} in %{time_total}s\n", "--max-time", "15", "--", "{{ url }}"]
+    onclick: execution-dialog
+    arguments:
+      - name: url
+        title: Address
+        type: url
+        default: https://www.olivetin.app
+
+  - title: Ping a host
+    icon: ping
+    shell: ping -c 3 -- {{ host }}
+    onclick: execution-dialog
+    arguments:
+      - name: host
+        title: Hostname
+        type: dnsname
+        default: one.one.one.one
+
+  - title: Show the date and time
+    icon: clock
+    exec: ["date", "-u"]
+    onclick: execution-dialog
+
+  - title: Check disk space
+    icon: disk
+    exec: ["df", "-h", "/home/olivetin"]
+    onclick: execution-dialog

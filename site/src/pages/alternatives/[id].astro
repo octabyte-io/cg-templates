@@ -47,18 +47,29 @@ const closedApps = apps.filter((app) => !kinds.get(app.id)!.openSource);
 // "self-hosted", so the title never calls that app open source.
 const kindWord = openApps.length === count ? 'open-source' : 'self-hosted';
 const KindWord = kindWord.charAt(0).toUpperCase() + kindWord.slice(1);
+// A freeware app (Sun-Panel) publishes no code at all, so it is never said to share its code.
+const unpublished = closedApps.filter((app) => kinds.get(app.id)!.label === 'Free, closed source');
+const conditional = closedApps.filter((app) => kinds.get(app.id)!.label !== 'Free, closed source');
+const conditionalLine = conditional.length
+  ? ` ${listNames(conditional.map((a) => `${a.name} (${kinds.get(a.id)!.label.toLowerCase()})`))} ${
+      // A partly open-source app (Enonic XP, Netdata) keeps only one part under other terms, so it
+      // isn't said to have branding or reselling limits it doesn't have.
+      conditional.every((a) => kinds.get(a.id)!.label === 'Partly open source')
+        ? `${conditional.length === 1 ? 'keeps' : 'keep'} part of ${conditional.length === 1 ? 'its' : 'their'} code under a licence with conditions an open-source licence does not have.`
+        : `${conditional.length === 1 ? 'publishes its code' : 'publish their code'} under a licence with conditions an open-source licence does not have, such as limits on reselling it, keeping the maker's branding or a paid key for some features.`
+    }`
+  : '';
+const unpublishedLine = unpublished.length
+  ? ` ${listNames(unpublished.map((a) => a.name))} ${unpublished.length === 1 ? 'is' : 'are'} free to use but closed source: ${
+      unpublished.length === 1 ? 'its maker does' : 'their makers do'
+    } not publish the code.`
+  : '';
 const freeLine =
   openApps.length === count
     ? `${count === 1 ? 'It is' : count === 2 ? 'Both are' : `All ${count} are`} free and open source.`
-    : `${count === 2 ? 'Both' : `All ${count}`} are free to self-host. ${listNames(openApps.map((a) => a.name)) || 'None'} ${openApps.length === 1 ? 'is' : 'are'} open source; ${listNames(
-        closedApps.map((a) => `${a.name} (${kinds.get(a.id)!.label.toLowerCase()})`),
-      )} ${
-        // A partly open-source app (Enonic XP, Netdata) keeps only one part under other terms, so it
-        // isn't said to have branding or reselling limits it doesn't have.
-        closedApps.every((a) => kinds.get(a.id)!.label === 'Partly open source')
-          ? `${closedApps.length === 1 ? 'keeps' : 'keep'} part of ${closedApps.length === 1 ? 'its' : 'their'} code under a licence with conditions an open-source licence does not have.`
-          : `${closedApps.length === 1 ? 'publishes its code' : 'publish their code'} under a licence with conditions an open-source licence does not have, such as limits on reselling it, keeping the maker's branding or a paid key for some features.`
-      }`;
+    : `${count === 2 ? 'Both' : `All ${count}`} are free to self-host. ${listNames(openApps.map((a) => a.name)) || 'None'} ${
+        openApps.length === 1 ? 'is' : 'are'
+      } open source${conditional.length ? ';' : '.'}${conditionalLine}${unpublishedLine}`;
 
 // The first sentence answers "what is the open-source <Product> alternative?" on its own, so an
 // answer engine can quote it as it stands (see `Product.lede`).
