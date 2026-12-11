@@ -13,7 +13,7 @@ Copy this folder to add an app to the Cloudgate Templates catalogue.
    - `docker-compose.yml`: the app's containers (delete it if you use the
      single-container form described in `cloudgate.yaml`)
    - `index.md`: the app's page on the website, in plain language
-   - `logo.svg`: the app's logo, square, under 100 KB (a square `logo.png` works too)
+   - `logo.svg`: the app's logo, square, under 100 KB (a square `logo.png` works too, at most 128 px: the site shows logos at 46 px at most, and every logo counts toward Cloudgate's 10 MB catalogue limit)
 3. **Check** it, then **try** it on your own Docker (Node 22 or newer):
 
    ```sh

@@ -1,0 +1,141 @@
+# DSpace 10.1, from the official Docker Compose files: docker-compose.yml in
+# DSpace/DSpace (REST API, PostgreSQL, Solr) and docker/docker-compose-dist.yml
+# in DSpace/dspace-angular (the production user interface), both at tag
+# dspace-10.1. Changes from them: the production "dspace" image instead of the
+# "-test" one, a Caddy proxy that serves the interface and the REST API (/server)
+# on one address, a generated database password, and the first administrator
+# created on first start from the email given at setup.
+services:
+  # The public address: /server goes to the REST API, everything else to the UI.
+  dspace:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    volumes:
+      - ../files/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - dspace-server
+      - dspace-angular
+
+  # The REST API (Spring Boot, Java 21). Settings in dspace.cfg are set with
+  # environment variables: "." is written __P__ and "-" is written __D__.
+  dspace-server:
+    image: dspace/dspace:dspace-10.1
+    restart: unless-stopped
+    depends_on:
+      dspace-db:
+        condition: service_healthy
+      dspace-solr:
+        condition: service_healthy
+    environment:
+      dspace__P__name: DSpace
+      dspace__P__server__P__url: ${APP_URL}/server
+      dspace__P__ui__P__url: ${APP_URL}
+      # The UI's server-side rendering reaches the API directly, inside the stack.
+      dspace__P__server__P__ssr__P__url: http://dspace-server:8080/server
+      db__P__url: jdbc:postgresql://dspace-db:5432/dspace
+      db__P__username: dspace
+      db__P__password: ${DB_PASSWORD}
+      solr__P__server: http://dspace-solr:8983/solr
+      # Where DSpace sends password resets, registrations and error reports from and to.
+      mail__P__admin: ${ADMIN_EMAIL}
+      # Trust the client address passed on by the proxies in front of the API.
+      proxies__P__trusted__P__ipranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16
+      LOGGING_CONFIG: /dspace/config/log4j2-container.xml
+      # Memory for the command-line tools run below (database migration, admin).
+      JAVA_OPTS: -Xmx512m -Dfile.encoding=UTF-8
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      # Uploaded files (the "assetstore").
+      - dspace-assetstore:/dspace/assetstore
+    # As upstream: run pending database migrations, then start the API. Added:
+    # on the very first start, create the administrator account (the
+    # "dspace create-administrator" command), and a fixed heap for the API.
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        set -e
+        /dspace/bin/dspace database migrate
+        if [ ! -f /dspace/assetstore/.cloudgate-admin-created ]; then
+          /dspace/bin/dspace create-administrator -e "$$ADMIN_EMAIL" -f DSpace -l Administrator -c en -p "$$ADMIN_PASSWORD"
+          touch /dspace/assetstore/.cloudgate-admin-created
+        fi
+        exec java -Xmx1536m -Dfile.encoding=UTF-8 -jar /dspace/webapps/server-boot.jar
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/server/api >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 10m
+
+  # The Angular user interface (server-side rendered, Node.js under PM2).
+  dspace-angular:
+    image: dspace/dspace-angular:dspace-10.1-dist
+    restart: unless-stopped
+    depends_on:
+      dspace-server:
+        condition: service_healthy
+    environment:
+      DSPACE_UI_SSL: "false"
+      DSPACE_UI_HOST: 0.0.0.0
+      DSPACE_UI_PORT: "4000"
+      DSPACE_UI_NAMESPACE: /
+      # The public addresses of the UI and the API (see files/config.yml).
+      DSPACE_APP_CONFIG_PATH: /app/config/cloudgate.yml
+      # Server-side rendering calls the API inside the stack.
+      DSPACE_REST_SSRBASEURL: http://dspace-server:8080/server
+    volumes:
+      - ../files/config.yml:/app/config/cloudgate.yml:ro
+      # Two UI processes instead of upstream's one per CPU core, to bound memory.
+      - ../files/dspace-ui.json:/app/dspace-ui.json:ro
+
+  dspace-db:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dspace
+      POSTGRES_USER: dspace
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - dspace-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dspace -d dspace"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # DSpace's own Solr build with its cores' configuration. As upstream: create
+  # each core on first start, copy in the current configuration, then run Solr
+  # as the "solr" user.
+  dspace-solr:
+    image: dspace/dspace-solr:dspace-10.1
+    restart: unless-stopped
+    user: root
+    working_dir: /var/solr/data
+    environment:
+      SOLR_JAVA_MEM: -Xms256m -Xmx768m
+    volumes:
+      - dspace-solr-data:/var/solr/data
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        init-var-solr
+        for core in authority oai search statistics qaevent suggestion audit; do
+          precreate-core $$core /opt/solr/server/solr/configsets/$$core
+          cp -r /opt/solr/server/solr/configsets/$$core/* $$core
+        done
+        chown -R solr:solr /var/solr
+        exec runuser -u solr -- solr-foreground
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8983/solr/search/admin/ping >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 2m
+
+volumes:
+  dspace-assetstore:
+  dspace-db-data:
+  dspace-solr-data:
