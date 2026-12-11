@@ -1,0 +1,20 @@
+name: PictShare
+description: "Self-hosted PictShare: upload images, videos, audio and text, share each by a short link on your own web address, and resize images by editing the link."
+version: "3.10.0"
+tags: [image hosting, imgur alternative, pastebin alternative, self-hosted image hosting, screenshot sharing, file sharing]
+links:
+  website: https://pictshare.net
+  docs: https://github.com/HaschekSolutions/pictshare/tree/master/rtfm
+  source: https://github.com/HaschekSolutions/pictshare
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  URL: { value: "{{domains.pictshare.url}}/" }
+  ADMIN_PASSWORD: { generate: password }
+  UPLOAD_CODE: { generate: password }
+signIn:
+  password: ADMIN_PASSWORD
+  path: /admin
+domains:
+  - { service: pictshare, port: 80 }
