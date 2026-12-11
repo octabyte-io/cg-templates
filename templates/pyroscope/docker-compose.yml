@@ -1,0 +1,42 @@
+# From Pyroscope's Docker install (https://grafana.com/docs/pyroscope/latest/get-started/):
+# the single "grafana/pyroscope" container in its default all-in-one mode, with
+# the web UI and the API that receives profiles on port 4040 and every profile
+# stored on the local disk. Changes from "docker run":
+# - a pinned version and a volume for the data;
+# - anonymous usage statistics turned off;
+# - a sign-in proxy in front, because Pyroscope itself has no sign-in.
+services:
+  # Pyroscope's UI and API have no accounts: anyone with the address could read
+  # the profiles or send their own. This proxy asks for the username "admin"
+  # and the generated password first. Profilers and Grafana Alloy send the same
+  # username and password (basic auth) when they push profiles.
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    # Caddy needs a bcrypt hash of the password; make it at each start.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - export BASIC_AUTH_HASH="$$(caddy hash-password --plaintext "$$ADMIN_PASSWORD")" && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ../files/Caddyfile.txt:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - pyroscope
+
+  pyroscope:
+    image: grafana/pyroscope:2.5.1
+    restart: unless-stopped
+    command:
+      - -config.file=/etc/pyroscope/config.yaml
+      - -usage-stats.enabled=false
+    volumes:
+      # Profiles, the metastore and the compactor's work files. The image runs
+      # from / and keeps everything under ./data, i.e. /data.
+      - pyroscope-data:/data
+    # The image is distroless (no shell, curl or wget), so there is no
+    # healthcheck; Pyroscope answers GET /ready once it is up.
+
+volumes:
+  pyroscope-data:

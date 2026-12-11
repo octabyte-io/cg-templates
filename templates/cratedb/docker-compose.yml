@@ -1,0 +1,57 @@
+# Based on CrateDB's official Docker instructions (cratedb.com/docs/guide/install/container/docker)
+# and the official "crate" image: one node serving the Admin UI and HTTP API on 4200 and the
+# PostgreSQL wire protocol on 5432 (inside the server).
+#
+# - discovery.type=single-node runs one node without cluster bootstrapping, so the host's
+#   vm.max_map_count is only a warning, not a startup failure.
+# - The image ships with sign-in turned off (everyone is the "crate" superuser). Because the
+#   Admin UI is on the internet, host-based auth is turned on: "crate" is trusted only from
+#   inside the container, everyone else signs in with a password. On every start the command
+#   below creates (or updates) the "admin" superuser with ADMIN_PASSWORD over localhost.
+services:
+  cratedb:
+    image: crate:6.5.2
+    restart: unless-stopped
+    environment:
+      # Java heap for the node; CrateDB recommends about a quarter to half of the memory.
+      CRATE_HEAP_SIZE: 1g
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    command:
+      - bash
+      - -c
+      - |
+        /docker-entrypoint.sh crate \
+          -Ccluster.name=cratedb \
+          -Cdiscovery.type=single-node \
+          -Cauth.host_based.enabled=true \
+          -Cauth.host_based.config.0.user=crate \
+          -Cauth.host_based.config.0.address=_local_ \
+          -Cauth.host_based.config.0.method=trust \
+          -Cauth.host_based.config.99.method=password &
+        pid=$$!
+        trap 'kill -TERM $$pid' TERM INT
+        sql() {
+          curl -fsS -H 'Content-Type: application/json' http://localhost:4200/_sql \
+            -d "{\"stmt\": \"$$1\"}" >/dev/null
+        }
+        until curl -fsS -o /dev/null http://localhost:4200/; do
+          kill -0 $$pid 2>/dev/null || exit 1
+          sleep 2
+        done
+        sql "CREATE USER admin WITH (password = '$$ADMIN_PASSWORD')" \
+          || sql "ALTER USER admin SET (password = '$$ADMIN_PASSWORD')"
+        sql "GRANT ALL PRIVILEGES TO admin"
+        echo "CrateDB: admin user ready"
+        wait $$pid
+    volumes:
+      - cratedb-data:/data
+    healthcheck:
+      # The image ships curl; localhost requests are trusted as the "crate" user.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:4200/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  cratedb-data:

@@ -1,0 +1,16 @@
+services:
+  rill:
+    image: rilldata/rill:v0.93.3
+    restart: unless-stopped
+    # Rill Developer: the project's files (rill.yaml, sources, models,
+    # dashboards) and its DuckDB database live in /home/rill/project.
+    # The image's user (rill, uid 1001) owns /home/rill, so the volume is
+    # mounted there to stay writable.
+    command: ["start", "/home/rill/project", "--no-open"]
+    environment:
+      HOME: /home/rill
+    volumes:
+      - rill-data:/home/rill
+
+volumes:
+  rill-data:
