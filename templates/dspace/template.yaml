@@ -1,0 +1,34 @@
+name: DSpace
+description: "Self-hosted DSpace is open-source institutional repository software for publishing, preserving and sharing papers, theses and research data."
+version: "10.1"
+tags: [institutional repository, digital commons alternative, open access repository, digital repository software, research data repository, figshare alternative, thesis repository]
+links:
+  website: https://dspace.org
+  docs: https://wiki.lyrasis.org/display/DSDOC/
+  source: https://github.com/DSpace/DSpace
+cloudgate: "0.3.11"
+compose: app
+# The REST API (1.5 GB Java heap), Solr (768 MB heap), two Angular UI
+# processes and PostgreSQL. DSpace asks for at least 4 GB; 8 GB is more comfortable.
+size: large
+inputs:
+  # The one public address: the user interface, with the REST API under /server.
+  APP_URL: { value: "{{domains.dspace.url}}" }
+  DB_PASSWORD: { generate: password }
+  # The password of the first administrator, created on first start.
+  ADMIN_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Administrator email
+      description: You sign in to DSpace with this email. DSpace also sends its notices from and to it.
+      format: email
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+  path: /login
+domains:
+  - { service: dspace, port: 80 }
+files:
+  - { path: Caddyfile }
+  - { path: config.yml }
+  - { path: dspace-ui.json }

@@ -1,0 +1,18 @@
+# One address for DSpace, as on DSpace's own demo site: the REST API under
+# /server, the Angular user interface everywhere else. Sharing one origin keeps
+# the API's sign-in and XSRF cookies first-party, with no cross-site setup.
+{
+	servers {
+		# Keep the X-Forwarded-* headers Cloudgate's proxy sets (https, client IP).
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	handle /server* {
+		reverse_proxy dspace-server:8080
+	}
+	handle {
+		reverse_proxy dspace-angular:4000
+	}
+}
