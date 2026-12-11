@@ -1,0 +1,25 @@
+name: Lyrion Music Server
+description: "Lyrion Music Server, formerly Logitech Media Server, is a self-hosted music server for Squeezebox players, with your music library, radio and plugins."
+version: "9.1.1"
+tags: [lyrion music server, logitech media server, squeezebox server, self-hosted music server, roon alternative, sonos alternative]
+links:
+  website: https://lyrion.org
+  docs: https://lyrion.org/getting-started/
+  source: https://github.com/LMS-Community/slimserver
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The password of Lyrion's web interface (user "admin"). Lyrion has no
+  # sign-in of its own by default, so the first start switches on its
+  # password protection with this password.
+  LMS_ADMIN_PASSWORD: { generate: password }
+  # The password of FileBrowser Quantum's user "admin", used to upload
+  # music at the second address.
+  FILEBROWSER_ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: LMS_ADMIN_PASSWORD
+domains:
+  - { service: lyrion, port: 9000 }
+  - { service: filebrowser, port: 80 }

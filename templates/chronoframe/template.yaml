@@ -1,0 +1,20 @@
+name: ChronoFrame
+description: "ChronoFrame is a self-hosted photo gallery for photographers: a photo wall, albums and a map of your shots with camera details, on your own domain."
+version: "1.3.1"
+tags: [self-hosted photo gallery, photography portfolio, flickr alternative, smugmug alternative, photo map, live photos, exif viewer]
+links:
+  website: https://chronoframe.art
+  docs: https://docs.chronoframe.art
+  source: https://github.com/HoshinoSuzumi/chronoframe
+cloudgate: "0.3.11"
+compose: app
+size: small
+signIn:
+  firstVisit:
+    path: /onboarding
+    note: "Finish the setup wizard and create the admin account; for local storage enter /app/data/storage."
+inputs:
+  NUXT_SESSION_PASSWORD: { generate: hex }
+  NUXT_APP_SECRET: { generate: hex }
+domains:
+  - { service: chronoframe, port: 3000 }

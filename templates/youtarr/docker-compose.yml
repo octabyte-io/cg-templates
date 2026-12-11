@@ -1,0 +1,66 @@
+# From Youtarr's docker-compose.yml at v1.97.2, with the named-volume database
+# of its docker-compose.arm.yml (the safer setup its docs recommend).
+services:
+  youtarr-db:
+    # The MariaDB release Youtarr's own compose file uses, pinned to its last patch.
+    image: mariadb:10.3.39
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: youtarr
+      MYSQL_TCP_PORT: 3321
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+    command: --port=3321 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --innodb-file-per-table=1 --innodb-large-prefix=ON
+    volumes:
+      - youtarr-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-P", "3321", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  youtarr:
+    image: dialmaster/youtarr:v1.97.2
+    restart: unless-stopped
+    depends_on:
+      youtarr-db:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-Etc/UTC}
+      DB_HOST: youtarr-db
+      DB_PORT: 3321
+      DB_USER: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD}
+      DB_NAME: youtarr
+      AUTH_ENABLED: "true"
+      # Signs in as "admin" with the generated password; Youtarr reapplies
+      # these at every start, so the one-time setup-token wizard never shows.
+      AUTH_PRESET_USERNAME: admin
+      AUTH_PRESET_PASSWORD: ${ADMIN_PASSWORD}
+      # Cloudgate's proxy is the one hop in front of Youtarr.
+      TRUST_PROXY: "1"
+      LOG_LEVEL: info
+      # Shown in Youtarr's settings as where the videos are kept.
+      YOUTUBE_OUTPUT_DIR: /usr/src/app/data
+    volumes:
+      # The downloaded videos, in channel folders Plex, Jellyfin or Emby can read.
+      - youtarr-videos:/usr/src/app/data
+      # Settings, channel thumbnails and download job state.
+      - youtarr-config:/app/config
+      - youtarr-images:/app/server/images
+      - youtarr-jobs:/app/jobs
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--output", "/dev/null", "http://localhost:3011/api/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+volumes:
+  youtarr-db-data:
+  youtarr-videos:
+  youtarr-config:
+  youtarr-images:
+  youtarr-jobs:

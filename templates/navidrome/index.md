@@ -62,6 +62,6 @@ Navidrome is a free, open-source, self-hosted music server that streams the musi
 
 Everyone in the household or team gets their own account, with their own playlists, favourites and play counts. A choir, for example, could put its rehearsal recordings and backing tracks on Navidrome, make a playlist for each concert, and let every singer practise their part from their phone.
 
-Navidrome has a web player that works on phones, and it speaks the Subsonic standard, so many third-party apps for iPhone, Android, desktop and car can connect with the same username and password. It can log your listening to Last.fm or ListenBrainz and share an album or playlist by link. It has no music catalogue: you bring your own music.
+Navidrome has a web player that works on phones, and it speaks the Subsonic standard, so many third-party apps for iPhone, Android, desktop and car can connect with the same username and password. It can log your listening to Last.fm or ListenBrainz, or to your own [Maloja](/templates/maloja/) server through its ListenBrainz setting, and share an album or playlist by link. It has no music catalogue: you bring your own music.
 
 Cloudgate installs Navidrome on a server Cloudgate provides or one you connect and gives it a secure web address. Open it right after setup to create the admin account. A second address opens File Browser, where you sign in with the password Cloudgate shows and upload your music; Navidrome adds new files by itself.

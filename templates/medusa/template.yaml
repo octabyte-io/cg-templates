@@ -1,0 +1,26 @@
+name: Medusa
+description: "Medusa is a free, self-hosted TV show manager that finds new episodes, sends them to your download client and files them in your library, like Sonarr."
+version: "1.0.27"
+tags: [medusa, pymedusa, tv show downloader, self-hosted tv show manager, sonarr alternative, sickchill alternative]
+links:
+  docs: https://github.com/pymedusa/Medusa/wiki
+  source: https://github.com/pymedusa/Medusa
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The password of Medusa's login page for the user "admin", set on the first start.
+  ADMIN_PASSWORD: { generate: password }
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: Used for air dates, times and schedules in Medusa, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: medusa, port: 8081 }
+files:
+  - { path: medusa-setup.py.txt }
