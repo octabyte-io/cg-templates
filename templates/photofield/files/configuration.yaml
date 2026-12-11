@@ -1,0 +1,15 @@
+# Photofield's settings (all options: defaults.yaml in its repository).
+# The photos live in /app/photos, the volume FileBrowser Quantum uploads into.
+collections:
+  # Every photo in the library, newest first, as a timeline.
+  - name: All Photos
+    layout: timeline
+    dirs:
+      - /app/photos
+
+  # Each top-level folder as its own collection. New folders appear after
+  # Photofield restarts; new photos in a collection after a rescan.
+  - expand_subdirs: true
+    expand_sort: desc
+    dirs:
+      - /app/photos

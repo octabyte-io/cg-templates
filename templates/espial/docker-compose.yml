@@ -1,0 +1,41 @@
+# From Espial's official compose files (the espial repo and espial-docker, v0.0.42):
+# one container, a SQLite database in /app/data, the web UI on port 3000.
+services:
+  espial:
+    image: jonschoning/espial:0.0.42
+    restart: unless-stopped
+    # Espial makes accounts only from its command line, so the first start creates
+    # the database and the "admin" account, then leaves a marker so later starts
+    # never reset that account's password or settings. The image is distroless
+    # with a minimal busybox (sh, ls, mkdir; no echo, test, wget or curl), hence
+    # "if ls" and no healthcheck.
+    command:
+      - sh
+      - -c
+      - >-
+        ./migration createdb &&
+        if ls /app/data/.cloudgate-admin-created >/dev/null 2>&1; then :; else
+        ./migration createuser --userName admin --userPassword "$$ADMIN_PASSWORD" &&
+        mkdir -p /app/data/.cloudgate-admin-created; fi &&
+        exec ./espial +RTS -T
+    environment:
+      PORT: "3000"
+      # The app's public address. Without it Espial builds its links and form
+      # targets from the request, which reads http:// behind Cloudgate's HTTPS proxy.
+      APPROOT: ${APP_URL}
+      SQLITE_DATABASE: /app/data/espial.sqlite3
+      # Cloudgate's proxy sets X-Forwarded-For, so log the visitor's address.
+      IP_FROM_HEADER: "true"
+      # Served over HTTPS by Cloudgate's proxy: mark the session cookie secure.
+      SSL_ONLY: "true"
+      # Espial wants a base64 key that decodes to 96 bytes. Two generated hex
+      # values make 128 characters, which are valid base64 and decode to 96 bytes,
+      # so sign-ins survive container updates.
+      CLIENT_SESSION_KEY: ${SESSION_KEY_A}${SESSION_KEY_B}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ARCHIVE_BACKEND: disabled
+    volumes:
+      - espial-data:/app/data
+
+volumes:
+  espial-data:

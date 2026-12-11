@@ -1,0 +1,10 @@
+services:
+  scribble-rs:
+    # The image is built FROM scratch: no shell, curl or wget, so no app
+    # healthcheck. Lobbies live in memory, so there is no data volume.
+    image: biosmarcel/scribble.rs:v0.9.14
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      # Used for the page's canonical link and share-preview image.
+      ROOT_URL: ${ROOT_URL}
