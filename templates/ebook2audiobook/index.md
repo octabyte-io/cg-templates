@@ -66,6 +66,6 @@ ebook2audiobook is free, open-source, self-hosted software that turns an e-book 
 
 You upload a book file in a web page, choose the language and a voice, or upload a short recording to clone one, and download the result as an M4B audiobook or another audio format. A teacher, for example, could turn an out-of-copyright novel into an audiobook for students who prefer to listen, without sending the text anywhere.
 
-It reads EPUB, MOBI, AZW3, PDF, Word and many other formats, supports more than a thousand languages through dozens of speech engines, and its M4B files play in Audiobookshelf and most audiobook apps. Conversion is slow without a graphics card, and copy-protected Kindle or Audible books can't be used.
+It reads EPUB, MOBI, AZW3, PDF, Word and many other formats, supports more than a thousand languages through dozens of speech engines, and its M4B files play in Audiobookshelf and most audiobook apps. To follow a document on screen while it is read aloud, with each word highlighted, [OpenReader](/templates/openreader/) is the closer fit, and it exports M4B audiobooks too. Conversion is slow without a graphics card, and copy-protected Kindle or Audible books can't be used.
 
 Cloudgate installs ebook2audiobook on a server Cloudgate provides or one you connect and gives it a secure web address. The page has no login, so anyone with the address can use it: keep it private.

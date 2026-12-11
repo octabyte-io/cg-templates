@@ -940,6 +940,13 @@ export const PRODUCTS: Product[] = [
     pick: 'gathio',
   },
   {
+    id: 'skribbl-io',
+    name: 'skribbl.io',
+    job: 'drawing and guessing games',
+    lede: 'Scribble.rs is a free, open-source skribbl.io alternative: the same draw-and-guess game in the browser, with private lobbies you share by link, your own word lists and no accounts, on your own server. skribbl.io is free to play but shows ads and runs every game on its servers; self-hosted Scribble.rs has no ads and keeps private games on your server, though its public lobbies fill only with people who use your server.',
+    pick: 'scribble-rs',
+  },
+  {
     id: 'facebook-events',
     name: 'Facebook Events',
     icon: 'facebook',
@@ -2037,6 +2044,20 @@ export const PRODUCTS: Product[] = [
     pick: 'jellyfin',
   },
   {
+    id: 'put-io',
+    name: 'Put.io',
+    job: 'fetching torrents and streaming them from the cloud',
+    lede: 'Webtor is a free, open-source Put.io alternative that fetches torrents on your own server and streams them in your browser: paste a magnet link and play a video straight away, or download one file or the whole torrent as a ZIP. Put.io is a paid subscription with more storage on each higher plan; self-hosted Webtor has no plan and no storage limit beyond your disk, though it has no phone or TV apps of its own, only the browser and a Stremio add-on, and a new torrent plays only as fast as the people sharing it.',
+    pick: 'webtor',
+  },
+  {
+    id: 'seedr',
+    name: 'Seedr',
+    job: 'downloading and streaming torrents in the cloud',
+    lede: 'Webtor is a free, open-source Seedr alternative that downloads torrents on your own server and streams them in your browser, with no torrent client on your device: play a video before it finishes, or download one file or the whole torrent as a ZIP. Seedr’s free plan gives you a small amount of storage and its paid plans add more; self-hosted Webtor has no storage plan beyond your server’s disk, though a new torrent plays only as fast as the people sharing it.',
+    pick: 'webtor',
+  },
+  {
     id: 'gamma',
     name: 'Gamma',
     job: 'making presentations with AI',
@@ -2800,6 +2821,13 @@ export const PRODUCTS: Product[] = [
     icon: 'goodreads',
     job: 'tracking what you read',
     lede: 'Ryot is the free, open-source Goodreads alternative we recommend for tracking what you read: log books and audiobooks with dates, ratings and reviews, see statistics, and import your Goodreads export. Goodreads is a social network owned by Amazon; a self-hosted tracker keeps your reading history on your own server, though it has no friends, community reviews or reading groups.',
+    pick: 'ryot',
+  },
+  {
+    id: 'storygraph',
+    name: 'StoryGraph',
+    job: 'tracking your reading and reading statistics',
+    lede: 'Ryot is the free, open-source StoryGraph alternative we recommend for tracking what you read: log books and audiobooks with dates, ratings and reviews, see statistics, and import your StoryGraph export. StoryGraph is free to use, with a paid Plus subscription for advanced statistics and more recommendations; a self-hosted tracker keeps your reading history on your own server, though it has no community or mood charts, and Ryot’s recommendations need its paid Pro key.',
     pick: 'ryot',
   },
   {
@@ -3624,6 +3652,13 @@ export const PRODUCTS: Product[] = [
     job: 'turning text into natural-sounding speech',
     lede: 'Kokoro-FastAPI is a free, open-source ElevenLabs alternative for turning text into natural-sounding speech, with 54 ready-made voices in 8 languages, a browser player and an API. ElevenLabs plans are priced by how much speech you generate; self-hosted Kokoro-FastAPI runs on an ordinary server with no graphics card and no per-character bill, though it cannot clone voices. For turning whole e-books into audiobooks with voice cloning, ebook2audiobook is the better fit.',
     pick: 'kokoro-fastapi',
+  },
+  {
+    id: 'speechify',
+    name: 'Speechify',
+    job: 'reading documents aloud',
+    lede: 'OpenReader is a free, open-source Speechify alternative that reads your EPUB, PDF, Word, Markdown and text files aloud while highlighting each word, and exports them as M4B or MP3 audiobooks. Speechify keeps its premium voices and features for a paid subscription; self-hosted OpenReader has no subscription and keeps your documents on your own server, though its free built-in voice covers five languages, premium cloud voices bill your own API key, and it has no Android app.',
+    pick: 'openreader',
   },
   {
     id: 'openai-tts',

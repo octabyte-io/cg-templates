@@ -56,6 +56,6 @@ Photoview is a free, open-source, self-hosted photo gallery that shows the photo
 
 Photoview makes thumbnails as soon as it scans a folder, so browsing thousands of large photos stays quick. It shows RAW camera files and videos in the browser, lists the camera, lens and exposure beside each picture, and groups photos by the faces in them. A photographer, for example, could upload each shoot as a folder, check the RAW files from anywhere, and send a client a password-protected link to their album.
 
-You can add users who each see only their own folders, which suits a family archive or a small studio. Photoview works in any web browser, on a computer or a phone, but it has no phone backup or phone app.
+You can add users who each see only their own folders, which suits a family archive or a small studio. Photoview works in any web browser, on a computer or a phone, but it has no phone backup or phone app. For an archive of thousands of photos on one zoomable timeline, [Photofield](/templates/photofield/) is another gallery that reads your folders without changing them.
 
 Cloudgate installs Photoview on a server Cloudgate provides or one you connect, with its database and a simple upload app at a second web address, and gives both secure web addresses. The first person to open Photoview creates the admin account; you then upload photos and start a scan in Settings.

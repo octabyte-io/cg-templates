@@ -1,0 +1,26 @@
+services:
+  pictshare:
+    image: hascheksolutions/pictshare:3.10.0
+    restart: unless-stopped
+    environment:
+      # Public address shown in every upload link; must end with a slash.
+      URL: ${URL}
+      TITLE: PictShare
+      MAX_UPLOAD_SIZE: "100"
+      # Password of the admin panel at /admin (reports, stats, deleting files).
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # Uploads need this code, so the instance is not an open file host.
+      UPLOAD_CODE: ${UPLOAD_CODE}
+      # Cloudgate's reverse proxy reaches the app from a private network;
+      # trust its X-Forwarded-For so logs and IP rules see the real visitor.
+      TRUSTED_PROXIES: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+    volumes:
+      - pictshare-data:/app/public/data
+      - pictshare-logs:/app/public/logs
+      # Built-in Redis cache and view counters.
+      - pictshare-redis:/var/lib/redis
+
+volumes:
+  pictshare-data:
+  pictshare-logs:
+  pictshare-redis:
