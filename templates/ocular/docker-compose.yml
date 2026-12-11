@@ -1,0 +1,24 @@
+services:
+  ocular:
+    image: ghcr.io/simonwep/ocular:v2.4.1
+    restart: unless-stopped
+    # One container: the web app and its small backend (genesis), which keeps
+    # every budget in the data volume below.
+    environment:
+      GENESIS_JWT_SECRET: ${JWT_SECRET}
+      # Minutes a login lasts, as in the official deployment guide.
+      GENESIS_JWT_TOKEN_EXPIRATION: "60"
+      # Creates the admin account "admin" (the "!" makes it an admin) on start.
+      # Admins add and remove other users in the app.
+      GENESIS_CREATE_USERS: "admin!:${ADMIN_PASSWORD}"
+    volumes:
+      - ocular-data:/data/genesis
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  ocular-data:
