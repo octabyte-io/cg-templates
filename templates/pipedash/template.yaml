@@ -1,0 +1,28 @@
+name: Pipedash
+description: "Pipedash is a self-hosted CI/CD dashboard: watch, rerun and cancel pipelines from GitHub Actions, GitLab CI, Jenkins, Buildkite and more in one place."
+version: "0.16.0"
+tags:
+  - ci/cd dashboard
+  - datadog ci visibility alternative
+  - github actions dashboard
+  - pipeline monitoring
+  - jenkins dashboard
+  - devops dashboard
+links:
+  website: https://pipedash.app
+  docs: https://pipedash.app/docs
+  source: https://github.com/hcavarsan/pipedash
+cloudgate: "0.3.11"
+compose: app
+# One small static Rust binary with SQLite; it needs little memory.
+size: xsmall
+inputs:
+  # Pipedash's single login: the vault password. It encrypts the provider
+  # tokens Pipedash stores and is the password (and API bearer token) the web
+  # app asks for. Cloudgate creates it; it is shown afterwards on the app's
+  # variables page. Changing it later makes the stored tokens unreadable.
+  PIPEDASH_VAULT_PASSWORD: { generate: password }
+signIn:
+  password: PIPEDASH_VAULT_PASSWORD
+domains:
+  - { service: pipedash, port: 8080 }

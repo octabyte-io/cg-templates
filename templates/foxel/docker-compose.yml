@@ -1,0 +1,18 @@
+services:
+  foxel:
+    image: ghcr.io/drizzletime/foxel:v2.4.0
+    restart: unless-stopped
+    environment:
+      FOXEL_PORT: "80"
+      TZ: UTC
+      # Signs sign-in tokens and temporary download links.
+      SECRET_KEY: ${SECRET_KEY}
+      TEMP_LINK_SECRET_KEY: ${TEMP_LINK_SECRET_KEY}
+      # The public address, used for links and the MCP endpoint's host check.
+      APP_DOMAIN: ${APP_DOMAIN}
+    volumes:
+      # SQLite database, local storage mount, thumbnails and upload temp files.
+      - foxel-data:/app/data
+
+volumes:
+  foxel-data:

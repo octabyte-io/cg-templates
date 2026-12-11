@@ -1,0 +1,47 @@
+services:
+  jobsync:
+    image: ghcr.io/gsync/jobsync:1.2.2
+    restart: unless-stopped
+    depends_on:
+      jobsync-db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://jobsync:${POSTGRES_PASSWORD}@jobsync-db:5432/jobsync
+      BUNDLED_DB: "0"
+      AUTH_SECRET: ${AUTH_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      NEXTAUTH_URL: ${NEXTAUTH_URL}
+      AUTH_TRUST_HOST: "true"
+      MCP_ENABLED: "true"
+      TZ: ${TZ:-Etc/UTC}
+    volumes:
+      # Uploaded resumes and other files.
+      - jobsync-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:3737"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  jobsync-db:
+    # Postgres 18 with the pgvector extension, as the project's own compose file uses.
+    image: pgvector/pgvector:1.0.0-pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jobsync
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: jobsync
+    volumes:
+      # Postgres 18 keeps its data under /var/lib/postgresql.
+      - jobsync-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobsync -d jobsync"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  jobsync-data:
+  jobsync-db-data:

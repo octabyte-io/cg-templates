@@ -1,0 +1,18 @@
+name: Flyimg
+description: "Flyimg is a self-hosted image server that resizes, crops and compresses images from their URL and serves AVIF or WebP, cached on your own server."
+version: "1.12.13"
+tags: [cloudinary alternative, image resizing server, image optimization, image cdn, avif webp conversion, imgix alternative]
+links:
+  website: https://flyimg.io
+  docs: https://docs.flyimg.io
+  source: https://github.com/flyimg/flyimg
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The app's public address. Flyimg uses it when it returns the address of
+  # a processed image (the /path/ endpoint) instead of guessing from the
+  # request, which behind Cloudgate's proxy would say http.
+  APP_URL: { value: "{{domains.flyimg.url}}" }
+domains:
+  - { service: flyimg, port: 80 }

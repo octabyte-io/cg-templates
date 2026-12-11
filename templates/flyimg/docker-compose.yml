@@ -1,0 +1,20 @@
+services:
+  flyimg:
+    # The official image (flyimg/flyimg on Docker Hub), built by the project's
+    # release workflow for every tag. It runs nginx and php-fpm on port 80.
+    image: flyimg/flyimg:1.12.13
+    restart: unless-stopped
+    environment:
+      HOSTNAME_URL: ${APP_URL}
+    volumes:
+      # The cache of processed images, so each size is generated only once.
+      - flyimg-uploads:/var/www/html/web/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  flyimg-uploads:
