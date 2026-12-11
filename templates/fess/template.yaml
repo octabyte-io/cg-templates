@@ -1,0 +1,29 @@
+name: Fess
+description: "Self-hosted Fess is open-source enterprise search: it crawls your websites, shared drives and databases and finds words inside PDFs and Office files."
+version: "15.10.0"
+tags: [enterprise search, glean alternative, google site search alternative, file server search, intranet search, document search, open source search engine]
+links:
+  website: https://fess.codelibs.org
+  docs: https://fess.codelibs.org/15.10/install/index.html
+  source: https://github.com/codelibs/fess
+cloudgate: "0.3.11"
+compose: app
+# Two Java containers: Fess (512 MB heap, plus a crawler process while a crawl
+# runs) and OpenSearch with the Fess plugins (1 GB heap). The project asks for
+# at least 4 GB of memory.
+size: large
+inputs:
+  # The first password of the "admin" account. Fess asks for a new one at the
+  # first sign-in only if it is "admin", so this one is kept.
+  ADMIN_PASSWORD: { generate: password }
+  # Encrypts the passwords stored in crawl and data store settings. A generated
+  # password is 32 characters, a valid AES key. Keep it: values saved with one
+  # key can't be read with another.
+  CIPHER_KEY: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+  path: /admin
+domains:
+  # The search page at /, the admin console at /admin.
+  - { service: fess, port: 8080 }

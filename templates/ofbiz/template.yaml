@@ -1,0 +1,23 @@
+name: Apache OFBiz
+description: "Apache OFBiz is a self-hosted, open-source ERP for accounting, orders, inventory, warehouses and manufacturing, one system you can shape to your business."
+version: "24.09.09"
+tags: [netsuite alternative, open source erp, self-hosted erp, inventory management, warehouse management, manufacturing erp, order management]
+links:
+  website: https://ofbiz.apache.org
+  docs: https://ofbiz.apache.org/documentation.html
+  source: https://github.com/apache/ofbiz-framework
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  OFBIZ_HOST: { value: "{{domains.ofbiz.host}}" }
+  DB_PASSWORD: { generate: password }
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+  path: /partymgr
+domains:
+  - { service: ofbiz, port: 8080 }
+files:
+  - { path: ofbiz-databases.sql }

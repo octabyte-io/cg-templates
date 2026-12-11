@@ -4481,6 +4481,21 @@ export const PRODUCTS: Product[] = [
     lede: 'ShadowBroker is a free, open-source Liveuamap alternative: a live map you host that places news, conflict events from GDELT, front lines and public Telegram channels where they happen, together with live flights, ships and natural hazards. Liveuamap is a hosted map with paid ad-free plans; ShadowBroker runs on your own server with no ads, accounts or analytics, though its events come from public feeds, each with its own terms, and it needs a server with about 4 GB of memory.',
     pick: 'shadowbroker',
   },
+  {
+    id: 'google-programmable-search',
+    name: 'Google Programmable Search',
+    icon: 'google',
+    job: 'search on your own website',
+    lede: 'Fess is a free, open-source Google Programmable Search alternative: it crawls your website from your own server and gives it a search box with no ads, and it can search private pages, shared folders and documents too. Google’s search box shows ads unless you qualify as a non-profit, school or government body, and Google closed its Custom Search JSON API to new customers with an end date of 1 January 2027; with Fess you run the server yourself, with at least 4 GB of memory.',
+    pick: 'fess',
+  },
+  {
+    id: 'mixel',
+    name: 'Mixel',
+    job: 'home bar cocktail recipes',
+    lede: 'Bar Assistant is a free, open-source Mixel alternative: keep a shelf of the bottles you own, see which cocktails you can make now and get a shopping list for the rest, in any browser and shared with the people in your bar. Mixel is a phone and tablet app that sells its full library of over 2,600 recipes through in-app purchases; Bar Assistant starts with 500-plus recipes and has no app-store app, but every feature is free and works on any phone or computer.',
+    pick: 'bar-assistant',
+  },
 ];
 
 export const productById = new Map(PRODUCTS.map((product) => [product.id, product]));

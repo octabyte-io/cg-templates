@@ -1,0 +1,21 @@
+name: Warracker
+description: "Warracker is a self-hosted warranty tracker: store receipts and manuals, follow claims and get a reminder by email or chat before a warranty ends."
+version: "1.0.9"
+tags: [warranty tracker, self-hosted warranty tracker, receipt organizer, warranty expiration reminder, product manuals, warranty claims]
+links:
+  website: https://github.com/sassanix/Warracker
+  docs: https://github.com/sassanix/Warracker/wiki
+  source: https://github.com/sassanix/Warracker
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  APP_URL: { value: "{{domains.warracker.url}}" }
+  SECRET_KEY: { generate: hex }
+  DB_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /register.html
+    note: "Create your account; the first account made in Warracker becomes the admin."
+domains:
+  - { service: warracker, port: 5000 }

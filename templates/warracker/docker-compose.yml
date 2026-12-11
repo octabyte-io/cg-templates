@@ -1,0 +1,46 @@
+services:
+  warracker:
+    image: ghcr.io/sassanix/warracker/main:1.0.9
+    restart: unless-stopped
+    depends_on:
+      warrackerdb:
+        condition: service_healthy
+    environment:
+      DB_HOST: warrackerdb
+      DB_PORT: 5432
+      DB_NAME: warranty_db
+      DB_USER: warranty_user
+      DB_PASSWORD: ${DB_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY}
+      # The app's public address, used in email links and sign-in redirects.
+      FRONTEND_URL: ${APP_URL}
+      APP_BASE_URL: ${APP_URL}
+      MAX_UPLOAD_MB: 32
+      # Cloudgate's own proxy sits in front, so the app serves its pages
+      # straight from gunicorn on port 5000 (Warracker's supported
+      # DISABLE_NGINX mode). This also keeps it starting on servers with
+      # IPv6 turned off, where the bundled nginx fails to listen on [::]:80.
+      DISABLE_NGINX: "true"
+      WARRACKER_MEMORY_MODE: optimized
+      PYTHONUNBUFFERED: 1
+    volumes:
+      - warracker-uploads:/data/uploads
+
+  warrackerdb:
+    image: postgres:15.20-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: warranty_db
+      POSTGRES_USER: warranty_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - warracker-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U warranty_user -d warranty_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  warracker-uploads:
+  warracker-db-data:

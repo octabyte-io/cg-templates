@@ -1,0 +1,56 @@
+# From OFBiz's own Docker setup (DOCKER.adoc and docker/examples/postgres-demo in
+# apache/ofbiz-framework): the official image, with PostgreSQL instead of the embedded Derby.
+services:
+  ofbiz:
+    image: ghcr.io/apache/ofbiz:24.09.09
+    restart: unless-stopped
+    depends_on:
+      ofbiz-db:
+        condition: service_healthy
+    environment:
+      # First start only: load the seed data (no demo records) and create the admin user.
+      # Loading takes several minutes before the web pages answer.
+      OFBIZ_DATA_LOAD: seed
+      OFBIZ_ADMIN_USER: admin
+      OFBIZ_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # Host names OFBiz accepts in the Host header (it refuses others); localhost stays
+      # allowed as in OFBiz's default list.
+      OFBIZ_HOST: ${OFBIZ_HOST},localhost,127.0.0.1
+      OFBIZ_POSTGRES_HOST: ofbiz-db
+      OFBIZ_POSTGRES_OFBIZ_DB: ofbiz
+      OFBIZ_POSTGRES_OFBIZ_USER: ofbiz
+      OFBIZ_POSTGRES_OFBIZ_PASSWORD: ${DB_PASSWORD}
+      OFBIZ_POSTGRES_OLAP_DB: ofbizolap
+      OFBIZ_POSTGRES_OLAP_USER: ofbiz
+      OFBIZ_POSTGRES_OLAP_PASSWORD: ${DB_PASSWORD}
+      OFBIZ_POSTGRES_TENANT_DB: ofbiztenant
+      OFBIZ_POSTGRES_TENANT_USER: ofbiz
+      OFBIZ_POSTGRES_TENANT_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      # The image's volumes: changed config files, runtime data and logs (with the
+      # first-run state), and the PostgreSQL driver it downloads on the first start.
+      - ofbiz-config:/ofbiz/config
+      - ofbiz-runtime:/ofbiz/runtime
+      - ofbiz-lib-extra:/ofbiz/lib-extra
+
+  ofbiz-db:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ofbiz
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ofbiz
+    volumes:
+      - ofbiz-db-data:/var/lib/postgresql/data
+      - ../files/ofbiz-databases.sql:/docker-entrypoint-initdb.d/10-ofbiz-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ofbiz -d ofbiz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ofbiz-config:
+  ofbiz-runtime:
+  ofbiz-lib-extra:
+  ofbiz-db-data:
