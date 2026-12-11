@@ -76,12 +76,12 @@ user guide's [back up a whole Compose stack](https://cloudgate.octabyte.io/docs/
 | 3 | Plausible Analytics | `plausible` | Popular swap | 2 | done |
 | 4 | Mattermost | `mattermost` | Popular swap | 3 | done |
 | 5 | listmonk | `listmonk` | Popular swap | 2 | done |
-| 6 | Ghost | `ghost` | Alternatives or compare page | 7 | in PR #109 |
-| 7 | CourseLit | `courselit` | Alternatives or compare page | 6 | in PR #109 |
-| 8 | Didacta | `didacta` | Alternatives or compare page | 6 | in PR #109 |
-| 9 | Directus | `directus` | Alternatives or compare page | 6 | todo |
-| 10 | Enonic XP | `enonic-xp` | Alternatives or compare page | 6 | todo |
-| 11 | GLPI | `glpi` | Alternatives or compare page | 6 | todo |
+| 6 | Ghost | `ghost` | Alternatives or compare page | 7 | done |
+| 7 | CourseLit | `courselit` | Alternatives or compare page | 6 | done |
+| 8 | Didacta | `didacta` | Alternatives or compare page | 6 | done |
+| 9 | Directus | `directus` | Alternatives or compare page | 6 | in PR #139 |
+| 10 | Enonic XP | `enonic-xp` | Alternatives or compare page | 6 | in PR #139 |
+| 11 | GLPI | `glpi` | Alternatives or compare page | 6 | in PR #139 |
 | 12 | Orchard Core | `orchard-core` | Alternatives or compare page | 6 | todo |
 | 13 | OTOBO | `otobo` | Alternatives or compare page | 6 | todo |
 | 14 | Squidex | `squidex` | Alternatives or compare page | 6 | todo |
@@ -658,3 +658,93 @@ user guide's [back up a whole Compose stack](https://cloudgate.octabyte.io/docs/
 | 585 | ntfy | `ntfy` | Alternatives or compare page | 2 | todo |
 | 586 | AFFiNE | `affine` | Alternatives or compare page | 3 | todo |
 | 587 | Budibase | `budibase` | Alternatives or compare page | 5 | todo |
+| 588 | OpenSign | `opensign` | Alternatives or compare page | 6 | todo |
+| 589 | AutoGPT | `autogpt` | Alternatives or compare page | 5 | todo |
+| 590 | ChatterMate | `chattermate` | Alternatives or compare page | 5 | todo |
+| 591 | Firecrawl | `firecrawl` | Alternatives or compare page | 5 | todo |
+| 592 | Frappe CRM | `frappe-crm` | Alternatives or compare page | 5 | todo |
+| 593 | Krayin CRM | `krayin` | Alternatives or compare page | 5 | todo |
+| 594 | Plunk | `plunk` | Alternatives or compare page | 5 | todo |
+| 595 | Securo | `securo` | Alternatives or compare page | 5 | todo |
+| 596 | bolt.diy | `bolt-diy` | Alternatives or compare page | 4 | todo |
+| 597 | Centrifugo | `centrifugo` | Alternatives or compare page | 4 | todo |
+| 598 | code-server | `code-server` | Alternatives or compare page | 4 | todo |
+| 599 | Gogs | `gogs` | Alternatives or compare page | 4 | todo |
+| 600 | Kopia | `kopia` | Alternatives or compare page | 4 | todo |
+| 601 | LocalAI | `localai` | Alternatives or compare page | 4 | todo |
+| 602 | Mailtrain | `mailtrain` | Alternatives or compare page | 4 | todo |
+| 603 | MicroBin | `microbin` | Alternatives or compare page | 4 | todo |
+| 604 | Microweber | `microweber` | Alternatives or compare page | 4 | todo |
+| 605 | Movim | `movim` | Alternatives or compare page | 4 | todo |
+| 606 | Notifo | `notifo` | Alternatives or compare page | 4 | todo |
+| 607 | Novu | `novu` | Alternatives or compare page | 4 | todo |
+| 608 | Odysseus | `odysseus` | Alternatives or compare page | 4 | todo |
+| 609 | Apache OFBiz | `ofbiz` | Alternatives or compare page | 4 | todo |
+| 610 | ShadowBroker | `shadowbroker` | Alternatives or compare page | 4 | todo |
+| 611 | Tuwunel | `tuwunel` | Alternatives or compare page | 4 | todo |
+| 612 | 2FAuth | `twofauth` | Alternatives or compare page | 4 | todo |
+| 613 | Typebot | `typebot` | Alternatives or compare page | 4 | todo |
+| 614 | Bracket | `bracket` | Alternatives or compare page | 3 | todo |
+| 615 | ChartDB | `chartdb` | Alternatives or compare page | 3 | todo |
+| 616 | ChronoFrame | `chronoframe` | Alternatives or compare page | 3 | todo |
+| 617 | Databasement | `databasement` | Alternatives or compare page | 3 | todo |
+| 618 | Fess | `fess` | Alternatives or compare page | 3 | todo |
+| 619 | Garage | `garage` | Alternatives or compare page | 3 | todo |
+| 620 | Hyperswitch | `hyperswitch` | Alternatives or compare page | 3 | todo |
+| 621 | Infisical | `infisical` | Alternatives or compare page | 3 | todo |
+| 622 | Label Studio | `label-studio` | Alternatives or compare page | 3 | todo |
+| 623 | Lyrion Music Server | `lyrion-music-server` | Alternatives or compare page | 3 | todo |
+| 624 | MLflow | `mlflow` | Alternatives or compare page | 3 | todo |
+| 625 | Next AI Draw.io | `next-ai-draw-io` | Alternatives or compare page | 3 | todo |
+| 626 | OpenCart | `opencart` | Alternatives or compare page | 3 | todo |
+| 627 | Opik | `opik` | Alternatives or compare page | 3 | todo |
+| 628 | Polaris | `polaris` | Alternatives or compare page | 3 | todo |
+| 629 | QloApps | `qloapps` | Alternatives or compare page | 3 | todo |
+| 630 | SeaweedFS | `seaweedfs` | Alternatives or compare page | 3 | todo |
+| 631 | Talkyard | `talkyard` | Alternatives or compare page | 3 | todo |
+| 632 | TubeSync | `tubesync` | Alternatives or compare page | 3 | todo |
+| 633 | VERT | `vert` | Alternatives or compare page | 3 | todo |
+| 634 | xyOps | `xyops` | Alternatives or compare page | 3 | todo |
+| 635 | yarr | `yarr` | Alternatives or compare page | 3 | todo |
+| 636 | Youtarr | `youtarr` | Alternatives or compare page | 3 | todo |
+| 637 | AList | `alist` | Alternatives or compare page | 2 | todo |
+| 638 | Bar Assistant | `bar-assistant` | Alternatives or compare page | 2 | todo |
+| 639 | Bichon | `bichon` | Alternatives or compare page | 2 | todo |
+| 640 | Buzz | `buzz` | Alternatives or compare page | 2 | todo |
+| 641 | Dittofeed | `dittofeed` | Alternatives or compare page | 2 | todo |
+| 642 | drawDB | `drawdb` | Alternatives or compare page | 2 | todo |
+| 643 | Flame | `flame` | Alternatives or compare page | 2 | todo |
+| 644 | Flowsint | `flowsint` | Alternatives or compare page | 2 | todo |
+| 645 | HolyArrs | `holyarrs` | Alternatives or compare page | 2 | todo |
+| 646 | Invidious | `invidious` | Alternatives or compare page | 2 | todo |
+| 647 | Langfuse | `langfuse` | Alternatives or compare page | 2 | todo |
+| 648 | Mail Archiver | `mail-archiver` | Alternatives or compare page | 2 | todo |
+| 649 | Maloja | `maloja` | Alternatives or compare page | 2 | todo |
+| 650 | Manyfold | `manyfold` | Alternatives or compare page | 2 | todo |
+| 651 | Networking Toolbox | `networking-toolbox` | Alternatives or compare page | 2 | todo |
+| 652 | NewsNow | `newsnow` | Alternatives or compare page | 2 | todo |
+| 653 | Nightingale | `nightingale` | Alternatives or compare page | 2 | todo |
+| 654 | OliveTin | `olivetin` | Alternatives or compare page | 2 | todo |
+| 655 | Ollama | `ollama` | Alternatives or compare page | 2 | todo |
+| 656 | OmniRoute | `omniroute` | Alternatives or compare page | 2 | todo |
+| 657 | OpenStock | `openstock` | Alternatives or compare page | 2 | todo |
+| 658 | PairDrop | `pairdrop` | Alternatives or compare page | 2 | todo |
+| 659 | Qdrant | `qdrant` | Alternatives or compare page | 2 | todo |
+| 660 | RomM | `romm` | Alternatives or compare page | 2 | todo |
+| 661 | SillyTavern | `sillytavern` | Alternatives or compare page | 2 | todo |
+| 662 | Sun-Panel | `sun-panel` | Alternatives or compare page | 2 | todo |
+| 663 | Tautulli | `tautulli` | Alternatives or compare page | 2 | todo |
+| 664 | The Lounge | `the-lounge` | Alternatives or compare page | 2 | todo |
+| 665 | WriteFreely | `writefreely` | Alternatives or compare page | 2 | todo |
+| 666 | autobrr | `autobrr` | Alternatives or compare page | 1 | todo |
+| 667 | Bazarr | `bazarr` | Alternatives or compare page | 1 | todo |
+| 668 | CyberChef | `cyberchef` | Alternatives or compare page | 1 | todo |
+| 669 | ErsatzTV | `ersatztv` | Alternatives or compare page | 1 | todo |
+| 670 | Medusa | `medusa` | Alternatives or compare page | 1 | todo |
+| 671 | Shelfmark | `shelfmark` | Alternatives or compare page | 1 | todo |
+| 672 | slskd | `slskd` | Alternatives or compare page | 1 | todo |
+| 673 | Stash | `stash` | Alternatives or compare page | 1 | todo |
+| 674 | Suwayomi | `suwayomi` | Alternatives or compare page | 1 | todo |
+| 675 | Tinyauth | `tinyauth` | Alternatives or compare page | 1 | todo |
+| 676 | Tracearr | `tracearr` | Alternatives or compare page | 1 | todo |
+| 677 | Warracker | `warracker` | Alternatives or compare page | 1 | todo |
