@@ -1,0 +1,174 @@
+# From Laminar's official docker-compose-full.yml at tag v0.3.5, the setup its
+# README recommends for production: the web app (frontend), the app server (API,
+# trace ingestion and workers), PostgreSQL, ClickHouse, Quickwit (full-text
+# search over spans), RabbitMQ and Valkey. Changes: images pinned to versions,
+# the example passwords and secrets replaced by generated ones, the public web
+# addresses filled in, ClickHouse's raised open-file limit and extra
+# capabilities left out (not every host lets a container raise them), and an
+# nginx sign-in gate (laminar) put in front of the web app, because self-hosted
+# Laminar signs people in with an email address and no password (see
+# files/laminar-nginx.conf). Optional settings the official file leaves empty
+# (LLM providers, AWS, Azure, ClickHouse access to Postgres) are left out.
+
+x-laminar-env: &laminar-env
+  DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@laminar-db:5432/postgres
+  SHARED_SECRET_TOKEN: ${SHARED_SECRET_TOKEN}
+  AEAD_SECRET_KEY: ${AEAD_SECRET_KEY}
+  CLICKHOUSE_URL: http://laminar-clickhouse:8123
+  CLICKHOUSE_USER: laminar
+  CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+  CLICKHOUSE_RO_USER: laminar
+  CLICKHOUSE_RO_PASSWORD: ${CLICKHOUSE_PASSWORD}
+  QUICKWIT_SEARCH_URL: http://laminar-quickwit:7280
+  REDIS_URL: redis://laminar-valkey:6379
+  ENVIRONMENT: FULL
+  # Public address of the app server's MCP endpoint, for AI coding tools.
+  MCP_RESOURCE_URL: ${MCP_RESOURCE_URL}
+  NEXT_PUBLIC_URL: ${LAMINAR_URL}
+
+x-laminar-depends-on: &laminar-depends-on
+  laminar-db:
+    condition: service_healthy
+  laminar-clickhouse:
+    condition: service_healthy
+  laminar-quickwit:
+    condition: service_healthy
+  laminar-valkey:
+    condition: service_healthy
+
+services:
+  # The sign-in gate in front of the web app: username admin, password ADMIN_PASSWORD.
+  laminar:
+    image: nginx:1.30.9-alpine
+    restart: unless-stopped
+    depends_on:
+      - laminar-frontend
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["printf 'admin:{PLAIN}%s\\n' \"$$LAMINAR_ADMIN_PASSWORD\" > /tmp/laminar.htpasswd && exec nginx -g 'daemon off;'"]
+    environment:
+      LAMINAR_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - ../files/laminar-nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  laminar-frontend:
+    image: ghcr.io/lmnr-ai/frontend:v0.3.5
+    restart: unless-stopped
+    depends_on: *laminar-depends-on
+    environment:
+      <<: *laminar-env
+      PORT: "5667"
+      HOSTNAME: 0.0.0.0
+      BACKEND_URL: http://laminar-app-server:8000
+      BACKEND_RT_URL: http://laminar-app-server:8002
+      NEXTAUTH_URL: ${LAMINAR_URL}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      # Laminar's default: a usage report every 6 hours (version, row counts and the
+      # email domains of users, never traces or prompts). "true" turns it off.
+      LAMINAR_TELEMETRY_DISABLED: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:5667/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 2m
+
+  # The API your code sends traces to (HTTP on its own web address), plus the
+  # background workers.
+  laminar-app-server:
+    image: ghcr.io/lmnr-ai/app-server:v0.3.5
+    restart: unless-stopped
+    depends_on:
+      <<: *laminar-depends-on
+      laminar-rabbitmq:
+        condition: service_healthy
+    environment:
+      <<: *laminar-env
+      PORT: "8000"
+      GRPC_PORT: "8001"
+      RABBITMQ_URL: amqp://laminar:${RABBITMQ_PASSWORD}@laminar-rabbitmq:5672/%2f
+      QUICKWIT_INGEST_URL: http://laminar-quickwit:7281
+      QUICKWIT_SPANS_INDEX_ID: spans_v2
+      NEXT_INTERNAL_URL: http://laminar-frontend:5667
+
+  laminar-db:
+    image: postgres:16.16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+    volumes:
+      - laminar-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  laminar-clickhouse:
+    image: clickhouse/clickhouse-server:26.5.7.64
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_USER: laminar
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    volumes:
+      - laminar-clickhouse-data:/var/lib/clickhouse/
+      - laminar-clickhouse-logs:/var/log/clickhouse-server/
+      - ../files/clickhouse-profiles-config.xml:/etc/clickhouse-server/users.d/lmnr.xml:ro
+      - ../files/clickhouse-server-config.xml:/etc/clickhouse-server/config.d/lmnr.xml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8123/ping || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  laminar-quickwit:
+    image: quickwit/quickwit:v0.9.1
+    restart: unless-stopped
+    command: ["run"]
+    environment:
+      QW_DATA_DIR: /quickwit/qwdata
+    volumes:
+      - laminar-quickwit-data:/quickwit/qwdata
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/7280 && printf 'GET /health/livez HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  laminar-rabbitmq:
+    image: rabbitmq:4.4.1-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: laminar
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+  laminar-valkey:
+    image: valkey/valkey:9.1.5-alpine
+    restart: unless-stopped
+    volumes:
+      - laminar-valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  laminar-db-data:
+  laminar-clickhouse-data:
+  laminar-clickhouse-logs:
+  laminar-quickwit-data:
+  laminar-valkey-data:

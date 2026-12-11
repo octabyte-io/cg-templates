@@ -1,0 +1,35 @@
+name: Laminar
+description: "Self-hosted Laminar is open-source observability for AI agents: trace every LLM and tool call, search runs, track cost and run evaluations."
+version: "v0.3.5"
+tags: [llm observability, ai agent tracing, langsmith alternative, llm tracing, opentelemetry, llm evaluation, braintrust alternative]
+links:
+  website: https://laminar.sh
+  docs: https://laminar.sh/docs
+  source: https://github.com/lmnr-ai/lmnr
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  LAMINAR_URL: { value: "{{domains.laminar.url}}" }
+  MCP_RESOURCE_URL: { value: "{{domains.laminar-app-server.url}}/v1/mcp" }
+  # The password of the sign-in gate in front of the web app (username admin).
+  ADMIN_PASSWORD: { generate: password }
+  NEXTAUTH_SECRET: { generate: base64 }
+  SHARED_SECRET_TOKEN: { generate: hex }
+  # Encrypts the provider keys saved in the app: exactly 64 hex characters. Never change it.
+  AEAD_SECRET_KEY: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+  CLICKHOUSE_PASSWORD: { generate: password }
+  RABBITMQ_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+# laminar: the web app, behind its sign-in gate. laminar-app-server: the API your
+# code sends traces to (set it as the SDK's base URL, over HTTP on port 443).
+domains:
+  - { service: laminar, port: 8080 }
+  - { service: laminar-app-server, port: 8000 }
+files:
+  - { path: laminar-nginx.conf }
+  - { path: clickhouse-profiles-config.xml }
+  - { path: clickhouse-server-config.xml }

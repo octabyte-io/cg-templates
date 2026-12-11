@@ -1,0 +1,310 @@
+# Based on Tracecat's production docker-compose.yml (release 1.5.2): Caddy in
+# front, the API, the workflow, background, action and agent workers, the
+# LiteLLM gateway, the MCP server, the web UI, PostgreSQL (with pgvector),
+# Temporal and its PostgreSQL, MinIO and Redis. Left out: the Temporal web UI
+# (optional, and only reachable from the host). Changed for Cloudgate: service
+# names start with "tracecat-", one default network instead of five, every
+# secret is generated per install, and the optional local-registry mount is
+# dropped. Actions run with the "direct" executor backend, Tracecat's Compose
+# default; the nsjail sandbox needs a privileged container and is not used.
+x-tracecat-env: &tracecat-env
+  LOG_LEVEL: INFO
+  TRACECAT__LOG_FORMAT: console
+  TRACECAT__APP_ENV: production
+  TRACECAT__DB_ENCRYPTION_KEY: ${DB_ENCRYPTION_KEY}
+  TRACECAT__DB_SSLMODE: disable
+  TRACECAT__DB_URI: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@tracecat-db:5432/postgres
+  TRACECAT__SERVICE_KEY: ${SERVICE_KEY}
+  TRACECAT__SIGNING_SECRET: ${SIGNING_SECRET}
+  TRACECAT__API_URL: http://tracecat-api:8000
+  TRACECAT__API_ROOT_PATH: /api
+  TRACECAT__PUBLIC_APP_URL: ${PUBLIC_APP_URL}
+  TRACECAT__PUBLIC_API_URL: ${PUBLIC_APP_URL}/api
+  TRACECAT__LITELLM_BASE_URL: http://tracecat-litellm:4000
+  TRACECAT__EXECUTOR_BACKEND: direct
+  TRACECAT__FEATURE_FLAGS: ""
+  # Temporal
+  TEMPORAL__CLUSTER_URL: tracecat-temporal:7233
+  TEMPORAL__CLUSTER_QUEUE: tracecat-task-queue
+  TEMPORAL__CLUSTER_NAMESPACE: default
+  # Redis
+  REDIS_URL: redis://tracecat-redis:6379
+  # Blob storage (MinIO)
+  TRACECAT__BLOB_STORAGE_ENDPOINT: http://tracecat-minio:9000
+  TRACECAT__BLOB_STORAGE_PRESIGNED_URL_ENDPOINT: ${PUBLIC_APP_URL}/s3
+  MINIO_ROOT_USER: tracecat
+  MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+
+x-tracecat-depends: &tracecat-depends
+  tracecat-migrations:
+    condition: service_completed_successfully
+  tracecat-temporal:
+    condition: service_healthy
+  tracecat-redis:
+    condition: service_healthy
+  tracecat-minio:
+    condition: service_healthy
+
+services:
+  tracecat-caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    volumes:
+      - ../files/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - tracecat-ui
+      - tracecat-api
+
+  tracecat-api:
+    image: ghcr.io/tracecathq/tracecat:1.5.2
+    restart: unless-stopped
+    environment:
+      <<: *tracecat-env
+      TRACECAT__SERVICE_NAME: api
+      TRACECAT__ALLOW_ORIGINS: ${PUBLIC_APP_URL}
+      # Email and password sign-in; the first account must use this address
+      # and becomes the superadmin.
+      TRACECAT__AUTH_TYPES: basic
+      TRACECAT__AUTH_SUPERADMIN_EMAIL: ${ADMIN_EMAIL}
+      TRACECAT__AUTH_MIN_PASSWORD_LENGTH: "12"
+      USER_AUTH_SECRET: ${USER_AUTH_SECRET}
+    depends_on: *tracecat-depends
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  tracecat-worker:
+    image: ghcr.io/tracecathq/tracecat:1.5.2
+    restart: unless-stopped
+    command: ["python", "-m", "tracecat.dsl.worker"]
+    environment:
+      <<: *tracecat-env
+      TRACECAT__SERVICE_NAME: worker
+    depends_on: *tracecat-depends
+
+  tracecat-background-worker:
+    image: ghcr.io/tracecathq/tracecat:1.5.2
+    restart: unless-stopped
+    command: ["python", "-m", "tracecat.background.worker"]
+    environment:
+      <<: *tracecat-env
+      TRACECAT__SERVICE_NAME: background-worker
+    depends_on: *tracecat-depends
+
+  tracecat-executor:
+    image: ghcr.io/tracecathq/tracecat:1.5.2
+    restart: unless-stopped
+    # Tracecat's own fork-bomb bound for the action runner.
+    pids_limit: 4096
+    command: ["python", "-m", "tracecat.executor.worker"]
+    environment:
+      <<: *tracecat-env
+      TRACECAT__SERVICE_NAME: executor
+      TRACECAT__EXECUTOR_QUEUE: shared-action-queue
+      TRACECAT__SANDBOX_CACHE_DIR: /var/lib/tracecat/sandbox-cache
+    volumes:
+      - tracecat-sandbox-cache:/var/lib/tracecat/sandbox-cache
+    depends_on: *tracecat-depends
+
+  tracecat-litellm:
+    image: ghcr.io/tracecathq/tracecat:1.5.2
+    restart: unless-stopped
+    command: ["python", "-m", "tracecat.agent.litellm"]
+    environment:
+      <<: *tracecat-env
+      TRACECAT__SERVICE_NAME: litellm
+      TRACECAT__LITELLM_PORT: "4000"
+      PYTHONPATH: /app:/app/packages/tracecat-registry:/app/packages/tracecat-ee
+    depends_on:
+      tracecat-migrations:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:4000/health/readiness"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  tracecat-agent-worker:
+    image: ghcr.io/tracecathq/tracecat:1.5.2
+    restart: unless-stopped
+    command: ["python", "-m", "tracecat.agent.worker"]
+    environment:
+      <<: *tracecat-env
+      TRACECAT__SERVICE_NAME: agent-worker
+      TRACECAT__AGENT_QUEUE: shared-agent-queue
+      TRACECAT__AGENT_EXECUTOR_QUEUE: shared-agent-executor-queue
+      TRACECAT__EXECUTOR_QUEUE: shared-action-queue
+    depends_on: *tracecat-depends
+
+  tracecat-agent-executor:
+    image: ghcr.io/tracecathq/tracecat:1.5.2
+    restart: unless-stopped
+    pids_limit: 4096
+    command: ["python", "-m", "tracecat.agent.executor_worker"]
+    environment:
+      <<: *tracecat-env
+      TRACECAT__SERVICE_NAME: agent-executor
+      TRACECAT__AGENT_QUEUE: shared-agent-queue
+      TRACECAT__AGENT_EXECUTOR_QUEUE: shared-agent-executor-queue
+      TRACECAT__EXECUTOR_QUEUE: shared-action-queue
+      TRACECAT__AGENT_EXECUTOR_MAX_CONCURRENT_ACTIVITIES: "8"
+      TEMPORAL__THREADPOOL_MAX_WORKERS: "8"
+      TRACECAT__SANDBOX_CACHE_DIR: /var/lib/tracecat/sandbox-cache
+    volumes:
+      - tracecat-sandbox-cache:/var/lib/tracecat/sandbox-cache
+    depends_on:
+      tracecat-litellm:
+        condition: service_healthy
+      tracecat-migrations:
+        condition: service_completed_successfully
+      tracecat-temporal:
+        condition: service_healthy
+      tracecat-redis:
+        condition: service_healthy
+      tracecat-minio:
+        condition: service_healthy
+
+  tracecat-mcp:
+    image: ghcr.io/tracecathq/tracecat:1.5.2
+    restart: unless-stopped
+    command: ["python", "-m", "tracecat.mcp"]
+    environment:
+      <<: *tracecat-env
+      TRACECAT__SERVICE_NAME: mcp
+      USER_AUTH_SECRET: ${USER_AUTH_SECRET}
+    depends_on:
+      tracecat-api:
+        condition: service_healthy
+      tracecat-migrations:
+        condition: service_completed_successfully
+      tracecat-temporal:
+        condition: service_healthy
+      tracecat-redis:
+        condition: service_healthy
+
+  tracecat-ui:
+    image: ghcr.io/tracecathq/tracecat-ui:1.5.2
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_APP_ENV: production
+      NEXT_PUBLIC_APP_URL: ${PUBLIC_APP_URL}
+      NEXT_PUBLIC_API_URL: ${PUBLIC_APP_URL}/api
+      NEXT_PUBLIC_AUTH_TYPES: basic
+      NEXT_SERVER_API_URL: http://tracecat-api:8000
+      TRACECAT__CSP_CONNECT_SRC_ORIGINS: ${PUBLIC_APP_URL}/s3
+      TRACECAT__SERVICE_KEY: ${SERVICE_KEY}
+    depends_on:
+      - tracecat-api
+
+  tracecat-db:
+    image: ghcr.io/tracecathq/tracecat-postgres:1
+    restart: unless-stopped
+    command: ["postgres"]
+    shm_size: 128mb
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - tracecat-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 180s
+
+  # Runs the database migrations once, then exits.
+  tracecat-migrations:
+    image: ghcr.io/tracecathq/tracecat:1.5.2
+    restart: "no"
+    command: ["python3", "-m", "tracecat.db.roles", "migrate"]
+    environment:
+      LOG_LEVEL: INFO
+      TRACECAT__LOG_FORMAT: console
+      TRACECAT__DB_URI: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@tracecat-db:5432/postgres
+      TRACECAT__DB_SSLMODE: disable
+      TRACECAT__FEATURE_FLAGS: ""
+    depends_on:
+      tracecat-db:
+        condition: service_healthy
+
+  tracecat-temporal-db:
+    image: postgres:13.23-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: ${TEMPORAL_DB_PASSWORD}
+    volumes:
+      - tracecat-temporal-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U temporal"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  tracecat-temporal:
+    image: temporalio/auto-setup:1.27.1
+    restart: unless-stopped
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_USER: temporal
+      POSTGRES_PWD: ${TEMPORAL_DB_PASSWORD}
+      POSTGRES_SEEDS: tracecat-temporal-db
+      DEFAULT_NAMESPACE_RETENTION: 24h
+      LOG_LEVEL: warn
+      BIND_ON_IP: 0.0.0.0
+      TEMPORAL_BROADCAST_ADDRESS: 127.0.0.1
+    healthcheck:
+      test: ["CMD", "tctl", "--address", "tracecat-temporal:7233", "cluster", "health"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    depends_on:
+      tracecat-temporal-db:
+        condition: service_healthy
+
+  # Tracecat pins Chainguard's MinIO image by digest under the tag "latest";
+  # this is the same MinIO server under a release tag.
+  tracecat-minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: tracecat
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD}
+      MINIO_BROWSER: "off"
+    volumes:
+      - tracecat-minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  tracecat-redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - tracecat-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  tracecat-db-data:
+  tracecat-temporal-db-data:
+  tracecat-minio-data:
+  tracecat-redis-data:
+  tracecat-sandbox-cache:

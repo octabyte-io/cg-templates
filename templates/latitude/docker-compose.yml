@@ -1,0 +1,220 @@
+# From upstream's docker-stack.yml (the single-host Docker Compose setup in
+# Latitude's docs): the web app, the public API, trace ingest, the background
+# workers and workflows, a one-shot migrations job, and the bundled Postgres
+# with pgvector, ClickHouse, two Redis instances, Temporal and SeaweedFS. The
+# settings upstream keeps in .env.production are written out below.
+#
+# Upstream publishes an image only for the services that changed in a release,
+# so the newest tags differ: the web image's newest is 0.3.128 (what its
+# "latest" tag points to), the others' 0.3.130.
+
+# The settings every Latitude service shares (upstream's .env.production).
+x-latitude-env: &latitude-env
+  NODE_ENV: production
+  LAT_DATABASE_URL: postgres://latitude_app:${POSTGRES_RUNTIME_PASSWORD}@latitude-db:5432/latitude
+  LAT_ADMIN_DATABASE_URL: postgres://latitude:${POSTGRES_PASSWORD}@latitude-db:5432/latitude
+  LAT_CLICKHOUSE_URL: http://latitude-clickhouse:8123
+  LAT_CLICKHOUSE_MIGRATION_URL: clickhouse://latitude-clickhouse:9000
+  LAT_CLICKHOUSE_USER: latitude
+  LAT_CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+  LAT_CLICKHOUSE_DB: latitude
+  LAT_CLICKHOUSE_CLUSTER_ENABLED: "false"
+  LAT_REDIS_HOST: latitude-redis
+  LAT_REDIS_PORT: "6379"
+  LAT_BULLMQ_HOST: latitude-bullmq
+  LAT_BULLMQ_PORT: "6379"
+  LAT_TEMPORAL_ADDRESS: latitude-temporal:7233
+  LAT_TEMPORAL_NAMESPACE: default
+  LAT_TEMPORAL_TASK_QUEUE: latitude-workflows
+  LAT_STORAGE_DRIVER: s3
+  LAT_STORAGE_S3_BUCKET: latitude
+  LAT_STORAGE_S3_REGION: us-east-1
+  LAT_STORAGE_S3_ACCESS_KEY_ID: latitude
+  LAT_STORAGE_S3_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+  LAT_STORAGE_S3_ENDPOINT: http://latitude-s3:8333
+  LAT_STORAGE_S3_FORCE_PATH_STYLE: "true"
+  LAT_WEB_URL: ${WEB_URL}
+  LAT_WEB_PORT: "3000"
+  LAT_API_URL: ${API_URL}
+  LAT_API_PORT: "3001"
+  LAT_INGEST_URL: ${INGEST_URL}
+  LAT_INGEST_PORT: "3002"
+  LAT_TRUSTED_ORIGINS: ${WEB_URL}
+  LAT_CORS_ALLOWED_ORIGINS: ${WEB_URL}
+  LAT_MASTER_ENCRYPTION_KEY: ${MASTER_ENCRYPTION_KEY}
+  LAT_BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+  LAT_REDACTION_PSEUDONYM_SECRET: ${REDACTION_PSEUDONYM_SECRET}
+  # Sign-in is by emailed link, so Latitude needs an email server.
+  LAT_SMTP_HOST: ${SMTP_HOST}
+  LAT_SMTP_PORT: ${SMTP_PORT}
+  LAT_SMTP_USER: ${SMTP_USER}
+  LAT_SMTP_PASS: ${SMTP_PASS}
+  LAT_SMTP_FROM: ${SMTP_FROM}
+
+# Each application service waits for the one-shot migrations job to finish.
+x-latitude-app: &latitude-app
+  restart: unless-stopped
+  environment: *latitude-env
+  depends_on:
+    latitude-migrations:
+      condition: service_completed_successfully
+
+services:
+  latitude-web:
+    <<: *latitude-app
+    image: latitudedata/web:0.3.128
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  # The public API and MCP server.
+  latitude-api:
+    <<: *latitude-app
+    image: latitudedata/api:0.3.130
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3001/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  # Receives traces (OpenTelemetry) from your apps.
+  latitude-ingest:
+    <<: *latitude-app
+    image: latitudedata/ingest:0.3.130
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3002/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  latitude-workers:
+    <<: *latitude-app
+    image: latitudedata/workers:0.3.130
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9090/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  latitude-workflows:
+    <<: *latitude-app
+    image: latitudedata/workflows:0.3.130
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9091/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  # Runs the Postgres and ClickHouse migrations at each start, then exits.
+  latitude-migrations:
+    image: latitudedata/migrations:0.3.130
+    restart: "no"
+    environment: *latitude-env
+    depends_on:
+      latitude-db:
+        condition: service_healthy
+      latitude-clickhouse:
+        condition: service_healthy
+
+  latitude-db:
+    image: pgvector/pgvector:0.8.7-pg16
+    restart: unless-stopped
+    command: postgres -c wal_level=logical
+    environment:
+      POSTGRES_USER: latitude
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: latitude
+      POSTGRES_RUNTIME_USER: latitude_app
+      POSTGRES_RUNTIME_PASSWORD: ${POSTGRES_RUNTIME_PASSWORD}
+    volumes:
+      - latitude-db-data:/var/lib/postgresql/data
+      - ../files/init-db.sh.txt:/docker-entrypoint-initdb.d/init-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U latitude -d latitude"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Stores traces and spans.
+  latitude-clickhouse:
+    image: clickhouse/clickhouse-server:26.2.19.43
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_USER: latitude
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_DB: latitude
+    volumes:
+      - latitude-clickhouse-data:/var/lib/clickhouse
+    healthcheck:
+      test: ["CMD-SHELL", 'clickhouse-client --user latitude --password "$$CLICKHOUSE_PASSWORD" --query "SELECT 1"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Cache: locks, rate limits and budgets.
+  latitude-redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # The job queue (durable: append-only, never evicts).
+  latitude-bullmq:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory-policy noeviction --appendonly yes
+    volumes:
+      - latitude-bullmq-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # The workflow engine. auto-setup creates its two databases on latitude-db
+  # and the "default" namespace.
+  latitude-temporal:
+    image: temporalio/auto-setup:1.27.2
+    restart: unless-stopped
+    depends_on:
+      latitude-db:
+        condition: service_healthy
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_USER: latitude
+      POSTGRES_PWD: ${POSTGRES_PASSWORD}
+      POSTGRES_SEEDS: latitude-db
+      DBNAME: temporal
+      VISIBILITY_DBNAME: temporal_visibility
+
+  # S3-compatible object store, reachable only inside the app's network
+  # (files/seaweedfs-init.sh.txt creates the bucket).
+  latitude-s3:
+    image: chrislusf/seaweedfs:4.32
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/init.sh"]
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333"]
+    environment:
+      LAT_STORAGE_S3_BUCKET: latitude
+    volumes:
+      - latitude-s3-data:/data
+      - ../files/seaweedfs-init.sh.txt:/init.sh:ro
+
+volumes:
+  latitude-db-data:
+  latitude-clickhouse-data:
+  latitude-bullmq-data:
+  latitude-s3-data:
