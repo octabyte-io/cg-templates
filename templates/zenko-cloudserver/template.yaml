@@ -1,0 +1,22 @@
+name: Zenko CloudServer
+description: "Self-hosted Zenko CloudServer is Scality's open-source, S3-compatible object storage for backups and app files, with versioning and object lock."
+version: "9.6.5"
+tags: [amazon s3 alternative, minio alternative, self-hosted s3, s3 compatible storage, object storage, s3 object lock, scality cloudserver]
+links:
+  website: https://www.zenko.io/cloudserver/
+  docs: https://s3-server.readthedocs.io/en/latest/
+  source: https://github.com/scality/cloudserver
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # The public host name of the S3 address, so CloudServer accepts requests sent to it,
+  # including bucket-name.host style addresses.
+  S3_HOST: { value: "{{domains.cloudserver.host}}" }
+  # The one S3 access key and secret. Setting them replaces CloudServer's built-in sample
+  # accounts (accessKey1 / verySecretKey1 and others), which then no longer work.
+  S3_ACCESS_KEY: { generate: hex }
+  S3_SECRET_KEY: { generate: hex }
+domains:
+  # The S3 API that apps, backup tools and S3 clients connect to. CloudServer has no web interface.
+  - { service: cloudserver, port: 8000 }

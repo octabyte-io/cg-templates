@@ -1,0 +1,39 @@
+# Based on Zenko CloudServer's official Docker instructions (docs/DOCKER.rst, "In Production with
+# a Docker-Hosted CloudServer", tag 9.6.5): one container with the file backend, which keeps
+# objects in localData and their metadata in localMetadata, and one account whose keys come from
+# SCALITY_ACCESS_KEY_ID / SCALITY_SECRET_ACCESS_KEY. CloudServer is an S3 API server only; it
+# has no web interface. The image is the project's own build on GHCR (the zenko/cloudserver
+# Docker Hub image has not been updated since 2022).
+
+services:
+  cloudserver:
+    image: ghcr.io/scality/cloudserver:9.6.5
+    restart: unless-stopped
+    environment:
+      # Objects, metadata and accounts all on the local file backend.
+      S3BACKEND: file
+      # Accept requests addressed to the public S3 host name (path style and bucket.host style).
+      ENDPOINT: ${S3_HOST}
+      # The account's access key. These replace the sample accounts in conf/authdata.json.
+      SCALITY_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      SCALITY_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+    volumes:
+      - cloudserver-data:/usr/src/app/localData
+      - cloudserver-metadata:/usr/src/app/localMetadata
+    # The image has no curl or wget, so the check uses Node. It needs the documented health
+    # route (/live on the metrics port, 8002) to answer 200 and the S3 API on port 8000 to
+    # answer an unsigned request with 403 Access Denied, as S3 does.
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "Promise.all([fetch('http://127.0.0.1:8002/live'),fetch('http://127.0.0.1:8000/')]).then(([l,s])=>process.exit(l.status===200&&s.status===403?0:1),()=>process.exit(1))"
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  cloudserver-data:
+  cloudserver-metadata:

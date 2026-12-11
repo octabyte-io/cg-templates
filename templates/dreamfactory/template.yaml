@@ -1,0 +1,29 @@
+name: DreamFactory
+description: "Self-hosted DreamFactory turns your PostgreSQL or cloud database into a secure, documented REST API with roles and API keys, and no backend code to write."
+version: "7.8.0"
+tags: [rest api generator, database to rest api, cdata api server alternative, postgresql rest api, api management, mcp server, open source api platform]
+links:
+  website: https://www.dreamfactory.com
+  docs: https://docs.dreamfactory.com
+  source: https://github.com/dreamfactorysoftware/dreamfactory
+cloudgate: "0.3.11"
+compose: app
+# PHP-FPM, nginx and the two MCP server daemons in one container, plus MySQL and Redis.
+size: medium
+inputs:
+  APP_KEY: { generate: base64 }
+  MYSQL_PASSWORD: { generate: password }
+  MYSQL_ROOT_PASSWORD: { generate: password }
+  SERVER_NAME: { value: "{{domains.dreamfactory.host}}" }
+  ADMIN_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The email you sign in with. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      format: email
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+  path: /
+domains:
+  - { service: dreamfactory, port: 80 }
