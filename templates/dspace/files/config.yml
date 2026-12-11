@@ -1,0 +1,6 @@
+# Read by the DSpace user interface at start (DSPACE_APP_CONFIG_PATH): the
+# public addresses of the interface and of the REST API behind the same address.
+ui:
+  baseUrl: {{domains.dspace.url}}
+rest:
+  baseUrl: {{domains.dspace.url}}/server

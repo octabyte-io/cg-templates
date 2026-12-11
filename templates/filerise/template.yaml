@@ -1,0 +1,20 @@
+name: FileRise
+description: "FileRise is a self-hosted web file manager: upload, preview and share files with folder-by-folder permissions, client upload links and WebDAV."
+version: "3.49.0"
+tags: [web file manager, dropbox alternative, google drive alternative, file sharing, self-hosted file server, webdav, file request]
+links:
+  website: https://filerise.net
+  docs: https://github.com/error311/FileRise/wiki
+  source: https://github.com/error311/FileRise
+cloudgate: "0.3.11"
+compose: app
+size: small
+signIn:
+  firstVisit:
+    path: /
+    note: "Create the admin account on the first screen; there is no default login. Do it straight away: until then anyone who opens the address can claim it."
+inputs:
+  PERSISTENT_TOKENS_KEY: { generate: hex }
+  FILERISE_URL: { value: "{{domains.filerise.url}}" }
+domains:
+  - { service: filerise, port: 80 }
