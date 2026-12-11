@@ -1,0 +1,22 @@
+name: Wavelog
+description: "Wavelog is a self-hosted web logbook for ham radio: log QSOs from any browser, chase awards and sync with LoTW, eQSL, QRZ.com and Club Log."
+version: "3.2.6"
+tags: [ham radio deluxe alternative, ham radio logbook, amateur radio logging, cloudlog alternative, lotw sync, qso log]
+links:
+  website: https://www.wavelog.org
+  docs: https://docs.wavelog.org
+  source: https://github.com/wavelog/wavelog
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The password of the database user "wavelog". The installer's database
+  # step comes filled in with it, so nobody has to type it.
+  DB_PASSWORD: { generate: password }
+  DB_ROOT_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /install/
+    note: "Finish Wavelog's installer: the database is already filled in; enter your callsign, locator and the admin account. Do it straight away: until then anyone who opens the address can run it."
+domains:
+  - { service: wavelog, port: 80 }

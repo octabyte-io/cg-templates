@@ -1,0 +1,15 @@
+name: Signature PDF
+description: "Signature PDF is a self-hosted app to sign PDFs alone or with others, and to merge, reorder, rotate and compress them, with no accounts."
+version: "1.11.0"
+tags: [sign pdf online, ilovepdf alternative, self-hosted pdf signature, sign pdf with multiple people, merge pdf, compress pdf]
+links:
+  website: https://pdf.24eme.fr
+  docs: https://github.com/24eme/signaturepdf#readme
+  source: https://github.com/24eme/signaturepdf
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  SERVERNAME: { value: "{{domains.signaturepdf.host}}" }
+domains:
+  - { service: signaturepdf, port: 80 }
