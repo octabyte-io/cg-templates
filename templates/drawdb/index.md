@@ -52,6 +52,6 @@ Self-hosted drawDB is a free, open-source database diagram editor, an alternativ
 
 It writes SQL for MySQL, PostgreSQL, SQLite, MariaDB, SQL Server and Oracle, and checks your design for mistakes such as missing primary keys. A developer building a booking system for a small hotel, for example, could sketch rooms, guests and bookings, show the diagram to the owner, and then export the SQL to start the build.
 
-drawDB keeps each diagram in the browser of the person who drew it, not on the server, so nothing you design leaves your computer. To share a diagram or move it to another computer, export it as an image, SQL, DBML or JSON. The self-hosted version has no share links, version history or live collaboration.
+drawDB keeps each diagram in the browser of the person who drew it, not on the server, so nothing you design leaves your computer. To share a diagram or move it to another computer, export it as an image, SQL, DBML or JSON. The self-hosted version has no share links, version history or live collaboration. To draw a database you already have from one query, see [ChartDB](/templates/chartdb/).
 
 Cloudgate installs drawDB on a server Cloudgate provides or one you connect and gives it a secure web address. There is no sign-in, so anyone with the address can use it.

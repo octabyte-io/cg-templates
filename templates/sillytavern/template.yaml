@@ -1,7 +1,7 @@
 name: SillyTavern
 description: "SillyTavern is a self-hosted app for AI character chat, roleplay and interactive stories, using OpenAI, Claude, OpenRouter or local models with your own keys."
 version: "1.19.1"
-tags: [character ai alternative, ai roleplay, ai character chat, sillytavern self-hosted, llm frontend, chat with local models]
+tags: [character ai alternative, ai roleplay, ai character chat, sillytavern self-hosted, llm frontend, self-hosted ai chat, multi-model ai chat]
 links:
   website: https://sillytavern.app
   docs: https://docs.sillytavern.app
