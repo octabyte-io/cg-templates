@@ -1,0 +1,21 @@
+name: Local Deep Research
+description: "Self-hosted Local Deep Research searches the web, academic papers and your documents, then writes cited reports with a local or hosted AI model."
+version: "2.0.6"
+tags: [self-hosted deep research, ai research assistant, chatgpt deep research alternative, perplexity alternative, open source deep research, local ai research]
+links:
+  website: https://github.com/LearningCircuit/local-deep-research
+  docs: https://github.com/LearningCircuit/local-deep-research/tree/main/docs
+  source: https://github.com/LearningCircuit/local-deep-research
+cloudgate: "0.3.11"
+compose: app
+# The app, SearXNG and Ollama together idle under 1 GB, but Ollama runs models
+# on the CPU here (no GPU) and a model needs about its download size in memory:
+# 4 GB fits small models (1B to 4B parameters); 7B to 12B models want xlarge.
+# With a hosted model (OpenAI, Anthropic, OpenRouter) set in the app instead,
+# Ollama sits idle.
+size: large
+inputs:
+  # Signs SearXNG's preference cookies (the private search engine the app uses).
+  SEARXNG_SECRET: { generate: hex }
+domains:
+  - { service: local-deep-research, port: 5000 }
