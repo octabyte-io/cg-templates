@@ -1,0 +1,17 @@
+name: Websurfx
+description: "Self-hosted Websurfx is a fast, private metasearch engine: search DuckDuckGo, Wikipedia and more at once, with no ads, tracking or account."
+version: "1.31.1"
+tags: [kagi alternative, private search engine, metasearch engine, self-hosted search engine, searxng alternative, google alternative]
+links:
+  website: https://github.com/neon-mmd/websurfx
+  docs: https://github.com/neon-mmd/websurfx/tree/rolling/docs
+  source: https://github.com/neon-mmd/websurfx
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+domains:
+  - { service: websurfx, port: 8080 }
+files:
+  - { path: config.lua.txt }
+  - { path: allowlist.txt }
+  - { path: blocklist.txt }
