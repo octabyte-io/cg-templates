@@ -1,0 +1,48 @@
+# From the official docker-compose.yml of OctoBot 2.1.1 (the last stable
+# release; the 3.0 "node mode" releases are still betas), with the image
+# pinned. The host ports, the bind mounts and the watchtower service (it needs
+# the Docker socket) are left out: named volumes keep the data.
+services:
+  octobot:
+    image: drakkarsoftware/octobot:2.1.1
+    restart: unless-stopped
+    environment:
+      OCTOBOT_WEB_PASSWORD: ${OCTOBOT_WEB_PASSWORD}
+    # OctoBot's web interface has no password until one is set in its
+    # settings. Before the image's own entrypoint starts the bot, write the
+    # password's hash (OctoBot stores a SHA-256 hash) into user/config.json
+    # and turn protection on, keeping every other setting in that file. On the
+    # first start the file is made from OctoBot's default config.
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        python - <<'PY'
+        import hashlib, json, os, pathlib
+        path = pathlib.Path("/octobot/user/config.json")
+        if path.exists():
+            config = json.loads(path.read_text())
+        else:
+            config = json.loads(pathlib.Path("/octobot/octobot/config/default_config.json").read_text())
+        web = config.setdefault("services", {}).setdefault("web", {})
+        web["require-password"] = True
+        web["password"] = hashlib.sha256(os.environ["OCTOBOT_WEB_PASSWORD"].encode()).hexdigest()
+        web["auto-open-in-web-browser"] = False
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(config, indent=4))
+        PY
+        exec ./docker-entrypoint.sh
+    volumes:
+      # Settings, profiles, exchange API keys (encrypted) and trading data.
+      - octobot-user:/octobot/user
+      # Strategy and indicator add-ons ("tentacles") OctoBot installs.
+      - octobot-tentacles:/octobot/tentacles
+      # Historical market data downloaded for backtesting.
+      - octobot-backtesting:/octobot/backtesting
+      - octobot-logs:/octobot/logs
+
+volumes:
+  octobot-user:
+  octobot-tentacles:
+  octobot-backtesting:
+  octobot-logs:

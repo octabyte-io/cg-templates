@@ -4670,6 +4670,49 @@ export const PRODUCTS: Product[] = [
     lede: 'ChartDB is a free, open-source DrawSQL alternative for database diagrams: it draws a database you already have from one read-only query, or from SQL or DBML, and lets you edit tables and relationships on the canvas or as DBML, then export SQL and images. DrawSQL’s free plan keeps diagrams public with up to 15 tables, and private diagrams start at $19 a month; self-hosted ChartDB has no plan or table limit, though it saves diagrams in each person’s browser, with no real-time editing or team space.',
     pick: 'chartdb',
   },
+  {
+    id: 'cloudinary',
+    name: 'Cloudinary',
+    icon: 'cloudinary',
+    job: 'resizing and delivering images by URL',
+    lede: 'Thumbor is a free, open-source Cloudinary alternative for image transformations: it resizes, crops, filters and converts pictures on demand from their web address, with smart cropping that keeps faces in frame, on your own server. Cloudinary is a managed media platform billed in monthly credits that also stores, manages and delivers images and video through its CDN; Thumbor has no per-transformation fee, but it does images only, with no media library, upload widget or built-in CDN.',
+    pick: 'thumbor',
+  },
+  {
+    id: 'imgix',
+    name: 'imgix',
+    job: 'real-time image processing and delivery',
+    lede: 'Thumbor is a free, open-source imgix alternative: like imgix, it reads the originals you already store on your website or storage and resizes, crops, filters and converts them on demand from parameters in the image address. imgix is a hosted service billed in monthly credits for transformations, cached storage and delivery through its global CDN; self-hosted Thumbor has no usage bill, though you put your own CDN in front of it for heavy traffic.',
+    pick: 'thumbor',
+  },
+  {
+    id: 'imagekit',
+    name: 'ImageKit',
+    job: 'image optimization and delivery by URL',
+    lede: 'Thumbor is a free, open-source ImageKit alternative for the image-transformation part of the job: it resizes, crops, filters and converts pictures on demand from their web address, with smart cropping, on your own server. ImageKit is a hosted media CDN with a media library, video processing and AI editing, priced by plan with charges for bandwidth and storage beyond each plan; Thumbor has no usage fees, but it handles images only and has no media library or built-in CDN.',
+    pick: 'thumbor',
+  },
+  {
+    id: 'zep',
+    name: 'Zep',
+    job: 'giving AI agents memory',
+    lede: 'Honcho is a free, open-source Zep alternative for agent memory: your app sends it conversations, and it learns about each user in the background so your AI agents remember people across sessions, on your own server. Zep is now a hosted service billed in credits for each message or piece of data you send it, and its self-hostable Community Edition is no longer maintained; Honcho has no usage fee to a memory provider, though its background reasoning spends tokens on the AI provider you connect.',
+    pick: 'honcho',
+  },
+  {
+    id: '3commas',
+    name: '3Commas',
+    job: 'automated crypto trading bots',
+    lede: 'OctoBot is a free, open-source 3Commas alternative: it runs grid, DCA, TradingView-signal and other trading strategies on your own exchange accounts, with backtesting and paper trading to test them first, from your own server. 3Commas is a monthly subscription that limits how many DCA, grid and signal bots you can run on each plan; self-hosted OctoBot has no bot subscription and keeps your exchange API keys on your server, though its strategy designer needs a paid extension.',
+    pick: 'octobot',
+  },
+  {
+    id: 'cryptohopper',
+    name: 'Cryptohopper',
+    job: 'automated crypto trading',
+    lede: 'OctoBot is a free, open-source Cryptohopper alternative that runs DCA, grid, TradingView-signal and AI trading strategies on your own exchange accounts, with backtesting and paper trading, from a server you control. Cryptohopper runs its bots in its own cloud on a monthly subscription, with a marketplace of strategies and signals; OctoBot has no bot subscription and keeps your API keys on your server, though it has no marketplace and its strategy designer needs a paid extension.',
+    pick: 'octobot',
+  },
 ];
 
 export const productById = new Map(PRODUCTS.map((product) => [product.id, product]));
