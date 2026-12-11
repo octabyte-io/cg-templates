@@ -1,0 +1,19 @@
+name: TRIP
+description: "TRIP is a self-hosted trip planner and map of your places: pin spots to visit, plan day-by-day itineraries and plan trips with travel companions."
+version: "1.50.1"
+tags: [self-hosted trip planner, trip planner, travel itinerary planner, points of interest map, wanderlog alternative, google my maps alternative]
+links:
+  website: https://itskovacs.github.io/trip/
+  docs: https://itskovacs.github.io/trip/docs/intro
+  source: https://github.com/itskovacs/trip
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  SECRET_KEY: { generate: hex }
+signIn:
+  firstVisit:
+    path: /
+    note: "Register an account on the sign-in screen; the first account becomes the admin. There is no default password."
+domains:
+  - { service: trip, port: 8000 }
