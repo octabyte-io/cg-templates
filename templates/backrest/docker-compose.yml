@@ -1,0 +1,31 @@
+services:
+  backrest:
+    image: ghcr.io/garethgeorge/backrest:v1.15.1
+    restart: unless-stopped
+    hostname: backrest
+    environment:
+      BACKREST_DATA: /data
+      BACKREST_CONFIG: /config/config.json
+      XDG_CACHE_HOME: /cache
+      TMPDIR: /tmp
+    volumes:
+      - backrest-data:/data
+      - backrest-config:/config
+      - backrest-cache:/cache
+      # rclone remotes' settings (rclone.conf), for repositories stored through rclone.
+      - backrest-rclone:/root/.config/rclone
+      # A place for a local restic repository; or use S3, B2, SFTP, rclone and others.
+      - backrest-repos:/repos
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9898/readyz"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  backrest-data:
+  backrest-config:
+  backrest-cache:
+  backrest-rclone:
+  backrest-repos:

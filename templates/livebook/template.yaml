@@ -1,0 +1,25 @@
+name: Livebook
+description: "Self-hosted Livebook: collaborative Elixir code notebooks with charts, Smart cells and notebook apps, edited live by your team on your own server."
+version: "0.19.12"
+tags: [google colab alternative, jupyter alternative, elixir notebook, collaborative notebook, interactive notebook, data science, self-hosted livebook]
+links:
+  website: https://livebook.dev
+  docs: https://hexdocs.pm/livebook
+  source: https://github.com/livebook-dev/livebook
+cloudgate: "0.3.11"
+compose: app
+# Livebook itself is light, but notebooks install and compile Elixir packages
+# (Mix.install) and load data into memory, so give it 2 GB.
+size: medium
+inputs:
+  # Livebook has a single login: one password, no user name (it must be at
+  # least 12 characters). Cloudgate creates it; it is shown afterwards on the
+  # app's variables page.
+  LIVEBOOK_PASSWORD: { generate: password }
+  # Signs the sign-in session; at least 64 characters. Without it Livebook makes
+  # a new one on every start and everyone has to sign in again.
+  LIVEBOOK_SECRET_KEY_BASE: { generate: hex }
+signIn:
+  password: LIVEBOOK_PASSWORD
+domains:
+  - { service: livebook, port: 8080 }

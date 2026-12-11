@@ -1,0 +1,39 @@
+# From capd/docker-compose.duckdb.yml at capd@4.1.0, the setup Cap's docs
+# install: capd plus Valkey, with analytics kept in DuckDB on the data volume.
+services:
+  cap:
+    image: tiago2/cap:4.1.0
+    restart: unless-stopped
+    environment:
+      # The dashboard password; capd also derives the key that encrypts the
+      # secrets it stores from it.
+      ADMIN_KEY: ${ADMIN_KEY}
+      VALKEY_URL: redis://valkey:6379
+    volumes:
+      - cap-data:/usr/src/app/data
+    depends_on:
+      valkey:
+        condition: service_healthy
+    stop_grace_period: 15s
+
+  valkey:
+    image: valkey/valkey:9.2.2-alpine
+    restart: unless-stopped
+    command: >
+      valkey-server
+      --appendonly yes
+      --appendfsync everysec
+      --save 60 1
+      --maxmemory-policy noeviction
+      --loglevel warning
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  cap-data:
+  valkey-data:

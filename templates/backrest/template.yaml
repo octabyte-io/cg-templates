@@ -1,0 +1,17 @@
+name: Backrest
+description: "Self-hosted Backrest is a web interface for restic: scheduled, encrypted backups to S3, Backblaze B2 or SFTP, with restores, in place of Backblaze or CrashPlan."
+version: "v1.15.1"
+tags: [restic web ui, backblaze alternative, crashplan alternative, self-hosted backup, encrypted backup, backup scheduler]
+links:
+  website: https://garethgeorge.github.io/backrest/
+  docs: https://garethgeorge.github.io/backrest/introduction/getting-started
+  source: https://github.com/garethgeorge/backrest
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+signIn:
+  firstVisit:
+    path: /
+    note: "Name this Backrest instance and create the admin username and password; the first person to open Backrest does this."
+domains:
+  - { service: backrest, port: 9898 }
