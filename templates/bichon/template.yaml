@@ -1,0 +1,20 @@
+name: Bichon
+description: "Bichon is a light, self-hosted email archive: back up IMAP mailboxes and old PST or MBOX files to your own server and search them all at once."
+version: "2.4.8"
+tags: [self-hosted email archive, email archiving, imap backup, email search, mailstore alternative, pst and mbox import]
+links:
+  website: https://bichon.rustmailer.com
+  docs: https://bichon.rustmailer.com/docs
+  source: https://github.com/rustmailer/bichon
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  APP_URL: { value: "{{domains.bichon.url}}" }
+  BICHON_ENCRYPT_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /
+    note: "Sign in as admin with the default password admin@bichon; Bichon then makes you set a new admin password before it opens. Do it straight away."
+domains:
+  - { service: bichon, port: 15630 }

@@ -1,0 +1,17 @@
+services:
+  bichon:
+    image: rustmailer/bichon:2.4.8
+    restart: unless-stopped
+    environment:
+      BICHON_ROOT_DIR: /data
+      # Encrypts the stored IMAP passwords and OAuth tokens. Keep it: the
+      # saved account credentials can't be read without it.
+      BICHON_ENCRYPT_PASSWORD: ${BICHON_ENCRYPT_PASSWORD}
+      # The public address, used in OAuth redirects and the API docs.
+      BICHON_PUBLIC_URL: ${APP_URL}
+      BICHON_LOG_LEVEL: info
+    volumes:
+      - bichon-data:/data
+
+volumes:
+  bichon-data:
