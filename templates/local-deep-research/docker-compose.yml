@@ -1,0 +1,91 @@
+# From Local Deep Research's official docker-compose.yml (v2.0.6, the CPU-only
+# base file), without the host port binding, the host.docker.internal mapping
+# (for LM Studio on the host) and the unused /scripts volume; images pinned to
+# versions instead of latest. Settings are made in the app's own settings page:
+# an environment variable here would lock its setting there.
+services:
+  local-deep-research:
+    image: localdeepresearch/local-deep-research:2.0.6
+    restart: unless-stopped
+    # Allow request draining, then scheduler, queue, log and database cleanup.
+    stop_grace_period: 60s
+    depends_on:
+      ollama:
+        condition: service_healthy
+      searxng:
+        condition: service_started
+    environment:
+      LDR_WEB_HOST: 0.0.0.0
+      LDR_WEB_PORT: "5000"
+      LDR_DATA_DIR: /data
+      LDR_LLM_OLLAMA_URL: http://ollama:11434
+      LDR_SEARCH_ENGINE_WEB_SEARXNG_DEFAULT_PARAMS_INSTANCE_URL: http://searxng:8080
+      # TLS ends at Cloudgate's gateway: trust its X-Forwarded-Proto so the
+      # session cookie is Secure and the live progress (WebSocket) accepts the
+      # https origin. The app has no port of its own outside the gateway.
+      TRUST_PROXY_HEADERS: "true"
+    volumes:
+      # One SQLCipher database per user, encrypted with a key from their password.
+      - ldr-data:/data
+    # Allow SQLCipher mlock() without noisy kernel warnings.
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    # As upstream: the entrypoint fixes /data ownership as root, then drops to
+    # an unprivileged user with no capabilities.
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - FOWNER
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+
+  ollama:
+    # CPU only, as in the official base file. No model is pulled on start:
+    # choose one in the app's settings (it downloads on first use).
+    image: ollama/ollama:0.40.22
+    restart: unless-stopped
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+    volumes:
+      - ollama-data:/root/.ollama
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    # The image has neither curl nor wget; "ollama list" asks the running server.
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+
+  searxng:
+    image: searxng/searxng:2026.12.6-410179429
+    restart: unless-stopped
+    environment:
+      # Overrides the key the image writes into settings.yml on the first start.
+      SEARXNG_SECRET: ${SEARXNG_SECRET}
+      # The image listens on [::] by default, which fails where Docker has IPv6 off.
+      GRANIAN_HOST: 0.0.0.0
+    volumes:
+      - searxng-data:/etc/searxng
+    security_opt:
+      - "no-new-privileges:true"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+
+volumes:
+  ldr-data:
+  ollama-data:
+  searxng-data:

@@ -1,0 +1,20 @@
+name: Thumbor
+description: "Self-hosted Thumbor resizes, crops and converts images on demand from their web address, with smart cropping that keeps faces in frame."
+version: "7.8.0"
+tags: [self-hosted image server, image resizing service, on-demand image processing, smart cropping, cloudinary alternative, imgix alternative]
+links:
+  website: https://www.thumbor.org
+  docs: https://thumbor.readthedocs.io
+  source: https://github.com/thumbor/thumbor
+cloudgate: "0.3.11"
+compose: app
+# One Python process; Pillow holds each image in memory while it works.
+size: small
+inputs:
+  # The key image addresses are signed with (HMAC-SHA1). Unsigned (/unsafe/)
+  # addresses are turned off in thumbor.conf.
+  SECURITY_KEY: { generate: hex }
+domains:
+  - { service: thumbor, port: 8888 }
+files:
+  - { path: thumbor.conf }
