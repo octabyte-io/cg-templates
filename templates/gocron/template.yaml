@@ -1,0 +1,28 @@
+name: GoCron
+description: "GoCron is a self-hosted cron job scheduler with a web page: run scripts and backups on a schedule, start them by hand and read every run's log."
+version: "0.15.1"
+tags: [cron job scheduler, self-hosted cron, cron web ui, backup scheduler, task scheduler]
+links:
+  website: https://github.com/flohoss/gocron
+  docs: https://github.com/flohoss/gocron#readme
+  source: https://github.com/flohoss/gocron
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  # The password the sign-in prompt in front of GoCron asks for (username: admin).
+  ADMIN_PASSWORD: { generate: password }
+  APP_URL: { value: "{{domains.proxy.url}}" }
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: The time zone job schedules run in, as an IANA name such as Europe/Berlin.
+      default: UTC
+      required: false
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: proxy, port: 80 }
+files:
+  - { path: Caddyfile.txt }

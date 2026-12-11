@@ -1,0 +1,36 @@
+services:
+  # Thumbor's official image, from the project's GitHub Container Registry.
+  # It answers on port 8888: signed image addresses such as
+  # /<signature>/300x200/smart/example.com/photo.jpg, plus /healthcheck.
+  thumbor:
+    image: ghcr.io/thumbor/thumbor:7.8.0-py-3.13
+    restart: unless-stopped
+    depends_on:
+      thumbor-permissions:
+        condition: service_completed_successfully
+    command: ["--conf", "/etc/thumbor/thumbor.conf", "--log-level", "info"]
+    environment:
+      # Read by thumbor.conf: the key image addresses are signed with.
+      THUMBOR_SECURITY_KEY: ${SECURITY_KEY}
+    volumes:
+      - ../files/thumbor.conf:/etc/thumbor/thumbor.conf:ro
+      - thumbor-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8888/healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # Runs once at each start: a new volume is owned by root, and Thumbor runs
+  # as the image's user thumbor (1000), so this hands the data folder to it.
+  thumbor-permissions:
+    image: ghcr.io/thumbor/thumbor:7.8.0-py-3.13
+    restart: "no"
+    user: "0:0"
+    entrypoint: ["chown", "1000:1000", "/data"]
+    volumes:
+      - thumbor-data:/data
+
+volumes:
+  thumbor-data:

@@ -1,0 +1,27 @@
+# DOCAT, from the official image and the docker run in its README at tag 1.6.2
+# (github.com/docat-org/docat): one container with nginx, the web app and the
+# API, keeping the docs and the project tokens in /var/docat. The one change,
+# which the README recommends when DOCAT is public: changes go through a sign-in
+# (username admin, see files/docat-nginx.conf); reading the docs stays open.
+services:
+  docat:
+    image: ghcr.io/docat-org/docat:1.6.2
+    restart: unless-stopped
+    # Writes the sign-in file nginx reads, then starts DOCAT as the image does.
+    command:
+      - sh
+      - -c
+      - >-
+        printf 'admin:{PLAIN}%s\n' "$$DOCAT_ADMIN_PASSWORD" > /etc/nginx/.htpasswd &&
+        envsubst '$$MAX_UPLOAD_SIZE' < /app/docat/docat/nginx/default > /etc/nginx/sites-enabled/default &&
+        nginx &&
+        exec .venv/bin/python -m uvicorn --host 0.0.0.0 --port 5000 docat.app:app
+    environment:
+      DOCAT_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      MAX_UPLOAD_SIZE: 100M
+    volumes:
+      - docat-data:/var/docat
+      - ../files/docat-nginx.conf:/app/docat/docat/nginx/default:ro
+
+volumes:
+  docat-data:
