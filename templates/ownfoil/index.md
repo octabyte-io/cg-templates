@@ -1,4 +1,5 @@
 ---
+title: "Ownfoil: self-hosted Switch shop for Tinfoil"
 tagline: A self-hosted Switch library manager and private shop for your games.
 category: media
 ease: some-setup

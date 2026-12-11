@@ -4,7 +4,7 @@ apps:
     fit: "A private log of the books and audiobooks you read, with dates, ratings, reviews, a want-to-read list and graphs of what you read, and it imports your StoryGraph export: books with an ISBN come across, and your to-read shelf becomes Ryot's Watchlist. Its statistics are totals and graphs across all your media, not StoryGraph's mood and genre charts, recommendations need a paid Ryot Pro key, and there is no community. The same app tracks films, shows, games and workouts."
     import: yes
   jelu:
-    fit: "A books-only reading log for one reader or a household: mark books as to read, reading, read or dropped, with ratings, reviews, quotes, tags, custom lists and ISBN barcode scanning from your phone. It has no StoryGraph importer; it imports a Goodreads export or a list of ISBNs. Its statistics are yearly and all-time counts, with no mood or genre charts and no recommendations."
+    fit: "A books-only reading log for one reader or a household: mark books as to read, reading, finished or dropped, with ratings, reviews, quotes, tags, custom lists and ISBN barcode scanning from your phone. It has no StoryGraph importer; it imports a Goodreads export or a list of ISBNs. Its statistics are yearly and all-time counts, with no mood or genre charts and no recommendations."
     import: no
 moving: |
   With Ryot, open your StoryGraph profile, go to Manage Account, choose Export StoryGraph Library and then Generate export. When the email says it is ready, download the CSV file and upload it on Ryot's import page, choosing StoryGraph. Only books with an ISBN come across, so add any missing ISBNs to the file first, or add those books by hand afterwards. Your to-read shelf becomes Ryot's Watchlist.

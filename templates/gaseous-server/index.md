@@ -8,7 +8,7 @@ license: AGPL-3.0-only
 goodFor: Retro-gaming fans who own their game files and want a checksum-matched library they can play in any browser
 features:
   - title: Build a library of your games
-    text: Upload game files or archives, and Gaseous sorts them by console into one library you can filter by platform, year and rating.
+    text: Upload game files or archives, and Gaseous Server sorts them by console into one library you can filter by platform, year and rating.
   - title: Match every file to the right game
     text: Gaseous checks each file against the No-Intro, Redump, TOSEC and MAME lists to find exactly which game and version it is.
   - title: Cover art and game details
@@ -53,6 +53,6 @@ Gaseous Server is a free, open-source, self-hosted ROM manager: it keeps the ret
 
 Many older consoles play right in the page, and save states stay on your server so you can carry on from another device. A family could, for example, upload the cartridges they have backed up over the years, give each child their own account and age-rating permission, and keep favourites and collections for everyone.
 
-Gaseous does not come with games: you bring files you have the right to use, such as your own dumps, homebrew or freeware. It works in a web browser; there are no phone or handheld apps.
+Gaseous Server does not come with games: you bring files you have the right to use, such as your own dumps, homebrew or freeware. It works in a web browser; there are no phone or handheld apps.
 
 Cloudgate installs Gaseous Server and its database on a server Cloudgate provides or one you connect, and gives it a secure web address. The first person to open that address creates the admin account. For cover art and game details, add a free IGDB key during setup or later.

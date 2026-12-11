@@ -36,7 +36,7 @@ switching:
     - PictShare cannot import from Imgur or Pastebin, so you upload your files again
 faq:
   - q: Is PictShare free?
-    a: Yes. PictShare is free, open-source software under the AGPL-3.0 licence, with no paid edition or locked features. Its maker also sells a commercial licence to companies that don't want the AGPL terms. You pay only for your server and its storage.
+    a: Yes. PictShare is free, open-source software under the AGPL-3.0-or-later licence, with no paid edition or locked features. Its maker also sells a commercial licence to companies that don't want the AGPL terms. You pay only for your server and its storage.
   - q: Is PictShare a good alternative to Imgur?
     a: Yes, if you want Imgur's upload-and-share links on your own web address with no ads. PictShare also takes videos, audio and text pastes, and resizes images through the link. It has no community, no accounts and no private links, so it does not replace Imgur as a place to be seen.
   - q: How do I upload files and sign in to PictShare?

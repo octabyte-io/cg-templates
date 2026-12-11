@@ -1,5 +1,5 @@
 ---
-tagline: Self-hosted reading tracker with reviews, quotes, Goodreads import
+tagline: A self-hosted reading tracker with reviews, quotes and Goodreads import.
 category: reading
 alternativeTo: [goodreads, storygraph]
 ease: easy
@@ -46,7 +46,7 @@ faq:
   - q: Does Jelu have a phone app?
     a: No, Jelu has no phone or desktop app. It is a web app you open in any browser, and on a phone you can scan a book's ISBN barcode with the camera to add it.
   - q: How do I back up self-hosted Jelu?
-    a: "Back up Jelu's database volume (jelu-database), which holds your accounts, books, reading history, reviews and quotes, together with jelu-images for covers and author pictures; jelu-imports and jelu-config hold uploaded import files and optional settings. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([how it works](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back."
+    a: "Back up Jelu's database volume (jelu-database), which holds your accounts, books, reading history, reviews and quotes, together with jelu-images for covers and author pictures; jelu-imports and jelu-config hold uploaded import files and optional settings. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([how it works](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back. See [Back up and restore](/guides/backup-and-restore/)."
 screenshots:
   - src: screenshots/home.webp
     alt: "Jelu's home page in the dark theme, with a search box, the book currently being read, Le Secret Du Chant Des Baleines by Christopher Moore with a green reading badge, and a row of recent reading events whose covers are labelled Finished or Dropped"
