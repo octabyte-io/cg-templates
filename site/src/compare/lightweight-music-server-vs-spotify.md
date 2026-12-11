@@ -56,7 +56,7 @@ faq:
   - q: Does LMS recommend music like Spotify?
     a: "Partly. LMS (Lightweight Music Server) suggests similar artists and albums and has a radio mode, using how songs sound or tags such as genre and mood, but only from your own files. Spotify recommends music from its whole catalogue, including songs you don't own."
   - q: Is LMS the same as Logitech Media Server?
-    a: "No. This LMS is the Lightweight Music Server by Emeric Poupon, which streams to browsers and Subsonic apps as an alternative to Spotify. Logitech Media Server, now Lyrion Music Server, is a different program for Squeezebox players."
+    a: "No. This LMS is the Lightweight Music Server by Emeric Poupon, which streams to browsers and Subsonic apps as an alternative to Spotify. Logitech Media Server, now [Lyrion Music Server](../../templates/lyrion-music-server/), is a different program for Squeezebox players."
 sources:
   - title: Spotify Premium plans and prices
     url: https://www.spotify.com/us/premium/

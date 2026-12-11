@@ -1,0 +1,36 @@
+name: Bracket
+description: "Bracket is self-hosted tournament software: run round robin, Swiss and knock-out stages, schedule matches on courts and share live standings."
+version: "v2.2.5"
+tags: [tournament bracket software, tournament manager, round robin scheduler, swiss tournament software, challonge alternative, tournify alternative]
+links:
+  website: https://docs.bracketapp.nl
+  docs: https://docs.bracketapp.nl/docs/deployment/docker
+  source: https://github.com/evroon/bracket
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The web app's address (allowed by the API for CORS).
+  APP_URL: { value: "{{domains.bracket-frontend.url}}" }
+  # The API's own address, which the web app in the browser sends requests to.
+  API_URL: { value: "{{domains.bracket-backend.url}}" }
+  # Signs the sign-in tokens. Changing it signs everyone out.
+  JWT_SECRET: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: You sign in with this email. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      format: email
+  ADMIN_PASSWORD: { generate: password }
+  # Public sign-ups stay closed; set this to true on the variables page to let
+  # other people create their own accounts.
+  ALLOW_USER_REGISTRATION: { value: "false" }
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+  path: /login
+# Two addresses, as in Bracket's official setup: the web app and its API.
+domains:
+  - { service: bracket-frontend, port: 3000 }
+  - { service: bracket-backend, port: 8400 }

@@ -62,7 +62,7 @@ screenshots:
       url: https://github.com/meeb/tubesync/blob/v0.19.4/docs/desktop/source-details.png
 ---
 
-TubeSync is a free, open-source, self-hosted YouTube PVR: it follows the YouTube channels and playlists you choose and saves each new upload to your own server, ready to watch in Plex or Jellyfin. It replaces downloading videos one at a time with an app such as [4K Video Downloader](/alternatives/4k-video-downloader/), or keeping offline copies that expire with [YouTube Premium](/alternatives/youtube-premium/). People often call it "Sonarr for YouTube".
+TubeSync is a free, open-source, self-hosted YouTube PVR: it follows the YouTube channels and playlists you choose and saves each new upload to your own server, ready to watch in Plex or Jellyfin. It replaces downloading videos one at a time with an app such as [4K Video Downloader](/alternatives/4k-video-downloader/), or keeping offline copies that expire with [YouTube Premium](/alternatives/youtube-premium/). People often call it "Sonarr for YouTube". [Youtarr](/templates/youtarr/) does a similar job.
 
 You add a channel or playlist, pick the quality and how often to check, and TubeSync does the rest: it downloads new videos, retries the ones that fail, and asks your media server to refresh. A cooking school, for example, could add its own channel so every new lesson is kept on its server in 1080p and shows up in the Jellyfin library its staff already use.
 

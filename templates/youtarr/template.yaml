@@ -1,0 +1,28 @@
+name: Youtarr
+description: "Youtarr is a self-hosted YouTube DVR that saves new videos from your channels and syncs your YouTube playlists into Plex, Jellyfin or Emby."
+version: "1.97.2"
+tags: [youtarr, self-hosted youtube dvr, youtube channel downloader, youtube to plex, youtube to jellyfin, youtube premium alternative, yt-dlp web ui]
+links:
+  website: https://github.com/DialmasterOrg/Youtarr
+  docs: https://github.com/DialmasterOrg/Youtarr/tree/main/docs
+  source: https://github.com/DialmasterOrg/Youtarr
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The password Youtarr's sign-in form takes for the user "admin". Youtarr
+  # sets it from the environment at every start, so the setup wizard is skipped.
+  ADMIN_PASSWORD: { generate: password }
+  # The password of the bundled MariaDB's root user, which Youtarr connects as.
+  DB_ROOT_PASSWORD: { generate: password }
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: When Youtarr's scheduled channel downloads and nightly clean-up run, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: youtarr, port: 3011 }

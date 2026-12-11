@@ -1,0 +1,24 @@
+# Runs once at each start, before Medusa (see docker-compose.yml).
+# On the first start Medusa has no config.ini yet, so it would open without a
+# login. This writes a config.ini that turns on Medusa's login page for the
+# user "admin" with the generated password. Medusa fills in every other setting
+# with its defaults when it starts. Later starts find the file and change
+# nothing, so a password changed in Medusa's settings is kept.
+import os
+
+config_file = "/config/config.ini"
+
+if os.path.exists(config_file):
+    print("Medusa settings already exist; nothing to do.")
+else:
+    password = os.environ["ADMIN_PASSWORD"]
+    # With encryption_version 0 (Medusa's default) the password is read as written.
+    with open(config_file, "w") as f:
+        f.write("[General]\n")
+        f.write("web_username = admin\n")
+        f.write(f"web_password = {password}\n")
+        f.write("encryption_version = 0\n")
+    os.chmod(config_file, 0o600)
+    for path in ("/config", config_file):
+        os.chown(path, 1000, 1000)
+    print("Wrote Medusa settings with the login page turned on.")

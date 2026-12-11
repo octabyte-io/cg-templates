@@ -1,0 +1,45 @@
+services:
+  medusa:
+    # The official pymedusa/medusa image publishes only moving tags (latest,
+    # master, develop), so this uses LinuxServer.io's image, which the Medusa
+    # README lists as the alternative and which tags every Medusa release.
+    image: lscr.io/linuxserver/medusa:v1.0.27-ls301
+    restart: unless-stopped
+    depends_on:
+      medusa-setup:
+        condition: service_completed_successfully
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: ${TIMEZONE:-Etc/UTC}
+    volumes:
+      # Medusa's settings, database, cache and logs.
+      - medusa-config:/config
+      # Where the download client leaves finished episodes, and the TV library
+      # Medusa moves them into, at the paths the image's docs use.
+      - medusa-downloads:/downloads
+      - medusa-tv:/tv
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8081/login/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # Runs once at each start, before Medusa (files/medusa-setup.py.txt). On the
+  # first start it turns on Medusa's login page for "admin" with the generated
+  # password; without it Medusa opens to anyone. Later starts change nothing.
+  medusa-setup:
+    image: lscr.io/linuxserver/medusa:v1.0.27-ls301
+    restart: "no"
+    entrypoint: ["python3", "/medusa-setup.py"]
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - medusa-config:/config
+      - ../files/medusa-setup.py.txt:/medusa-setup.py:ro
+
+volumes:
+  medusa-config:
+  medusa-downloads:
+  medusa-tv:

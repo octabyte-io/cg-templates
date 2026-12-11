@@ -1,0 +1,19 @@
+name: Maloja
+description: "Maloja is a self-hosted music scrobbler: it records every song you play, from any player, and turns your history into your own listening charts."
+version: "3.2.12"
+tags: [music scrobbler, self-hosted scrobbler, last.fm alternative, listening statistics, music charts, listenbrainz compatible]
+links:
+  website: https://maloja.krateng.ch
+  docs: https://github.com/krateng/maloja#readme
+  source: https://github.com/krateng/maloja
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The admin password: Maloja has one admin and no username.
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  password: ADMIN_PASSWORD
+  path: /login
+domains:
+  - { service: maloja, port: 42010 }

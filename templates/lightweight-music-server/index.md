@@ -39,7 +39,7 @@ faq:
   - q: Is LMS a good alternative to Spotify?
     a: Yes, if you already own your music. LMS streams your own files to any browser or Subsonic phone app with no subscription or ads, and suggests similar music, but it has no catalogue, so it plays only what you upload.
   - q: Is this the same as Logitech Media Server?
-    a: No. This LMS is the Lightweight Music Server by Emeric Poupon, a music streaming server for browsers and Subsonic apps. Logitech Media Server, now Lyrion Music Server, is a different program for Squeezebox players.
+    a: No. This LMS is the Lightweight Music Server by Emeric Poupon, a music streaming server for browsers and Subsonic apps. Logitech Media Server, now [Lyrion Music Server](/templates/lyrion-music-server/), is a different program for Squeezebox players.
   - q: How do I sign in to LMS the first time?
     a: There is no default password. The first person to open LMS's web address creates the admin account, so do it right after setup; the admin then adds the other users.
   - q: How do I add my music to LMS?
