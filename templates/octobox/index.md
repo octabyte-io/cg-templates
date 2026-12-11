@@ -1,4 +1,5 @@
 ---
+title: "Octobox: self-hosted GitHub notifications inbox"
 tagline: An inbox for your GitHub notifications, on your own server.
 category: developer-tools
 ease: some-setup
@@ -28,7 +29,7 @@ faq:
   - q: Who can sign in to my Octobox?
     a: Anyone with a GitHub account who can reach the address, until you limit it. On the app's Variables page you can turn on restricted access for one GitHub organisation or team, and add the GitHub user ids that may open Octobox's admin pages.
   - q: How is Octobox different from GitHub's own notifications page?
-    a: Octobox adds an archived state, stars, muting, richer filters and keyboard shortcuts to the same notifications. When new activity happens on an archived thread, it comes back to your inbox, so nothing you still need to answer gets lost. Web notifications must be on in your GitHub notification settings for Octobox to receive them.
+    a: "Octobox shows the same notifications with more ways to sort them. GitHub's inbox has Done, Saved and up to 15 custom filters; Octobox adds muting, filters by issue or pull request state, CI status and label, search by title with saved searches you can pin, and Gmail-style keyboard shortcuts. Archived threads come back to your Octobox inbox when there is new activity. Web notifications must be on in your GitHub notification settings for Octobox to receive them."
   - q: Does Octobox show details for private repositories?
     a: Yes, but it takes extra setup. Basic notifications from private repositories work straight away; issue and pull request state, CI status and labels for them need Octobox to download those details or run as a GitHub App, which you turn on later.
   - q: Is there an Octobox phone or desktop app?
@@ -42,9 +43,9 @@ screenshots:
     credit: { text: "Octobox · AGPL-3.0", url: "https://github.com/octobox/octobox/blob/december-2026/app/assets/images/screenshot.png" }
 ---
 
-Self-hosted Octobox is a free, open-source inbox for your GitHub notifications: it signs you in with GitHub, pulls in your notifications and lets you archive, star, mute, filter and search them, so the ones you still need to act on don't vanish once you've read them.
+Self-hosted Octobox is a free, open-source inbox for your GitHub notifications: it signs you in with GitHub, pulls in your notifications and lets you archive, star, mute, filter and search them, so you can see at a glance what still needs your attention.
 
-GitHub's own notifications page marks items read as soon as you open them, which makes it hard to keep track of what still needs a reply. Octobox adds a "done" state: archive a notification, and if someone comments again or the pull request changes, it comes back to your inbox. A small agency that keeps its clients' websites on GitHub, for example, can archive a pull request once it's reviewed and trust that it reappears the moment the client pushes a fix.
+GitHub's own inbox lets you mark a notification Done or Saved and filter by repository, reason or author. Octobox adds muting, stars, title search and filters by issue or pull request state, CI status and label, and its archive works like Done: archive a notification, and if someone comments again or the pull request changes, it comes back to your inbox. A small agency that keeps its clients' websites on GitHub, for example, can archive a pull request once it's reviewed and trust that it reappears the moment the client pushes a fix.
 
 Each notification shows its issue or pull request state, CI status and labels, and Gmail-style keyboard shortcuts let you get through a long list quickly. It works with GitHub and GitHub Enterprise, in any browser, including on a phone.
 

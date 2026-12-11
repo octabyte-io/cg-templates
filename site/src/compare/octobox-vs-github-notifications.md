@@ -4,7 +4,7 @@ vs: github-notifications
 vsName: GitHub notifications
 vsUrl: https://docs.github.com/en/subscriptions-and-notifications/concepts/about-notifications
 title: "Octobox vs GitHub notifications: triage, price"
-description: "Octobox vs GitHub notifications: Octobox adds stars, mute, status and label filters and full search to GitHub's free inbox. Compare triage, price and setup."
+description: "Octobox vs GitHub notifications: Octobox adds stars, mute, status and label filters and title search to GitHub's free inbox. Compare triage, price and setup."
 lede: "Octobox or GitHub notifications comes down to how many notifications you get: GitHub's own inbox is free, built in and on your phone, while Octobox is a free, open-source inbox you run yourself that adds stars, muting, search and filters by issue state, CI status and label. GitHub's inbox suits most people. Octobox suits maintainers and teams who get hundreds of notifications and want to sort them like email."
 checked: 2026-12
 glance:
@@ -34,7 +34,7 @@ glance:
     vs: "GitHub Mobile for iPhone and Android, with push notifications"
 chooseApp:
   - "You get more notifications than GitHub's inbox lets you sort, and want to filter by issue or pull request state, CI status or label."
-  - "You want full search across your notifications and saved searches you can pin."
+  - "You want to search your notifications by title, with saved searches you can pin."
   - "You want to mute a noisy thread without unsubscribing from the repository."
   - "You work from the keyboard and like Gmail-style shortcuts for every action."
   - "You want an open-source tool on your own server, limited to your GitHub organisation or team."
@@ -46,7 +46,7 @@ chooseVs:
 moving: "There is nothing to import. Octobox reads your notifications straight from GitHub, so after you create a GitHub OAuth app and sign in with GitHub, your current notifications appear in Octobox. Web notifications must stay on in your GitHub notification settings, because that is what Octobox reads. Your GitHub inbox keeps working, and marking a notification read in Octobox can mark it read on GitHub too, so you can use both: Octobox at your desk and GitHub Mobile on your phone. GitHub's Done and Saved lists and your custom filters do not carry over; star and pin searches in Octobox instead. For issue state, CI status and labels from private repositories, turn on Octobox's subject fetching with the repo scope, or run it as a GitHub App."
 faq:
   - q: Is Octobox better than GitHub notifications?
-    a: "Octobox is better than GitHub's notifications inbox for people who get a lot of notifications, because it adds stars, muting, full search and filters by issue state, CI status and label. GitHub's own inbox is better for most people: it is free, built in, needs no setup and works in the GitHub Mobile app."
+    a: "Octobox is better than GitHub's notifications inbox for people who get a lot of notifications, because it adds stars, muting, title search and filters by issue state, CI status and label. GitHub's own inbox is better for most people: it is free, built in, needs no setup and works in the GitHub Mobile app."
   - q: Is Octobox free?
     a: "Yes. Octobox is free and open source under the AGPL-3.0 licence, and the self-hosted version has every feature. The Octobox team's hosted octobox.io charges from $10 per user a month for private repositories. GitHub notifications are free with every GitHub account. To run Octobox yourself you need Cloudgate and a server, which hosted Cloudgate can provide."
   - q: Does Octobox replace GitHub notifications?
@@ -88,7 +88,7 @@ Octobox has an **archived** state for done work and **stars** for what matters. 
 
 GitHub's inbox filters by repository, organisation, notification type, reason (such as review requested or mention) and thread author. It has default filters for assigned, participating, review requested and mentions, and you can add up to 15 custom filters. GitHub's docs say it has no full-text search, no exclusion with `NOT`, and no qualifier for labels or for an issue's current state.
 
-Octobox filters by repository, organisation, type, reason, issue or pull request state (open, closed, merged, draft), CI status, label, author, assignee and bots. You can type searches with prefixes such as `inbox:true` and pin the ones you use often.
+Octobox filters by repository, organisation, type, reason, issue or pull request state (open, closed, merged, draft), CI status, label, author, assignee and bots. You can search notification titles, type searches with prefixes such as `inbox:true` and pin the ones you use often.
 
 ### Status at a glance
 

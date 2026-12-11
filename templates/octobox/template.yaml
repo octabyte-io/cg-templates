@@ -1,5 +1,5 @@
 name: Octobox
-description: "Octobox is a self-hosted inbox for GitHub notifications: archive, star, mute and filter them so the ones you still need to answer never get lost."
+description: "Octobox is a self-hosted inbox for GitHub notifications: archive, star, mute and filter them by issue state, CI status or label to see what needs you."
 version: "december-2026"
 tags: [github notifications, github notification manager, github notifications inbox, octobox self-hosted, developer tools, open source maintainers]
 links:
