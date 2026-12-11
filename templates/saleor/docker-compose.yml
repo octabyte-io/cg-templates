@@ -1,0 +1,145 @@
+# Saleor, from saleor/saleor-platform's docker-compose.yml, common.env and backend.env
+# (3.23), set up for production: DEBUG off, the dashboard and the API each on their own
+# address, and the setup steps from its README (migrate, create the admin) run by
+# saleor-setup at every start. Jaeger (tracing) and Mailpit (a test mail catcher) are
+# left out; email stays off until an admin sets EMAIL_URL.
+#
+# With DEBUG off Saleor needs RSA_PRIVATE_KEY (the key it signs sign-in tokens with) as
+# a PEM in the environment. saleor-setup creates it once with openssl, in the
+# saleor-keys volume, and each Saleor service reads it into RSA_PRIVATE_KEY as it starts.
+x-saleor-env: &saleor-env
+  DEBUG: "False"
+  SECRET_KEY: ${SECRET_KEY}
+  DATABASE_URL: postgres://saleor:${DB_PASSWORD}@saleor-db/saleor
+  CACHE_URL: redis://saleor-cache:6379/0
+  CELERY_BROKER_URL: redis://saleor-cache:6379/1
+  PUBLIC_URL: ${API_URL}/
+  DASHBOARD_URL: ${DASHBOARD_URL}/dashboard/
+  ALLOWED_HOSTS: ${API_HOST},saleor-app,localhost
+  # The dashboard's address, where account emails (password reset) may send people.
+  ALLOWED_CLIENT_HOSTS: ${DASHBOARD_HOST}
+  DEFAULT_FROM_EMAIL: noreply@${API_HOST}
+  DEFAULT_CHANNEL_SLUG: default-channel
+  HTTP_IP_FILTER_ENABLED: "True"
+  HTTP_IP_FILTER_ALLOW_LOOPBACK_IPS: "False"
+
+services:
+  # The dashboard: a static app that calls the API from the browser. Its image writes
+  # API_URL into the page at start.
+  saleor:
+    image: ghcr.io/saleor/saleor-dashboard:3.23.47
+    restart: unless-stopped
+    environment:
+      API_URL: ${API_URL}/graphql/
+      APP_MOUNT_URI: /dashboard/
+
+  # The API's address: serves uploaded media and passes the rest to saleor-app.
+  saleor-api:
+    image: nginx:1.30.9-alpine
+    restart: unless-stopped
+    depends_on:
+      saleor-app:
+        condition: service_started
+    volumes:
+      - ../files/api-nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - saleor-media:/app/media:ro
+
+  saleor-app:
+    image: ghcr.io/saleor/saleor:3.23.53
+    restart: unless-stopped
+    depends_on:
+      saleor-setup:
+        condition: service_completed_successfully
+    environment: *saleor-env
+    # The image's own command, after reading the signing key.
+    command:
+      - sh
+      - -c
+      - >-
+        export RSA_PRIVATE_KEY="$$(cat /keys/rsa.pem)" &&
+        exec uvicorn saleor.asgi:application --host=0.0.0.0 --port=8000 --workers=2
+        --lifespan=auto --ws=none --no-server-header --no-access-log
+        --timeout-keep-alive=35 --timeout-graceful-shutdown=30 --limit-max-requests=10000
+    volumes:
+      - saleor-media:/app/media
+      - saleor-keys:/keys:ro
+
+  # At every start: create the signing key if there is none, then upstream's README
+  # steps: apply database migrations (also after an image update), and create the
+  # admin account if there is no superuser yet.
+  saleor-setup:
+    image: ghcr.io/saleor/saleor:3.23.53
+    restart: "no"
+    depends_on:
+      saleor-db:
+        condition: service_healthy
+      saleor-cache:
+        condition: service_healthy
+    environment:
+      <<: *saleor-env
+      DJANGO_SUPERUSER_EMAIL: ${ADMIN_EMAIL}
+      DJANGO_SUPERUSER_PASSWORD: ${ADMIN_PASSWORD}
+    command:
+      - sh
+      - -c
+      - >-
+        if [ ! -s /keys/rsa.pem ]; then openssl genrsa -out /keys/rsa.pem 2048; fi &&
+        export RSA_PRIVATE_KEY="$$(cat /keys/rsa.pem)" &&
+        python3 manage.py migrate --no-input &&
+        if python3 manage.py shell -c "import sys; from saleor.account.models import User; sys.exit(0 if User.objects.filter(is_superuser=True).exists() else 3)";
+        then echo "An admin account exists already.";
+        else python3 manage.py createsuperuser --noinput;
+        fi
+    volumes:
+      - saleor-keys:/keys
+
+  # Celery worker with the beat scheduler (-B), as upstream: emails, webhooks,
+  # thumbnails, search indexing and expiring checkouts.
+  saleor-worker:
+    image: ghcr.io/saleor/saleor:3.23.53
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - >-
+        export RSA_PRIVATE_KEY="$$(cat /keys/rsa.pem)" &&
+        exec celery -A saleor --app=saleor.celeryconf:app worker --loglevel=info -B
+    depends_on:
+      saleor-setup:
+        condition: service_completed_successfully
+    environment: *saleor-env
+    volumes:
+      - saleor-media:/app/media
+      - saleor-keys:/keys:ro
+
+  saleor-db:
+    image: postgres:15.20-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: saleor
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: saleor
+    volumes:
+      - saleor-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saleor -d saleor"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  saleor-cache:
+    image: valkey/valkey:8.1.13-alpine
+    restart: unless-stopped
+    volumes:
+      - saleor-cache-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  saleor-media:
+  saleor-keys:
+  saleor-db-data:
+  saleor-cache-data:

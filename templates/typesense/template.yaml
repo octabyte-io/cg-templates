@@ -1,0 +1,18 @@
+name: Typesense
+description: "Self-hosted Typesense: an open-source search engine API that adds fast, typo-tolerant instant search with filters and facets to your website or app."
+version: "30.2"
+tags: [algolia alternative, search engine, instant search, typo tolerant search, search api, elasticsearch alternative]
+links:
+  website: https://typesense.org
+  docs: https://typesense.org/docs/
+  source: https://github.com/typesense/typesense
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The admin API key every request sends in the X-TYPESENSE-API-KEY header.
+  TYPESENSE_API_KEY: { generate: hex }
+signIn:
+  password: TYPESENSE_API_KEY
+domains:
+  - { service: typesense, port: 8108 }
