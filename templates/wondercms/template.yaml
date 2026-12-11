@@ -1,0 +1,17 @@
+name: WonderCMS
+description: "Self-hosted WonderCMS is a tiny, free flat-file CMS for simple websites: edit text right on the page, add themes and plugins, no database."
+version: "3.7.2"
+tags: [flat-file cms, wix alternative, squarespace alternative, simple website builder, cms without database, small business website]
+links:
+  website: https://www.wondercms.com
+  docs: https://www.wondercms.com/docs
+  source: https://github.com/WonderCMS/wondercms
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+signIn:
+  firstVisit:
+    path: /
+    note: "The home page shows a generated password and a login link; sign in with it, then change it in Settings > Security."
+domains:
+  - { service: wondercms, port: 80 }
