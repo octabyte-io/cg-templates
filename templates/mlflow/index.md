@@ -1,7 +1,7 @@
 ---
 tagline: "Self-hosted MLflow: track experiments, models and AI app traces."
 category: ai
-alternativeTo: [weights-and-biases, langsmith]
+alternativeTo: [weights-and-biases, comet, langsmith]
 ease: some-setup
 easeNote: You sign in as admin with the generated password, then point your training scripts or AI app at MLflow's web address with a username and password.
 license: Apache-2.0

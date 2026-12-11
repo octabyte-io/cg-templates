@@ -1,0 +1,26 @@
+name: ClearML
+description: "Self-hosted ClearML logs machine learning training runs, versions datasets and models, and compares results on your own server: a Weights & Biases alternative."
+version: "2.4.0"
+tags: [clearml, experiment tracking, mlops, machine learning, weights and biases alternative, comet alternative, dataset versioning]
+links:
+  website: https://clear.ml
+  docs: https://clear.ml/docs/latest/docs/
+  source: https://github.com/clearml/clearml-server
+cloudgate: "0.3.11"
+compose: app
+size: xlarge
+inputs:
+  CLEARML_URL: { value: "{{domains.webserver.url}}" }
+  ADMIN_PASSWORD: { generate: password }
+  SESSION_SECRET: { generate: hex }
+  TOKEN_SECRET: { generate: hex }
+  APISERVER_KEY: { generate: hex }
+  APISERVER_SECRET: { generate: hex }
+  FILESERVER_KEY: { generate: hex }
+  FILESERVER_SECRET: { generate: hex }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+  path: /login
+domains:
+  - { service: webserver, port: 80 }

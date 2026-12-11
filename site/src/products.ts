@@ -4271,6 +4271,22 @@ export const PRODUCTS: Product[] = [
     pick: 'countly',
   },
   {
+    id: 'firebase',
+    name: 'Firebase',
+    icon: 'firebase',
+    job: 'an app backend',
+    lede: 'InsForge is a free, open-source Firebase alternative you run yourself: one backend with a Postgres database and a ready-made API, user sign-in, file storage, functions and live updates, plus an MCP server so AI coding agents can set it up for you. Firebase is Google’s hosted backend, billed by use beyond its free limits and not available to self-host; InsForge keeps your app’s data on your own server in a relational database, though it is a young project and has no tool to import a Firebase project.',
+    pick: 'insforge',
+  },
+  {
+    id: 'supabase',
+    name: 'Supabase',
+    icon: 'supabase',
+    job: 'a Postgres app backend',
+    lede: 'InsForge is a free, open-source Supabase alternative built for AI coding agents: like Supabase it gives your app a Postgres database with a ready-made API, sign-in, file storage, edge functions and live updates, and it adds an MCP server for agents and a gateway to AI models. Supabase is open source too and can be self-hosted, so what InsForge replaces is mostly Supabase Cloud, priced by plan and computing power; InsForge is younger, with a smaller community, and has no Supabase import tool.',
+    pick: 'insforge',
+  },
+  {
     id: 'bynder',
     name: 'Bynder',
     job: 'brand digital asset management',
@@ -4477,6 +4493,13 @@ export const PRODUCTS: Product[] = [
     icon: 'weightsandbiases',
     job: 'tracking machine-learning experiments',
     lede: 'MLflow is the free, open-source Weights & Biases alternative we recommend: it tracks training runs, compares them in charts, versions models in a registry and traces AI apps, on your own server. W&B’s paid plans are priced by seats and storage, and running it on your own servers is an Enterprise option; MLflow is Apache-2.0 with no seat limit, though its screens are plainer, it has no W&B-style reports and it cannot import your W&B history.',
+    pick: 'mlflow',
+  },
+  {
+    id: 'comet',
+    name: 'Comet',
+    job: 'tracking machine-learning experiments',
+    lede: 'MLflow is the free, open-source Comet alternative we recommend: it tracks training runs, compares them in charts and keeps finished models in a versioned registry, on your own server. Comet’s paid plan is priced per user, and running Comet on your own servers is an Enterprise option; MLflow has no seat limit, though it cannot import your Comet history, and ClearML is the broader, heavier choice with dataset versions, pipelines and job queues.',
     pick: 'mlflow',
   },
   {
