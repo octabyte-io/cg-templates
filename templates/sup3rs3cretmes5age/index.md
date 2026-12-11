@@ -38,11 +38,13 @@ faq:
   - q: Is Sup3rS3cretMes5age a good alternative to Privnote or Onetime Secret?
     a: Yes, for sending a password or note as a link that works once and then deletes itself. It runs on your own web address, adds files up to 50 MB and needs no accounts. Unlike some alternatives it does not encrypt the message in the browser, and it has no read receipts or history of sent messages.
   - q: Can the server read my messages?
-    a: Yes, in principle. Sup3rS3cretMes5age sends the message to your server over HTTPS and stores it there until it is read or expires; it is not encrypted in the browser first. That is fine when you run the server yourself, but if you need a server that cannot read secrets, choose an app such as Yopass or PrivateBin.
+    a: Yes, in principle. Sup3rS3cretMes5age sends the message to your server over HTTPS and stores it there until it is read or expires; it is not encrypted in the browser first. That is fine when you run the server yourself, but if you need a server that cannot read secrets, choose an app such as [Yopass](/templates/yopass/) or [PrivateBin](/templates/privatebin/).
   - q: Do I or the person I send it to need an account?
     a: No. Sup3rS3cretMes5age has no accounts or admin login; open your web address, paste the secret, choose when it expires and press Submit. The recipient only needs the link and a web browser.
   - q: What happens after someone opens the link?
     a: The message is deleted from the server as soon as it is shown, and anyone who opens the link again sees "Message was already deleted". A message nobody opens is deleted when its 24 hours, 48 hours or week runs out, and a server restart also clears unread messages.
+  - q: Is there anything to move from Privnote?
+    a: No. One-time messages are read once and then gone, so there is nothing to import; start sending new links from your own address and let any Privnote links you already sent run out.
   - q: Can I send files with Sup3rS3cretMes5age?
     a: Yes. You can attach one file of up to 50 MB to a message, and the recipient downloads it from the same one-time link.
   - q: What size server does Sup3rS3cretMes5age need?

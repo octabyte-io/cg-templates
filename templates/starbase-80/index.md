@@ -39,8 +39,10 @@ faq:
     a: You don't, because Starbase 80 has no sign-in or admin account. Anyone with its web address sees the page, so keep private details out of it and keep the address to yourself if the links are private.
   - q: How do I add my own apps and links to Starbase 80?
     a: "Edit the config.json file that came with the Starbase 80 template ([editing a template's config files](https://cloudgate.octabyte.io/docs/guide/compose-stacks#edit-the-config-files-a-template-shipped)) and restart the app. The file lists your categories and, for each link, its name, web address, a short description and an icon; the page is rebuilt from it in a few seconds."
+  - q: Can I import my start.me pages into Starbase 80?
+    a: No, Starbase 80 has no import. Add the links you still use to its config.json file, category by category; that file is also your copy of the page.
   - q: Can Starbase 80 show whether my apps are up?
-    a: No, Starbase 80 only shows links. It does not connect to your apps, so there are no status dots or live figures; Homer, Homepage or Dashy can show them.
+    a: No, Starbase 80 only shows links. It does not connect to your apps, so there are no status dots or live figures; [Homer](/templates/homer/), [Homepage](/templates/homepage/) or [Dashy](/templates/dashy/) can show them.
   - q: Starbase 80 or Homer, which should I choose?
     a: Choose Starbase 80 for the simplest page of large app icons, and Homer if you also want a search box, a notice banner or live status for some apps. Both are set up by editing a settings file and have no sign-in.
   - q: What server size do I need for Starbase 80?

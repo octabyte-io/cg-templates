@@ -39,6 +39,8 @@ faq:
     a: Yes, for a searchable paper archive. Readur reads, labels and searches scans, PDFs and photos, and lets a team share and comment on them. It has no approval workflows, e-signatures or vendor support like DocuWare, and it is not a note-taking app like Evernote.
   - q: Should I choose Readur or Paperless-ngx?
     a: Choose Readur if your files already sit in Nextcloud, a WebDAV server or S3 storage and you want them synced in, or if you want share links with view limits and comments on documents. Choose Paperless-ngx if you want documents fetched from a mailbox and tagging that learns from you.
+  - q: Can I move my documents from DocuWare to Readur?
+    a: Yes, as files. Readur has no DocuWare importer, so export your documents from DocuWare, then upload them in the browser, drop them into the watch folder or sync them from a Nextcloud, WebDAV or S3 folder. Index fields don't come across; create labels for the ones you rely on and label documents in bulk.
   - q: How do I sign in to Readur the first time?
     a: Sign in with the username admin and the password Cloudgate shows after setup, then change that password. The admin adds other people under Settings, Users, as admins or regular users. Readur sends no email, so password-reset emails won't arrive.
   - q: Can Readur read documents that aren't in English?

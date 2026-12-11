@@ -45,6 +45,8 @@ faq:
     a: You don't sign in, because Upvote RSS has no accounts, so you open its web address and start building a feed; that also means anyone who knows the address can use it.
   - q: Is Upvote RSS a good alternative to RSS.app?
     a: Yes, for feeds from Reddit, Hacker News and similar communities. Upvote RSS filters by upvotes and can add the article, top comments and AI summaries, with no plans or feed limits. RSS.app covers far more websites and has widgets and bots, which Upvote RSS doesn't.
+  - q: Can I move my feeds from RSS.app to Upvote RSS?
+    a: There is nothing to import. Upvote RSS has no import or export, so you build each feed again by choosing the site and community, such as a subreddit, and then swap the new feed link into your reader in place of the RSS.app one.
   - q: How do I back up self-hosted Upvote RSS?
     a: "Upvote RSS keeps no accounts or database, only one cache volume (upvote-rss-cache) with saved articles and AI summaries, and your feeds live as links in your reader. Keep a copy of the Reddit client ID and secret if you use them. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([our guide](/guides/backup-and-restore/), [user guide](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies that volume to S3-compatible storage on a schedule, so summaries you paid for aren't made twice."
 screenshots:
@@ -58,6 +60,6 @@ Self-hosted Upvote RSS is a free, open-source tool that turns only the most upvo
 
 Its filters are what set it apart: keep posts above a score, or ask for about three posts a day and let it work out the cut-off from the community's recent history. Each item can include the article's text, the post's pictures and videos, the top comments and, if you connect an AI provider, a short summary. A small furniture maker, for example, could follow the woodworking subreddit and Hacker News's best posts in the same reader as their supplier newsletters, and see only the handful of posts most people voted for each day.
 
-Upvote RSS makes feeds but doesn't read them: pair it with a reader such as FreshRSS or Miniflux, or a reader app on your phone. Reddit feeds need your own free Reddit API app; the other sites need nothing.
+Upvote RSS makes feeds but doesn't read them: pair it with a reader such as [FreshRSS](/templates/freshrss/) or [Miniflux](/templates/miniflux/), or a reader app on your phone. Reddit feeds need your own free Reddit API app; the other sites need nothing.
 
 Cloudgate installs Upvote RSS on a server Cloudgate provides or one you connect and gives it a secure web address. There are no accounts to manage.
