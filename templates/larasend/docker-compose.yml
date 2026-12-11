@@ -1,0 +1,87 @@
+# From Larasend's production docker-compose.yml and .env.example (v0.1.0).
+x-larasend-env: &larasend-env
+  APP_NAME: Larasend
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: ${APP_URL}
+  # Laravel's application key: 32 random bytes, written as base64:<key>.
+  APP_KEY: base64:${APP_KEY}
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: info
+  DB_CONNECTION: pgsql
+  DB_HOST: larasend-db
+  DB_PORT: 5432
+  DB_DATABASE: larasend
+  DB_USERNAME: larasend
+  DB_PASSWORD: ${DB_PASSWORD}
+  SESSION_DRIVER: database
+  QUEUE_CONNECTION: database
+  CACHE_STORE: database
+  REDIS_HOST: larasend-redis
+  REDIS_PORT: 6379
+  # Larasend's own password-reset and invite mail; sending through SES is set up in the app.
+  MAIL_MAILER: log
+  LARASEND_SHOW_LANDING_PAGE: "false"
+  LARASEND_OPEN_REGISTRATION: "false"
+
+services:
+  larasend:
+    image: ghcr.io/savvyagents/larasend:v0.1.0
+    restart: unless-stopped
+    depends_on:
+      larasend-db:
+        condition: service_healthy
+      larasend-redis:
+        condition: service_started
+    environment:
+      <<: *larasend-env
+    volumes:
+      - larasend-storage:/var/www/html/storage
+    healthcheck:
+      # Laravel's built-in health route; the Alpine image has busybox wget.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/up || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # Sends queued email through Amazon SES and processes delivery events.
+  larasend-queue:
+    image: ghcr.io/savvyagents/larasend:v0.1.0
+    restart: unless-stopped
+    command: php artisan queue:work --tries=3 --timeout=90
+    depends_on:
+      larasend:
+        condition: service_healthy
+    environment:
+      <<: *larasend-env
+      # The web container runs the migrations.
+      LARASEND_RUN_MIGRATIONS: "false"
+    volumes:
+      - larasend-storage:/var/www/html/storage
+
+  larasend-db:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: larasend
+      POSTGRES_USER: larasend
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - larasend-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U larasend -d larasend"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  larasend-redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    volumes:
+      - larasend-redis-data:/data
+
+volumes:
+  larasend-storage:
+  larasend-db-data:
+  larasend-redis-data:
