@@ -1,0 +1,35 @@
+name: Meelo
+description: "Meelo is a self-hosted music server for collectors: stream your own albums and music videos, with editions, B-sides and rare tracks sorted for you."
+version: "3.13.2"
+tags: [self-hosted music server, spotify alternative, music collection manager, music video server, navidrome alternative, meelo]
+links:
+  website: https://github.com/Arthi-chaud/Meelo
+  docs: https://github.com/Arthi-chaud/Meelo/wiki
+  source: https://github.com/Arthi-chaud/Meelo
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # The address people open; the web app calls /api, /scanner and /matcher under it.
+  PUBLIC_URL: { value: "{{domains.meelo.url}}" }
+  DB_PASSWORD: { generate: password }
+  RABBITMQ_PASSWORD: { generate: password }
+  # Signs sign-in tokens.
+  JWT_SIGNATURE: { generate: hex }
+  # Meilisearch's master key (at least 16 bytes).
+  MEILI_MASTER_KEY: { generate: hex }
+  # The key the scanner and matcher use to call the API.
+  API_KEYS: { generate: hex }
+  # The password of FileBrowser Quantum's user "admin", used to upload
+  # music at the second address.
+  FILEBROWSER_ADMIN_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /
+    note: "Create your account right away; the first account made is the admin."
+domains:
+  - { service: meelo, port: 5000 }
+  - { service: filebrowser, port: 80 }
+files:
+  - { path: settings.json }
+  - { path: meelo.conf.tmpl }

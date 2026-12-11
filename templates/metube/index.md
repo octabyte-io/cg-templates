@@ -36,7 +36,7 @@ faq:
   - q: Is MeTube free?
     a: Yes. MeTube is free, open-source software under the AGPL-3.0 licence, with no paid edition or locked features. You pay only for your server and the disk space your downloads use.
   - q: Is MeTube a good alternative to 4K Video Downloader?
-    a: Yes, if you want one shared download page on your own server rather than an app on each computer. MeTube saves videos, playlists, channels and audio with no plan limits, and can follow a channel for new uploads. It is plainer than a desktop app, and files are saved on the server first, so you download each one to your computer afterwards.
+    a: Yes, if you want one shared download page on your own server rather than an app on each computer. MeTube saves videos, playlists, channels and audio with no plan limits, and can follow a channel for new uploads. It is plainer than a desktop app, and files are saved on the server first, so you download each one to your computer afterwards. To also watch what you save in a YouTube-style player with phone apps, see [MyTube](/templates/mytube/).
   - q: Is it legal to download videos with MeTube?
     a: It depends on the video and the site, not on MeTube, which is only a download tool. Use MeTube for your own videos or ones you have permission to save, such as your channel's uploads or videos under a licence that allows copies. Many sites, YouTube included, forbid downloading in their terms unless they offer a download option or you have permission, and copyright still applies to what you save. This is not legal advice; check the terms and the licence of what you download.
   - q: How do I sign in to MeTube the first time?

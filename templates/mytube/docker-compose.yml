@@ -1,0 +1,57 @@
+# From MyTube's default two-container stack (stacks/docker-compose.yml) at v1.11.31:
+# the backend (API, yt-dlp, ffmpeg) and the frontend (the web app, whose nginx
+# passes /api, /videos and the images to the backend).
+services:
+  mytube-backend:
+    image: franklioxygen/mytube:backend-1.11.31
+    restart: unless-stopped
+    # MyTube's entrypoint skips its ownership fix when /app/data already belongs
+    # to 1000:1000, which a new named volume does (it copies the image's folder),
+    # and then stops because the .home folder it just made as root is not
+    # writable. Making that folder first lets the official entrypoint go on.
+    entrypoint:
+      - sh
+      - -c
+      - mkdir -p /app/data/.home && chown 1000:1000 /app/data/.home && exec /usr/local/bin/mytube-entrypoint.sh "$$@"
+      - mytube-entrypoint
+    command: ["node", "dist/src/server.js"]
+    environment:
+      PORT: "5551"
+      # The official default: the admin may run backend-level actions such as
+      # updating yt-dlp from Settings, but nothing on the host.
+      MYTUBE_ADMIN_TRUST_LEVEL: container
+      MYTUBE_PUBLIC_URL: ${PUBLIC_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      CSRF_SECRET: ${CSRF_SECRET}
+    # Any HTTP answer means the API is up (curl without --fail); the settings
+    # route answers whether or not login protection is on.
+    healthcheck:
+      test: ["CMD", "curl", "--silent", "--output", "/dev/null", "http://localhost:5551/api/settings"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    volumes:
+      # Downloaded videos, thumbnails, subtitles and avatars.
+      - mytube-uploads:/app/uploads
+      # The SQLite database, settings, logs and yt-dlp updates.
+      - mytube-data:/app/data
+    # The official stack also sets IPv6 sysctls here; they stop the container
+    # starting on servers without IPv6, so they are left out (as in the sample
+    # compose file of MyTube's Docker guide).
+
+  mytube-frontend:
+    image: franklioxygen/mytube:frontend-1.11.31
+    restart: unless-stopped
+    depends_on:
+      mytube-backend:
+        condition: service_healthy
+    environment:
+      # The browser calls the API on the same address; nginx forwards it.
+      VITE_API_URL: /api
+      VITE_BACKEND_URL: ""
+      NGINX_BACKEND_URL: http://mytube-backend:5551
+
+volumes:
+  mytube-uploads:
+  mytube-data:

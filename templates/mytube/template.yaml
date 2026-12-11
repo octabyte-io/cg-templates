@@ -1,0 +1,24 @@
+name: MyTube
+description: "MyTube is a self-hosted video downloader and player: save YouTube, Bilibili and Twitch videos, follow channels and watch without ads."
+version: "1.11.31"
+tags: [self-hosted youtube downloader, youtube premium alternative, 4k video downloader alternative, yt-dlp web ui, bilibili downloader, video library]
+links:
+  website: https://github.com/franklioxygen/MyTube
+  docs: https://github.com/franklioxygen/MyTube/tree/master/documents/en
+  source: https://github.com/franklioxygen/MyTube
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # MyTube's own address, used in the private RSS feed links it hands out.
+  PUBLIC_URL: { value: "{{domains.mytube-frontend.url}}" }
+  # Signs sign-in tokens and protects forms; without them MyTube makes new
+  # random ones at every start.
+  JWT_SECRET: { generate: hex }
+  CSRF_SECRET: { generate: hex }
+signIn:
+  firstVisit:
+    path: /settings
+    note: "MyTube opens without a password. Go to Settings, then Security, turn on login protection and set the admin password straight away: until then anyone who opens the address can use it."
+domains:
+  - { service: mytube-frontend, port: 5556 }

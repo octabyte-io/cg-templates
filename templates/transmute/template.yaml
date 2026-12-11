@@ -1,0 +1,20 @@
+name: Transmute
+description: "Transmute is a self-hosted file converter: convert and compress images, video, audio, documents and e-books on your own server, with no size limits."
+version: "v2.3.0"
+tags: [self-hosted file converter, cloudconvert alternative, freeconvert alternative, video converter, file compressor, file conversion api]
+links:
+  website: https://github.com/transmute-app/transmute
+  docs: https://github.com/transmute-app/transmute#readme
+  source: https://github.com/transmute-app/transmute
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  APP_URL: { value: "{{domains.transmute.url}}" }
+  AUTH_SECRET_KEY: { generate: hex }
+signIn:
+  firstVisit:
+    path: /auth
+    note: "Create the admin account; the first person to open Transmute makes it."
+domains:
+  - { service: transmute, port: 3313 }
