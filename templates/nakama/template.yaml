@@ -1,0 +1,35 @@
+name: Nakama
+description: "Self-hosted Nakama is an open-source game server for player accounts, chat, leaderboards and multiplayer, in place of PlayFab or Photon."
+version: "3.42.0"
+tags: [game server, open source game backend, multiplayer game backend, playfab alternative, photon alternative, leaderboards, matchmaking]
+links:
+  website: https://heroiclabs.com/nakama/
+  docs: https://heroiclabs.com/docs/nakama/
+  source: https://github.com/heroiclabs/nakama
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  POSTGRES_PASSWORD: { generate: password }
+  CONSOLE_USERNAME:
+    ask:
+      label: Console username
+      description: The name you sign in to the Nakama console with. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      default: nakama
+      pattern: "[a-zA-Z][a-zA-Z0-9_-]{2,31}"
+  CONSOLE_PASSWORD: { generate: password }
+  CONSOLE_SIGNING_KEY: { generate: hex }
+  # The key game clients send to connect (the "server key" in Nakama's client SDKs).
+  SERVER_KEY: { generate: hex }
+  SESSION_ENCRYPTION_KEY: { generate: hex }
+  SESSION_REFRESH_ENCRYPTION_KEY: { generate: hex }
+  # The key that lets outside services call your server functions over HTTP.
+  RUNTIME_HTTP_KEY: { generate: hex }
+signIn:
+  username: CONSOLE_USERNAME
+  password: CONSOLE_PASSWORD
+domains:
+  # The web console, where you manage players, storage, leaderboards and server modules.
+  - { service: nakama, port: 7351 }
+  # The game API (HTTP and WebSocket) that your game clients connect to with the server key.
+  - { service: nakama, port: 7350 }

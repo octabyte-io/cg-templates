@@ -638,8 +638,8 @@ export function openSourceCount(): number {
 
 /** How an app's code is shared: the words a visitor understands, from its SPDX licence id. */
 export function licenceKind(license: string): { label: string; openSource: boolean; note: string } {
-  // A mixed licence with a closed-source or source-available part (Netdata's NCUL1 dashboard, Enonic's Content Studio, AFFiNE's and Infisical's Enterprise Edition code) is only partly open source.
-  if (/\b(NCUL|Enonic|AFFiNE-EE|Infisical-EE)/i.test(license)) {
+  // A mixed licence with a closed-source or source-available part (Netdata's NCUL1 dashboard, Enonic's Content Studio, AFFiNE's and Infisical's Enterprise Edition code, Parse Dashboard's own licence, OpenMetadata's Collate Community License parts) is only partly open source.
+  if (/\b(NCUL|Enonic|AFFiNE-EE|Infisical-EE|Parse-Dashboard|Collate-Community)/i.test(license)) {
     return { label: 'Partly open source', openSource: false, note: 'Most of the code is open source; one part has extra conditions.' };
   }
   // Freeware: free to run, but the maker does not publish the code for this version (Sun-Panel since v1.4).

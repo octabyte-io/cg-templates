@@ -1,0 +1,130 @@
+# InsForge, from the official deploy/docker-compose/docker-compose.yml at v2.3.5:
+# InsForge's own Postgres build (pg_cron, http and its utility extensions), PostgREST
+# for the data API, the InsForge backend and dashboard, and the Deno runtime for edge
+# functions. The optional Docker compute provider (which needs the host's Docker
+# socket) is left off, as it is by default upstream.
+services:
+  insforge-db:
+    image: ghcr.io/insforge/postgres:v15.13.4
+    restart: unless-stopped
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf -c cron.database_name=insforge -c app.encryption_key=${ENCRYPTION_KEY}
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: insforge
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - insforge-db-data:/var/lib/postgresql/data
+      - ../files/db-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ../files/jwt.sql:/docker-entrypoint-initdb.d/02-jwt.sql:ro
+      - ../files/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d insforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # The data API. Its image has no shell or tools, so it has no healthcheck (as upstream).
+  insforge-postgrest:
+    image: postgrest/postgrest:v12.2.12
+    restart: unless-stopped
+    environment:
+      PGRST_DB_URI: postgres://postgres:${POSTGRES_PASSWORD}@insforge-db:5432/insforge
+      PGRST_OPENAPI_SERVER_PROXY_URI: http://localhost:3000
+      PGRST_DB_SCHEMA: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_POOL: 50
+      PGRST_DB_CHANNEL_ENABLED: "true"
+      PGRST_DB_CHANNEL: pgrst
+    depends_on:
+      insforge-db:
+        condition: service_healthy
+
+  # The backend API and the dashboard, on one port.
+  insforge:
+    image: ghcr.io/insforge/insforge-oss:v2.3.5
+    restart: unless-stopped
+    working_dir: /app
+    depends_on:
+      insforge-db:
+        condition: service_healthy
+      insforge-postgrest:
+        condition: service_started
+    environment:
+      PORT: "7130"
+      PROJECT_ROOT: /app
+      API_BASE_URL: ${APP_URL}
+      VITE_API_BASE_URL: ${APP_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      ROOT_ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ROOT_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      POSTGRES_HOST: insforge-db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: insforge
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@insforge-db:5432/insforge
+      POSTGREST_BASE_URL: http://insforge-postgrest:3000
+      DENO_RUNTIME_URL: http://insforge-deno:7133
+      LOGS_DIR: /insforge-logs
+      # Local file storage on the volume below; set S3_* variables to use S3 instead.
+      STORAGE_DIR: /insforge-storage
+    volumes:
+      - insforge-storage:/insforge-storage
+      - insforge-logs:/insforge-logs
+
+  # The Deno runtime for edge functions, running InsForge's function host. Upstream
+  # mounts the repository's functions/ folder; here its two files come from files/,
+  # and server.ts is copied into place because Deno picks the language by file name.
+  insforge-deno:
+    image: denoland/deno:alpine-2.0.6
+    restart: unless-stopped
+    working_dir: /app
+    depends_on:
+      insforge-db:
+        condition: service_healthy
+      insforge-postgrest:
+        condition: service_started
+    environment:
+      # Upstream listens on "::"; IPv4 works on every Docker host, IPv6 not always.
+      HOST: 0.0.0.0
+      PORT: "7133"
+      DENO_ENV: production
+      DENO_DIR: /deno-dir
+      POSTGRES_HOST: insforge-db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: insforge
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGREST_BASE_URL: http://insforge-postgrest:3000
+      WORKER_TIMEOUT_MS: "60000"
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+    volumes:
+      - ../files/deno-server.ts.txt:/src/server.ts.txt:ro
+      - ../files/worker-template.js:/src/worker-template.js:ro
+      - insforge-deno-cache:/deno-dir
+    command: >
+      sh -c "
+        mkdir -p /app/functions &&
+        cp /src/server.ts.txt /app/functions/server.ts &&
+        cp /src/worker-template.js /app/functions/worker-template.js &&
+        deno cache --no-lock functions/server.ts &&
+        exec deno run --no-lock --unstable-worker-options --allow-net --allow-env --allow-read=./functions/worker-template.js functions/server.ts
+      "
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:7133/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  insforge-db-data:
+  insforge-storage:
+  insforge-logs:
+  insforge-deno-cache:

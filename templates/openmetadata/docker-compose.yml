@@ -1,0 +1,172 @@
+# Based on OpenMetadata's docker-compose-postgres.yml quickstart (2.1.1-release):
+# the server, its one-shot migration, PostgreSQL and Elasticsearch. Left out:
+# the "ingestion" container (Apache Airflow), which only runs ingestion
+# workflows scheduled from the UI; the catalogue, search, glossary, lineage and
+# data-quality screens work without it, and metadata can be pushed with the
+# `metadata` CLI from any machine. Pipeline scheduling is turned off to match.
+# Changed for a public server: self sign-up is off, every install makes its own
+# JWT signing keys and Fernet key, and the admin password is set once to a
+# generated one instead of the documented default.
+x-openmetadata-env: &openmetadata-env
+  OPENMETADATA_CLUSTER_NAME: openmetadata
+  OPENMETADATA_SERVER_URL: ${OPENMETADATA_URL}
+  # PostgreSQL
+  DB_DRIVER_CLASS: org.postgresql.Driver
+  DB_SCHEME: postgresql
+  DB_PARAMS: "allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC"
+  DB_HOST: openmetadata-db
+  DB_PORT: "5432"
+  DB_USER: openmetadata_user
+  DB_USER_PASSWORD: ${DB_PASSWORD}
+  OM_DATABASE: openmetadata_db
+  # Elasticsearch
+  SEARCH_TYPE: elasticsearch
+  ELASTICSEARCH_HOST: openmetadata-search
+  ELASTICSEARCH_PORT: "9200"
+  ELASTICSEARCH_SCHEME: http
+  # Sign-in with OpenMetadata's own passwords; only the admin invites users.
+  AUTHENTICATION_PROVIDER: basic
+  AUTHENTICATION_ENABLE_SELF_SIGNUP: "false"
+  AUTHORIZER_ADMIN_PRINCIPALS: "[admin]"
+  AUTHORIZER_PRINCIPAL_DOMAIN: open-metadata.org
+  # Login tokens are signed with this install's own keys (made by openmetadata-init).
+  RSA_PUBLIC_KEY_FILE_PATH: /opt/openmetadata/keys/public_key.der
+  RSA_PRIVATE_KEY_FILE_PATH: /opt/openmetadata/keys/private_key.der
+  JWT_KEY_ID: ${JWT_KEY_ID}
+  # Fernet needs URL-safe base64; the start commands below convert this value.
+  FERNET_KEY_STANDARD: ${FERNET_KEY}
+  # No Airflow: workflows are not scheduled from the UI.
+  PIPELINE_SERVICE_CLIENT_ENABLED: "false"
+  SERVER_HOST_API_URL: http://openmetadata:8585/api
+
+services:
+  openmetadata:
+    image: openmetadata/server:2.1.1
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        k=$${FERNET_KEY_STANDARD//+/-}
+        export FERNET_KEY=$${k//\//_}
+        exec /openmetadata-start.sh
+    environment:
+      <<: *openmetadata-env
+      OPENMETADATA_HEAP_OPTS: "-Xmx1G -Xms512m"
+    volumes:
+      - openmetadata-keys:/opt/openmetadata/keys
+    depends_on:
+      openmetadata-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8586/healthcheck"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 2m
+
+  # Runs at every start, then exits: makes the JWT signing keys (first start
+  # only) and applies database migrations, as the official execute-migrate-all.
+  openmetadata-init:
+    image: openmetadata/server:2.1.1
+    restart: "no"
+    user: "0"
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        if [ ! -s /opt/openmetadata/keys/private_key.der ]; then
+          # PKCS#8 private key and X.509 public key, the DER files OpenMetadata reads.
+          cat > /tmp/GenKeys.java <<'JAVA'
+        import java.nio.file.*;
+        import java.security.*;
+        public class GenKeys {
+          public static void main(String[] a) throws Exception {
+            KeyPairGenerator g = KeyPairGenerator.getInstance("RSA");
+            g.initialize(2048);
+            KeyPair p = g.generateKeyPair();
+            Files.write(Path.of(a[0], "private_key.der"), p.getPrivate().getEncoded());
+            Files.write(Path.of(a[0], "public_key.der"), p.getPublic().getEncoded());
+          }
+        }
+        JAVA
+          java /tmp/GenKeys.java /opt/openmetadata/keys
+        fi
+        chown -R 65532:65532 /opt/openmetadata/keys
+        chmod 600 /opt/openmetadata/keys/private_key.der
+        k=$${FERNET_KEY_STANDARD//+/-}
+        export FERNET_KEY=$${k//\//_}
+        exec ./bootstrap/openmetadata-ops.sh migrate
+    environment:
+      <<: *openmetadata-env
+      JAVA_TOOL_OPTIONS: "-Xmx512m"
+    volumes:
+      - openmetadata-keys:/opt/openmetadata/keys
+    depends_on:
+      openmetadata-db:
+        condition: service_healthy
+      openmetadata-search:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  # Runs once the server is up, then exits: replaces the documented default
+  # admin password (admin) with ADMIN_PASSWORD. Only on the first start, so a
+  # password changed later in the UI is kept.
+  openmetadata-admin:
+    image: openmetadata/server:2.1.1
+    restart: "no"
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        if [ -f /opt/openmetadata/keys/admin-password-set ]; then exit 0; fi
+        k=$${FERNET_KEY_STANDARD//+/-}
+        export FERNET_KEY=$${k//\//_}
+        ./bootstrap/openmetadata-ops.sh reset-password -e admin@open-metadata.org -p "$$ADMIN_PASSWORD"
+        : > /opt/openmetadata/keys/admin-password-set
+    environment:
+      <<: *openmetadata-env
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      JAVA_TOOL_OPTIONS: "-Xmx512m"
+    volumes:
+      - openmetadata-keys:/opt/openmetadata/keys
+    depends_on:
+      openmetadata:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  openmetadata-db:
+    image: postgres:15.18-alpine
+    restart: unless-stopped
+    command: "--work_mem=10MB"
+    environment:
+      POSTGRES_USER: openmetadata_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: openmetadata_db
+    volumes:
+      - openmetadata-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openmetadata_user -d openmetadata_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  openmetadata-search:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.3.0
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    volumes:
+      - openmetadata-search-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -qE '\"status\":\"(green|yellow)\"'"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  openmetadata-keys:
+  openmetadata-db-data:
+  openmetadata-search-data:

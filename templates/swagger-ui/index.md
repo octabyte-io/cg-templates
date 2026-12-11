@@ -1,7 +1,7 @@
 ---
 tagline: Self-hosted Swagger UI turns your OpenAPI file into live API docs.
 category: developer-tools
-alternativeTo: [swaggerhub, readme]
+alternativeTo: [swaggerhub, readme, redocly]
 ease: easy
 easeNote: At setup you give the address of your OpenAPI file, or keep the Petstore demo, and the docs are ready with no login to create.
 license: Apache-2.0
@@ -62,7 +62,7 @@ screenshots:
     caption: "Authorize once, and every Try it out request carries your token."
 ---
 
-Self-hosted Swagger UI is free, open-source software that turns an OpenAPI (Swagger) file into interactive API documentation on your own web address, as an alternative to hosted docs from SwaggerHub or ReadMe. It lists every endpoint of your API with its parameters, responses and data models, and a Try it out button sends a real request from the browser and shows the answer.
+Self-hosted Swagger UI is free, open-source software that turns an OpenAPI (Swagger) file into interactive API documentation on your own web address, as an alternative to hosted docs from SwaggerHub, ReadMe or Redocly. It lists every endpoint of your API with its parameters, responses and data models, and a Try it out button sends a real request from the browser and shows the answer.
 
 The docs are rebuilt from your API file each time they open. A small agency that built an ordering API for a bakery, for example, could give the bakery's app developer one link where they can read each order and delivery call, sign in with a test token and place a sample order.
 
