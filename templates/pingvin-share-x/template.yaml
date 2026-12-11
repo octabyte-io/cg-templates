@@ -1,0 +1,17 @@
+name: Pingvin Share X
+description: "Pingvin Share X is self-hosted file sharing in place of WeTransfer: send large files by link with expiry dates, passwords and upload links for clients."
+version: "2.2.1"
+tags: [file sharing, wetransfer alternative, pingvin share, self-hosted file sharing, send large files, pingvin share fork]
+links:
+  website: https://smp46.github.io/pingvin-share-x/
+  docs: https://smp46.github.io/pingvin-share-x/setup/installation
+  source: https://github.com/smp46/pingvin-share-x
+cloudgate: "0.3.11"
+compose: app
+size: small
+signIn:
+  firstVisit:
+    path: /auth/signUp
+    note: "Create your account; the first account made is the admin."
+domains:
+  - { service: pingvin-share-x, port: 3000 }

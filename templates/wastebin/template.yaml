@@ -1,0 +1,21 @@
+name: wastebin
+description: "wastebin is a minimal self-hosted pastebin: share code, logs and notes by link, with syntax highlighting, expiry, burn after reading and passwords."
+version: "3.9.0"
+tags: [pastebin alternative, self-hosted pastebin, code sharing, burn after reading, encrypted paste, syntax highlighting]
+links:
+  website: https://bin.bloerg.net
+  docs: https://github.com/matze/wastebin#readme
+  source: https://github.com/matze/wastebin
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  WASTEBIN_BASE_URL: { value: "{{domains.wastebin.url}}" }
+  # Signs the cookie that lets a paste's creator delete it; must be at least
+  # 64 bytes (generate: hex makes 64 characters).
+  WASTEBIN_SIGNING_KEY: { generate: hex }
+  # Salt for hashing the passwords that encrypt pastes. Never change it later:
+  # encrypted pastes could no longer be opened.
+  WASTEBIN_PASSWORD_SALT: { generate: hex }
+domains:
+  - { service: wastebin, port: 8088 }
