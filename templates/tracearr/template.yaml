@@ -1,0 +1,29 @@
+name: Tracearr
+description: "Self-hosted Tracearr tracks live streams, watch history and account sharing across Plex, Jellyfin and Emby: one dashboard in place of Tautulli and Jellystat."
+version: "3.3.0"
+tags: [plex monitoring, jellyfin statistics, emby monitoring, tautulli alternative, jellystat alternative, plex account sharing detection]
+links:
+  website: https://tracearr.com
+  docs: https://docs.tracearr.com
+  source: https://github.com/connorgallopo/Tracearr
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  APP_URL: { value: "{{domains.tracearr.url}}" }
+  JWT_SECRET: { generate: hex }
+  COOKIE_SECRET: { generate: hex }
+  BETTER_AUTH_SECRET: { generate: hex }
+  DB_PASSWORD: { generate: password }
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: Used for dates in stats and schedules, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+signIn:
+  firstVisit:
+    path: /
+    note: "Setup opens on the first visit: pick your media server, then create the owner account (the first account becomes the only owner)."
+domains:
+  - { service: tracearr, port: 3000 }

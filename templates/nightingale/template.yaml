@@ -1,0 +1,22 @@
+name: Nightingale
+description: "Self-hosted Nightingale is open-source monitoring and alerting: rules over your servers' metrics and logs, with alerts to Slack, PagerDuty or email."
+version: "9.4.0"
+tags: [nightingale, n9e, server monitoring, alerting, prometheus alerting, datadog alternative, open source monitoring]
+links:
+  website: https://n9e.io
+  docs: https://n9e.io/docs
+  source: https://github.com/ccfos/nightingale
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  APP_URL: { value: "{{domains.nightingale.url}}" }
+  DB_PASSWORD: { generate: password }
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: root }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: nightingale, port: 17000 }
+files:
+  - { path: config.toml }

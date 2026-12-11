@@ -1,0 +1,216 @@
+# From talkyard-prod-one's docker-compose.yml (Talkyard's official single-server install), at
+# release v1.2026.007-5a7a3ef0a with its mem/2g.yml memory settings, without:
+#   - the published ports 80 and 443 and the LetsEncrypt HTTPS server (Cloudgate ends HTTPS);
+#   - the fixed-IP networks (every container shares one compose network);
+#   - the backup container, which upstream runs by hand from a cron job;
+#   - the Docker secrets file: the database password is an input, written to
+#     /run/secrets/postgres_password at start, where Talkyard's images read it.
+# Elasticsearch runs as one node (Talkyard's image sets discovery.type: single-node), so it doesn't
+# need the host's vm.max_map_count raised; node.store.allow_mmap is off for the same reason, and
+# bootstrap.memory_lock is off because it needs a raised memlock limit some hosts refuse.
+x-logging: &default_logging
+  driver: local
+
+services:
+  web:
+    image: debiki/talkyard-web:v1.2026.007-5a7a3ef0a
+    restart: unless-stopped
+    volumes:
+      - ../files/talkyard-servers.conf:/etc/nginx/sites-enabled/talkyard-servers.conf:ro
+      - web-generated:/etc/nginx/generated
+      - pub-files:/var/talkyard/v1/pub-files:ro
+    depends_on:
+      - app
+      - cache
+    logging: *default_logging
+    environment:
+      TY_NGX_ERROR_LOG_LEVEL: 'notice'
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETGID
+      - SETUID
+      - NET_BIND_SERVICE
+
+  app:
+    image: debiki/talkyard-app:v1.2026.007-5a7a3ef0a
+    restart: unless-stopped
+    stdin_open: true  # otherwise Play Framework exits
+    volumes:
+      - ../files/play-framework.conf:/opt/talkyard/app/conf/app-prod-override.conf:ro
+      - pub-files:/var/talkyard/v1/pub-files
+      - priv-files:/var/talkyard/v1/priv-files
+    depends_on:
+      # Upstream starts the app even when the others aren't healthy yet, so it can show the
+      # admin what's wrong; the database is the one it can't do without.
+      rdb:
+        condition: service_healthy
+      rendr:
+        condition: service_started
+      cache:
+        condition: service_started
+      search:
+        condition: service_started
+      egressp:
+        condition: service_started
+    logging: *default_logging
+    # Writes the database password where the image's entrypoint looks for it, then starts the
+    # image's own entrypoint and command.
+    entrypoint:
+      - bash
+      - -c
+      - |
+        mkdir -p /run/secrets
+        printf '%s' "$$TY_POSTGRES_PASSWORD" > /run/secrets/postgres_password
+        unset TY_POSTGRES_PASSWORD
+        exec /ty/entrypoint.prod.sh "$$@"
+      - --
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        exec /opt/talkyard/app/bin/talkyard-server
+        -J-Xms$${PLAY_HEAP_MEMORY_MB}m -J-Xmx$${PLAY_HEAP_MEMORY_MB}m
+        -Dhttp.port=9000 -Dhttps.port=disabled
+        -Dhttps.protocols=TLSv1.3,TLSv1.2 -Djdk.tls.client.protocols=TLSv1.3,TLSv1.2
+        -Dmail.smtp.proxy.host=egressp -Dmail.smtp.proxy.port=4750
+        -Dhttp.proxyHost=egressp -Dhttp.proxyPort=4750
+        -Dhttps.proxyHost=egressp -Dhttps.proxyPort=4750
+        -Dhttp.nonProxyHosts= -Dhttps.nonProxyHosts=
+        -Djava.security.egd=file:/dev/./urandom -Dlog4j2.formatMsgNoLookups=true
+        -Dlogback.configurationFile=/opt/talkyard/app/conf/logback-prod.xml
+        -Dconfig.file=$${CONFIG_FILE}
+    environment:
+      TY_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TALKYARD_HOSTNAME: ${TALKYARD_HOSTNAME}
+      BECOME_OWNER_EMAIL_ADDRESS: ${ADMIN_EMAIL}
+      PLAY_SECRET_KEY: ${PLAY_SECRET_KEY}
+      PLAY_HEAP_MEMORY_MB: '512'
+      TY_SMTP_HOST: ${SMTP_HOST:-}
+      TY_SMTP_PORT: ${SMTP_PORT:-587}
+      TY_SMTP_USER: ${SMTP_USER:-}
+      TY_SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      TY_SMTP_FROM: ${SMTP_FROM:-}
+      # Outgoing requests (link previews, webhooks) go through the egress proxy, which stops
+      # server-side request forgery.
+      http_proxy: http://egressp:4750
+      https_proxy: http://egressp:4750
+      no_proxy: "''"
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - FOWNER
+      - DAC_OVERRIDE
+      - SETUID
+      - SETGID
+
+  # Renders pages on the server (Deno), so they load fast and search engines can read them.
+  rendr:
+    image: debiki/talkyard-rendr:v1.2026.007-5a7a3ef0a
+    restart: unless-stopped
+    logging: *default_logging
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+
+  cache:
+    image: debiki/talkyard-cache:v1.2026.007-5a7a3ef0a
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    logging: *default_logging
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+      - SETPCAP
+
+  rdb:
+    image: debiki/talkyard-rdb:v1.2026.007-5a7a3ef0a
+    restart: unless-stopped
+    volumes:
+      - pg-data:/var/lib/postgresql
+    logging: *default_logging
+    environment:
+      TY_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    # Writes the password where the image's entrypoint copies it from, then starts as the image does.
+    entrypoint:
+      - bash
+      - -c
+      - |
+        mkdir -p /run/secrets
+        printf '%s' "$$TY_POSTGRES_PASSWORD" > /run/secrets/postgres_password
+        unset TY_POSTGRES_PASSWORD
+        exec /ty/entrypoint.sh "$$@"
+      - --
+    command: ["postgres", "-c", "config_file=/ty/postgresql.conf"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d talkyard"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_READ_SEARCH
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+      - SYS_NICE
+
+  search:
+    image: debiki/talkyard-search:v1.2026.007-5a7a3ef0a
+    restart: unless-stopped
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+      - es-logs:/usr/share/elasticsearch/logs
+    logging: *default_logging
+    environment:
+      ES_JAVA_OPTS: '-Xms320m -Xmx320m'
+      bootstrap.memory_lock: 'false'
+      node.store.allow_mmap: 'false'
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETGID
+      - SETUID
+
+  # Egress proxy: the only way the app reaches the internet. Stops server-side request forgery.
+  egressp:
+    image: debiki/talkyard-egressp:v1.2026.007-5a7a3ef0a
+    restart: unless-stopped
+    logging: *default_logging
+    read_only: true
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+
+volumes:
+  web-generated:
+  pub-files:
+  priv-files:
+  redis-data:
+  pg-data:
+  es-data:
+  es-logs:

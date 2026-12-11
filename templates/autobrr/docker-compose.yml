@@ -1,0 +1,24 @@
+services:
+  autobrr:
+    # The official image from autobrr's install docs, pinned to a release.
+    # autobrr keeps its settings and SQLite database in /config.
+    image: ghcr.io/autobrr/autobrr:v1.92.0
+    restart: unless-stopped
+    environment:
+      TZ: ${TIMEZONE:-Etc/UTC}
+      # Listen on every interface so Cloudgate's proxy reaches it (autobrr's
+      # own default outside Docker is 127.0.0.1).
+      AUTOBRR__HOST: 0.0.0.0
+      AUTOBRR__PORT: "7474"
+      AUTOBRR__CHECK_FOR_UPDATES: "false"
+    volumes:
+      - autobrr-config:/config
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:7474/api/healthz/liveness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  autobrr-config:

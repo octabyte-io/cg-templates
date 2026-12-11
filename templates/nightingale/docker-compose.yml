@@ -1,0 +1,92 @@
+# From the official compose stack (docker/compose-bridge/docker-compose.yaml at v9.4.0):
+# Nightingale, MySQL, Redis and VictoriaMetrics. Left out: the categraf agent,
+# which collects metrics from the host by mounting its whole file system, and
+# the published ports. Install categraf (or another Prometheus-compatible
+# agent) on the machines you want to watch and point it at Nightingale's
+# web address.
+services:
+  nightingale:
+    image: flashcatcloud/nightingale:9.4.0
+    restart: unless-stopped
+    command: ["/app/n9e"]
+    depends_on:
+      nightingale-db:
+        condition: service_healthy
+      nightingale-redis:
+        condition: service_healthy
+      nightingale-victoriametrics:
+        condition: service_started
+    environment:
+      GIN_MODE: release
+      TZ: Etc/UTC
+      WAIT_HOSTS: nightingale-db:3306, nightingale-redis:6379
+      # Read by Nightingale's config loader as [DB] DSN; files/config.toml leaves it out.
+      CONFIGTYPE_DB_DSN: "root:${DB_PASSWORD}@tcp(nightingale-db:3306)/n9e_v6?charset=utf8mb4&collation=utf8mb4_general_ci&parseTime=True&loc=Local&allowNativePasswords=true"
+    volumes:
+      - ../files/config.toml:/app/etc/config.toml:ro
+
+  # Nightingale creates its tables and the admin account root with the published
+  # default password root.2020 on its first start, then stores the password as
+  # a salted MD5 hash. A background step here waits for that and replaces the
+  # default with the generated ADMIN_PASSWORD. It changes the password only
+  # while it is still the default, so a password changed in Nightingale stays.
+  # It then sets the site address used in alert links (Nightingale fills in its
+  # container's IP) to the app's web address, again only while it is that default.
+  nightingale-db:
+    image: mysql:8.4.13
+    restart: unless-stopped
+    entrypoint:
+      - bash
+      - -c
+      - |
+        (
+          export MYSQL_PWD="$$MYSQL_ROOT_PASSWORD"
+          sep='<-*Uk30^96eY*->'
+          until mysql -h 127.0.0.1 -uroot -N -e "SELECT 1 FROM n9e_v6.users WHERE username = 'root' AND LENGTH(password) > 31" 2>/dev/null | grep -q 1; do sleep 5; done
+          mysql -h 127.0.0.1 -uroot n9e_v6 -e "UPDATE users u JOIN configs c ON c.ckey = 'salt' SET u.password = MD5(CONCAT(c.cval, '$$sep', '$$ADMIN_PASSWORD')) WHERE u.username = 'root' AND u.password = MD5(CONCAT(c.cval, '$$sep', 'root.2020'))" \
+            && echo "Cloudgate: admin password checked"
+          until mysql -h 127.0.0.1 -uroot -N -e "SELECT 1 FROM n9e_v6.configs WHERE ckey = 'site_info'" 2>/dev/null | grep -q 1; do sleep 5; done
+          mysql -h 127.0.0.1 -uroot n9e_v6 -e "UPDATE configs SET cval = JSON_SET(cval, '$$.site_url', '$$APP_URL') WHERE ckey = 'site_info' AND JSON_UNQUOTE(JSON_EXTRACT(cval, '$$.site_url')) REGEXP '^http://[0-9.]+:17000$$'" \
+            && echo "Cloudgate: site address checked"
+        ) &
+        exec docker-entrypoint.sh mysqld
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: n9e_v6
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      APP_URL: ${APP_URL}
+      TZ: Etc/UTC
+    volumes:
+      - nightingale-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --protocol tcp"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  nightingale-redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    volumes:
+      - nightingale-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Stores the metrics agents send to Nightingale. Add it in Nightingale as a
+  # Prometheus data source at http://nightingale-victoriametrics:8428.
+  nightingale-victoriametrics:
+    image: victoriametrics/victoria-metrics:v1.158.0
+    restart: unless-stopped
+    command:
+      - "--storageDataPath=/victoria-metrics-data"
+      - "--loggerTimezone=Etc/UTC"
+    volumes:
+      - nightingale-vm-data:/victoria-metrics-data
+
+volumes:
+  nightingale-db-data:
+  nightingale-redis-data:
+  nightingale-vm-data:
