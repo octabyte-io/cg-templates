@@ -1,0 +1,57 @@
+# Based on the official compose file at https://docs.dreeve.app/getting-started/installation/
+# The web container and the daemon (recurring imports, rendering, backups) share
+# one SQLite database and the same data folders.
+services:
+  dreeve:
+    image: robiningelbrecht/dreeve:v5.9.4
+    restart: unless-stopped
+    # Dreeve reads the admin password as a bcrypt hash. This hashes the
+    # generated password at each start, then runs the image's own entrypoint.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >-
+        set -e;
+        ADMIN_PASSWORD_HASH="$$(php -r 'echo password_hash(getenv("ADMIN_PASSWORD_PLAIN"), PASSWORD_BCRYPT);')";
+        export ADMIN_PASSWORD_HASH;
+        unset ADMIN_PASSWORD_PLAIN;
+        exec docker-entrypoint.sh frankenphp run --config /etc/frankenphp/Caddyfile
+    environment: &dreeve-env
+      IMPORT_MODE: files
+      APP_URL: ${APP_URL}
+      APP_SECRET: ${APP_SECRET}
+      TZ: ${TZ:-Etc/UTC}
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD_PLAIN: ${ADMIN_PASSWORD}
+    volumes: &dreeve-volumes
+      - dreeve-build:/var/www/build
+      - dreeve-database:/var/www/storage/database
+      - dreeve-files:/var/www/storage/files
+      - dreeve-watch:/var/www/watch
+      - dreeve-backups:/var/www/backups
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:2019/metrics"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  dreeve-daemon:
+    image: robiningelbrecht/dreeve:v5.9.4
+    restart: unless-stopped
+    command: ["bin/console", "app:daemon:run"]
+    environment: *dreeve-env
+    volumes: *dreeve-volumes
+    healthcheck:
+      test: ["CMD", "sh", "-c", "test -f /var/www/storage/database/dreeve.db"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  dreeve-build:
+  dreeve-database:
+  dreeve-files:
+  dreeve-watch:
+  dreeve-backups:

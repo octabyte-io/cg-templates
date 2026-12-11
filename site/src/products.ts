@@ -4346,6 +4346,13 @@ export const PRODUCTS: Product[] = [
     pick: 'hoppscotch',
   },
   {
+    id: 'apigee',
+    name: 'Apigee',
+    job: 'API management',
+    lede: 'Fusio is a free, open-source Apigee alternative for publishing your own REST APIs: a gateway with keys, scopes and rate limits, a developer portal, usage analytics and paid plans for your API’s users, all on your own server. Apigee is Google Cloud’s managed API management platform, billed by subscription or by use; self-hosted Fusio has no paid edition and no fee per API call, though it has far fewer gateway policies, suits smaller teams rather than very large traffic, and cannot import Apigee proxies.',
+    pick: 'fusio',
+  },
+  {
     id: 'github-codespaces',
     name: 'GitHub Codespaces',
     icon: 'github',

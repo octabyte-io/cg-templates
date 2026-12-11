@@ -1,0 +1,48 @@
+# Fusio's official Docker setup (apioo/fusio-docker, v7.2.1): the app and MySQL.
+# The optional Java, JavaScript, PHP and Python workers for custom actions are left out.
+services:
+  # One container runs the API gateway, the backend app (/apps/fusio), the developer
+  # portal (/apps/developer), cron jobs and the message workers. Each start migrates
+  # the database and creates the admin account if it doesn't exist yet.
+  fusio:
+    image: fusio/fusio:7.2.1
+    restart: unless-stopped
+    depends_on:
+      fusio-db:
+        condition: service_healthy
+    environment:
+      FUSIO_PROJECT_KEY: ${FUSIO_PROJECT_KEY}
+      FUSIO_ENV: prod
+      FUSIO_DEBUG: "false"
+      FUSIO_CONNECTION: pdo-mysql://fusio:${DB_PASSWORD}@fusio-db/fusio
+      # The admin account, created on the first start only.
+      FUSIO_BACKEND_USER: ${ADMIN_USER}
+      FUSIO_BACKEND_EMAIL: ${ADMIN_EMAIL}
+      FUSIO_BACKEND_PW: ${ADMIN_PASSWORD}
+      # The address people and the bundled apps use to reach the API.
+      FUSIO_URL: ${APP_URL}
+      FUSIO_APPS_URL: ${APP_URL}/apps
+      FUSIO_MAIL_SENDER: ${ADMIN_EMAIL}
+    volumes:
+      - fusio-log:/var/www/html/fusio/log
+
+  fusio-db:
+    image: mysql:8.4.13
+    restart: unless-stopped
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "1"
+      MYSQL_USER: fusio
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: fusio
+    volumes:
+      - fusio-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u fusio -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 1m
+
+volumes:
+  fusio-log:
+  fusio-db-data:
