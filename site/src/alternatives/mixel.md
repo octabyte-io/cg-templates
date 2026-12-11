@@ -10,8 +10,8 @@ faq:
     a: "Yes. Bar Assistant runs in any browser, so it works on Android phones, iPhones and computers alike, and you can add it to your home screen like an app. It has no app-store app, while Mixel has apps on the App Store and Google Play."
   - q: "Can Bar Assistant show what cocktails I can make with what I have?"
     a: "Yes. Mark the ingredients on your shelf and filter the recipes to the cocktails you can make; ingredients you are missing go onto a shopping list."
-  - q: "Does Bar Assistant have an AI bartender like Mixel?"
-    a: "Partly. Its optional AI features suggest tags, turn free text into a recipe and spot bottles on a photo of your shelf, but only once you connect an AI provider such as OpenAI, Anthropic, Gemini or a local Ollama model. They are off by default."
+  - q: "Can several people share one bar in Bar Assistant?"
+    a: "Yes. Invite the people you mix with as members of your bar, each with their own account and role, and they share the same shelf, recipes and collections. One server can hold several bars, so a household and a small cocktail bar can each keep their own. Its optional AI helpers, such as spotting bottles in a photo of your shelf, work once you connect an AI provider."
 ---
 
 Mixel is a cocktail recipe app for iPhone, iPad and Android, also listed for Mac and Apple Vision, from Cool Font LLC. You build an inventory of your home bar and it shows every cocktail you can make, with a shopping list and an AI bartender. It is free to download with over 100 classic recipes, and sells the rest of its 2,600-plus recipes through in-app purchases, including a one-time Premium purchase.

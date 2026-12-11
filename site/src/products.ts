@@ -1570,7 +1570,7 @@ export const PRODUCTS: Product[] = [
   {
     id: 'glean',
     name: 'Glean',
-    job: 'AI search across company apps',
+    job: 'search and AI answers across company apps',
     lede: 'Onyx is a free, open-source Glean alternative: AI chat and search that answers from your Slack, Google Drive, wiki and tickets, with links to the sources. Glean is sold by quote after a demo; Onyx’s Community Edition runs on your own server with the AI model you choose, though it needs a large server and permission sync is a paid Onyx feature.',
     pick: 'onyx',
   },

@@ -44,7 +44,7 @@ faq:
   - q: Can I import my data into Apache OFBiz?
     a: Partly. OFBiz has no importer for NetSuite, SAP or QuickBooks, but it can import its own XML data files, invoices in the accounting app and contact lists in the marketing app, so a developer can bring in customers, products and opening balances.
   - q: What server size do I need for Apache OFBiz?
-    a: Plan on a server with 4 GB of memory, because OFBiz is a Java application that runs beside its own PostgreSQL database. Its first start takes several minutes while it loads its standard settings.
+    a: Cloudgate sets Apache OFBiz up on a large server with 4 GB of memory, because OFBiz is a Java application that runs beside its own PostgreSQL database. Its first start takes several minutes while it loads its standard settings.
   - q: How do I back up self-hosted Apache OFBiz?
     a: "Back up OFBiz's PostgreSQL volume (ofbiz-db-data), which holds all your business records, its runtime volume (ofbiz-runtime) with uploaded files and logs, and its config volume (ofbiz-config), and keep a copy of the DB_PASSWORD and ADMIN_PASSWORD variables. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([how it works](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back together."
 screenshots:

@@ -1,5 +1,6 @@
 ---
 tagline: A warranty tracker that reminds you before a warranty runs out.
+title: "Warracker: self-hosted warranty tracker"
 category: inventory-assets
 ease: easy
 easeNote: You create the first account, which becomes the admin, then add your products and their receipts.
