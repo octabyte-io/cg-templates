@@ -1,0 +1,65 @@
+# Based on Notifo's deployment/docker-compose/docker-compose-noproxy.yml at tag 1.3.0: the Notifo
+# server and MongoDB. MongoDB is pinned to 6.0, the newest release the MongoDB driver in Notifo
+# 1.3.0 (2.18) supports; the official file uses mongo:5.
+
+services:
+  notifo:
+    image: squidex/notifo:1.3.0
+    restart: unless-stopped
+    # The image's built-in web push (VAPID) key pair is public in Notifo's repository, and its
+    # self-hosting docs say to replace it. Make this install's own pair with the image's openssl
+    # on first start, keep it in a volume, and pass it to Notifo; then start Notifo as the image does.
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -e
+        key=/app/vapid/private.pem
+        [ -s "$$key" ] || openssl ecparam -name prime256v1 -genkey -noout -out "$$key"
+        b64url() { base64 -w0 | tr '+/' '-_' | tr -d '='; }
+        export WEBPUSH__VAPIDPRIVATEKEY="$$(openssl ec -in "$$key" -outform DER 2>/dev/null | tail -c +8 | head -c 32 | b64url)"
+        export WEBPUSH__VAPIDPUBLICKEY="$$(openssl ec -in "$$key" -pubout -outform DER 2>/dev/null | tail -c 65 | b64url)"
+        exec dotnet Notifo.dll
+    depends_on:
+      notifo-mongo:
+        condition: service_healthy
+    environment:
+      URLS__BASEURL: ${NOTIFO_URL}
+      ASPNETCORE_URLS: http://+:5000
+      WEBPUSH__SUBJECT: ${NOTIFO_URL}
+      STORAGE__MONGODB__CONNECTIONSTRING: mongodb://notifo:${MONGO_PASSWORD}@notifo-mongo:27017/?authSource=admin
+      # The image ships the project's own demo Google and GitHub sign-in keys, which only work on
+      # notifo.io; clear them so the sign-in page offers email and password only.
+      IDENTITY__GOOGLECLIENT: ""
+      IDENTITY__GOOGLESECRET: ""
+      IDENTITY__GITHUBCLIENT: ""
+      IDENTITY__GITHUBSECRET: ""
+    volumes:
+      - notifo-assets:/app/Assets
+      - notifo-vapid:/app/vapid
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/healthz"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  notifo-mongo:
+    image: mongo:6.0.28
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: notifo
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - notifo-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  notifo-assets:
+  notifo-vapid:
+  notifo-mongo-data:
