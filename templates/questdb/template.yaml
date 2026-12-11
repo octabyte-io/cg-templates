@@ -1,0 +1,19 @@
+name: QuestDB
+description: "Self-hosted QuestDB is an open-source time-series database for fast SQL on trades, sensor readings and metrics, with a built-in Web Console."
+version: "10.2.0"
+tags: [time series database, influxdb alternative, timescaledb alternative, kdb+ alternative, sql database, iot data storage]
+links:
+  website: https://questdb.com
+  docs: https://questdb.com/docs/
+  source: https://github.com/questdb/questdb
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # Password of the "admin" account for the Web Console, the HTTP API and the PostgreSQL wire protocol.
+  QDB_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: QDB_PASSWORD
+domains:
+  - { service: questdb, port: 9000 }

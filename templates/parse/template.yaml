@@ -1,0 +1,45 @@
+name: Parse Server
+description: "Self-hosted Parse Server, the open-source backend for phone and web apps: database, user sign-in, files, REST and GraphQL APIs, managed in Parse Dashboard."
+version: "9.12.0"
+tags: [firebase alternative, back4app alternative, backend as a service, mobile app backend, parse dashboard, graphql api]
+links:
+  website: https://parseplatform.org
+  docs: https://docs.parseplatform.org/parse-server/guide/
+  source: https://github.com/parse-community/parse-server
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # Parse Server's own address; apps and Parse Dashboard (in the browser) send
+  # API requests to it, under /parse.
+  SERVER_URL: { value: "{{domains.parse-server.url}}" }
+  # The app's identity: client SDKs send it with every request.
+  PARSE_APP_ID: { generate: hex }
+  # Full access to all data, bypassing permissions. Keep it secret: only the
+  # dashboard and your own servers use it.
+  PARSE_MASTER_KEY: { generate: hex }
+  # Required by Parse Server for out-of-band data fixes; not used day to day.
+  PARSE_MAINTENANCE_KEY: { generate: hex }
+  MONGO_PASSWORD: { generate: password }
+  APP_NAME:
+    ask:
+      label: App name
+      description: The name Parse Dashboard shows for this app.
+      default: My Parse App
+      required: false
+  DASHBOARD_USER:
+    ask:
+      label: Dashboard username
+      description: The name you sign in to Parse Dashboard with. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      default: admin
+      pattern: "[a-zA-Z0-9_.-]{3,32}"
+  DASHBOARD_PASSWORD: { generate: password }
+signIn:
+  username: DASHBOARD_USER
+  password: DASHBOARD_PASSWORD
+  path: /login
+# Two addresses, as in Parse's own setup: Parse Dashboard (the admin web UI)
+# and Parse Server (the API your apps and the dashboard call).
+domains:
+  - { service: parse-dashboard, port: 4040 }
+  - { service: parse-server, port: 1337 }

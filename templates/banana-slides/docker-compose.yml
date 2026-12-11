@@ -1,0 +1,42 @@
+services:
+  # The web UI (nginx). It serves the app and passes /api, /files and /health
+  # to the backend under the host name "backend".
+  banana-slides:
+    image: anoinex/banana-slides-frontend:0.9.0rc8
+    restart: unless-stopped
+    depends_on:
+      banana-slides-backend:
+        condition: service_healthy
+
+  # The Flask API. It applies its database migrations at every start, keeps its
+  # SQLite database in /app/backend/instance and uploads and exports in /app/uploads.
+  banana-slides-backend:
+    image: anoinex/banana-slides-backend:0.9.0rc8
+    restart: unless-stopped
+    environment:
+      FLASK_ENV: production
+      SECRET_KEY: ${SECRET_KEY}
+      ACCESS_CODE: ${ACCESS_CODE}
+      CORS_ORIGINS: ${APP_URL}
+      AI_PROVIDER_FORMAT: gemini
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GOOGLE_API_BASE: https://generativelanguage.googleapis.com
+      OUTPUT_LANGUAGE: ${OUTPUT_LANGUAGE:-en}
+      LOG_LEVEL: INFO
+    volumes:
+      - banana-slides-instance:/app/backend/instance
+      - banana-slides-uploads:/app/uploads
+    networks:
+      default:
+        aliases:
+          - backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  banana-slides-instance:
+  banana-slides-uploads:
