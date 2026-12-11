@@ -1,0 +1,20 @@
+# The relay proxy's settings (gofeatureflag.org/docs/relay-proxy/configure-relay-proxy).
+# The API keys are not written here: Cloudgate passes them in as AUTHORIZEDKEYS_EVALUATION
+# and AUTHORIZEDKEYS_ADMIN, which override this file.
+
+# Where the flags come from: the flags.goff.yaml file next to this one. Edit that file to add or
+# change flags. To keep your flags in Git, S3, a URL and so on instead, replace this list with
+# another retriever (gofeatureflag.org/docs/integrations/store-flags-configuration).
+retrievers:
+  - kind: file
+    path: /goff/flags.goff.yaml
+
+# How often, in milliseconds, the relay proxy reads the flags again; a saved change is live
+# within this time.
+pollingInterval: 10000
+
+server:
+  mode: http
+  port: 1031
+
+hideBanner: true

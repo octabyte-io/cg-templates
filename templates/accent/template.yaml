@@ -1,0 +1,30 @@
+name: Accent
+description: "Self-hosted Accent is an open-source translation tool: sync your app's string files, translate and review them with your team, instead of Lokalise or Crowdin."
+version: "1.32.1"
+tags: [translation management, localization, lokalise alternative, crowdin alternative, app translation, open source translation tool]
+links:
+  website: https://www.accent.reviews
+  docs: https://github.com/mirego/accent#readme
+  source: https://github.com/mirego/accent
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # Accent here signs people in with only an email address, so the whole
+  # address sits behind the browser's sign-in prompt first (username: admin,
+  # password: this value). See files/accent-nginx.conf.
+  ADMIN_PASSWORD: { generate: password }
+  CANONICAL_URL: { value: "{{domains.accent-proxy.url}}" }
+  SECRET_KEY_BASE: { generate: hex }
+  SIGNING_SALT: { generate: hex }
+  MACHINE_TRANSLATIONS_VAULT_KEY: { generate: base64 }
+  POSTGRES_PASSWORD: { generate: password }
+# The browser's sign-in prompt comes first; then Accent's own sign-in page
+# asks only for an email address, and each new email gets its own account.
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: accent-proxy, port: 8080 }
+files:
+  - { path: accent-nginx.conf }
