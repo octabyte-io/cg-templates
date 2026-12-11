@@ -1,0 +1,45 @@
+services:
+  # Lidify has no accounts or sign-in, and it keeps your Lidarr API key: anyone
+  # with the address could add artists to your Lidarr. This proxy asks for the
+  # username "admin" and the generated password first (see files/Caddyfile.txt).
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    # Caddy needs a bcrypt hash of the password; make it at each start.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - export BASIC_AUTH_HASH="$$(caddy hash-password --plaintext "$$ADMIN_PASSWORD")" && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ../files/Caddyfile.txt:/etc/caddy/Caddyfile:ro
+    depends_on:
+      lidify:
+        condition: service_healthy
+
+  lidify:
+    image: thewicklowwolf/lidify:0.2.13
+    restart: unless-stopped
+    environment:
+      # Spotify's API no longer works with Lidify and Last.fm needs an API key,
+      # so recommendations come from ListenBrainz, which is free. The mode can
+      # only be set here, not in the app. A ListenBrainz user token is optional.
+      mode: ListenBrainz
+      # The Lidarr address, API key and music root folder are left unset on
+      # purpose: enter them in Lidify's settings panel and they are saved in
+      # the config volume. A value set here would override the panel on every
+      # restart.
+    volumes:
+      # settings_config.json, written by the app.
+      - lidify-config:/lidify/config
+    healthcheck:
+      # python:3.12-alpine base: busybox wget is there.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  lidify-config:

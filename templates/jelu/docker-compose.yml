@@ -1,0 +1,18 @@
+services:
+  jelu:
+    image: wabayang/jelu:0.90.5
+    restart: unless-stopped
+    volumes:
+      # Optional application.yml overrides (Jelu reads /config if present).
+      - jelu-config:/config
+      # SQLite database and log.
+      - jelu-database:/database
+      # Book covers and files for imports.
+      - jelu-images:/files/images
+      - jelu-imports:/files/imports
+
+volumes:
+  jelu-config:
+  jelu-database:
+  jelu-images:
+  jelu-imports:
