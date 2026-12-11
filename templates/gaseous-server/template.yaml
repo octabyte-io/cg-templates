@@ -1,0 +1,35 @@
+name: Gaseous Server
+description: "Self-hosted Gaseous Server is a ROM manager that matches your retro games to cover art and details and plays them in the browser, in place of LaunchBox."
+version: "1.7.14"
+tags: [rom manager, self-hosted rom manager, retro games, play retro games in browser, web emulator, game library, launchbox alternative]
+links:
+  website: https://github.com/gaseous-project/gaseous-server
+  docs: https://github.com/gaseous-project/gaseous-server/wiki
+  source: https://github.com/gaseous-project/gaseous-server
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  DB_ROOT_PASSWORD: { generate: password }
+  IGDB_CLIENT_ID:
+    ask:
+      label: IGDB client ID
+      description: From your free Twitch developer app; Gaseous uses IGDB to fetch game titles, cover art and details. You can leave it empty and add it later on the variables page.
+      required: false
+  IGDB_CLIENT_SECRET:
+    ask:
+      label: IGDB client secret
+      description: The secret of the same Twitch developer app.
+      required: false
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: Used for background task schedules and logs, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+signIn:
+  firstVisit:
+    path: /
+    note: "Create the admin account on the first-run screen (email and a password of at least 10 characters with a digit); there is no default login."
+domains:
+  - { service: gaseous-server, port: 80 }
