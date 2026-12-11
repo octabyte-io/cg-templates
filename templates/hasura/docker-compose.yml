@@ -1,0 +1,43 @@
+services:
+  # The Community Edition image (Apache-2.0) of the engine from Hasura's own
+  # compose file, with its console served from inside the image.
+  hasura:
+    image: hasura/graphql-engine:v2.51.9-ce
+    restart: unless-stopped
+    depends_on:
+      hasura-db:
+        condition: service_healthy
+    environment:
+      # Hasura keeps its metadata in this database and also offers it as the
+      # "default" data source, so tables can be created from the console.
+      HASURA_GRAPHQL_METADATA_DATABASE_URL: postgres://hasura:${POSTGRES_PASSWORD}@hasura-db:5432/hasura
+      HASURA_GRAPHQL_DATABASE_URL: postgres://hasura:${POSTGRES_PASSWORD}@hasura-db:5432/hasura
+      HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_ADMIN_SECRET}
+      HASURA_GRAPHQL_ENABLE_CONSOLE: "true"
+      HASURA_GRAPHQL_CONSOLE_ASSETS_DIR: /srv/console-assets
+      HASURA_GRAPHQL_DEV_MODE: "false"
+      HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup, http-log, webhook-log, websocket-log
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  hasura-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hasura
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: hasura
+    volumes:
+      - hasura-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hasura"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  hasura-db-data:
