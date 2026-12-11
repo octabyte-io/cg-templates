@@ -1,0 +1,25 @@
+name: Meilisearch-UI
+description: "Meilisearch-UI is a dashboard for self-hosted Meilisearch: create indexes, search and edit documents and tune search settings from your browser."
+version: "v0.15.3"
+tags: [algolia alternative, meilisearch dashboard, meilisearch admin, self-hosted search engine, site search]
+links:
+  website: https://meilisearch-ui.vercel.app
+  docs: https://github.com/eyeix/meilisearch-ui#readme
+  source: https://github.com/eyeix/meilisearch-ui
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # Meilisearch's master key: it opens every index and makes the narrower API
+  # keys. Meilisearch in production mode needs one of at least 16 bytes.
+  MEILI_MASTER_KEY: { generate: hex }
+# Open the dashboard and add an instance: the Meilisearch address (the second
+# domain) as host, and this master key as its API key.
+signIn:
+  password: MEILI_MASTER_KEY
+  domain: meilisearch-ui
+# Two addresses: the dashboard, and the Meilisearch API it calls from the
+# browser (the dashboard is a static web page, so the API must be public).
+domains:
+  - { service: meilisearch-ui, port: 24900 }
+  - { service: meilisearch, port: 7700 }
