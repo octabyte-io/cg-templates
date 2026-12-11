@@ -15,10 +15,15 @@ apps:
   lightweight-music-server:
     fit: "Plays the music files you own in the browser and in Subsonic-compatible apps, with playlists, podcasts, lyrics and a radio mode, and suggests similar artists and albums from your own library. It reads detailed tags such as mood, release type and composer or conductor, so a well-tagged collection is easy to browse. It has no catalogue, no phone app of its own and a plainer interface than Koel."
     import: no
+  polaris:
+    fit: "Plays the music files you own in a fast web player built for very large collections, 100,000 songs and more, browsing by album, artist, genre or folder, with a waveform seek bar, an account and playlists for each person, and a free official Android app. It has no official iPhone app (a third-party app, Polarios, connects to it), no Subsonic support and no catalogue, so you bring the music."
+    import: no
 moving: |
   Koel, Black Candy, mStream and Ampache play music files, so start with the ones you have: ripped CDs, songs you bought as downloads, or a family collection. Songs bought from the iTunes Store without copy protection can be uploaded too; Apple Music streams and downloads can't. Open Koel's Upload screen and drag in your files or whole folders. Koel has no playlist import, so rebuild your favourite playlists by hand or let smart playlists fill by rules such as genre or year. For Black Candy, upload the same files at the File Browser address Cloudgate sets up, press Sync in Black Candy's Settings, then install the free Black Candy app on your iPhone and sign in with your server's address. With Koel, open it in your phone's browser, or sign in to a Subsonic-compatible app with your email and Koel's Subsonic key. In mStream, sign in as admin, upload files or whole folders in its File Explorer, and scan its Quick Connect QR code with the mStream app on each phone. In Ampache, add songs on its Upload page, and import playlist files such as .m3u from its Playlist menu once their songs are in the library.
 
   For LMS, upload your files through the File Browser address Cloudgate sets up, add the music folder as a library and run the first scan; it also reads .m3u playlist files you put in the music folder. Then open LMS in your phone's browser, or sign in to a Subsonic-compatible app with an API key you create in its settings.
+
+  For Polaris, create your account on its first visit, then upload your files through the File Browser address Cloudgate sets up; Polaris scans new files by itself. On an iPhone, open it in Safari or use the third-party Polarios app; on Android, use the free Polaris app.
 faq:
   - q: "Should I choose Koel or Black Candy?"
     a: "Choose Koel for the richer web player, with smart playlists, podcasts, internet radio and uploads in the browser. Choose Black Candy if you mostly listen on your phone and want a free official iPhone and Android app."
@@ -29,7 +34,7 @@ faq:
   - q: "Can the whole family share Koel?"
     a: "Yes. Each person gets their own sign-in with private playlists, favourites and listening stats. In the free edition everyone shares one music library; separate libraries for each person come with the paid Koel Plus licence."
   - q: "Which of these apps is free on iPhone?"
-    a: "mStream: its official iPhone and Android apps are free and open source. Koel's official app is paid, and Ampache works with Subsonic-compatible and other apps made by others."
+    a: "mStream: its official iPhone and Android apps are free and open source. Koel's official app is paid, and Ampache works with Subsonic-compatible and other apps made by others. Polaris has a free official Android app; on iPhone it relies on Safari or the third-party Polarios app."
   - q: "Should I choose Koel, mStream or Ampache?"
     a: "Koel for the most polished web player. mStream for a light server with free official phone apps. Ampache for the widest choice of apps and extras such as video, smart playlists built in the browser and playlist import."
   - q: "Should I choose Koel or LMS?"
@@ -38,4 +43,4 @@ faq:
 
 Apple Music is Apple's music streaming service: for a monthly fee you play songs from its catalogue on Apple devices, Android, the web and speakers, and it can also keep your own song files in the same library.
 
-People look for an alternative for a few reasons. The subscription never ends, the catalogue is rented, so songs can disappear when a licence runs out, and the music you own sits next to it in Apple's service. Collectors and families with their own files want to hear them in the quality they ripped or bought them, on any device. A self-hosted music server such as Koel or Black Candy streams that collection to every browser and phone with no subscription, though it can't replace Apple Music's catalogue or its recommendations. LMS suits a carefully tagged collection, with browsing by mood or composer and suggestions drawn from your own library.
+People look for an alternative for a few reasons. The subscription never ends, the catalogue is rented, so songs can disappear when a licence runs out, and the music you own sits next to it in Apple's service. Collectors and families with their own files want to hear them in the quality they ripped or bought them, on any device. A self-hosted music server such as Koel or Black Candy streams that collection to every browser and phone with no subscription, though it can't replace Apple Music's catalogue or its recommendations. LMS suits a carefully tagged collection, with browsing by mood or composer and suggestions drawn from your own library. Polaris suits a very large collection, with a fast web player that browses by album, artist, genre or folder.

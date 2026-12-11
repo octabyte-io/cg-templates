@@ -1,0 +1,32 @@
+name: Opik
+description: "Self-hosted Opik traces your AI app's LLM calls, scores its answers with AI-judge evaluations and versions your prompts, open source on your own server."
+version: "2.4.15"
+tags: [llm observability, llm evaluation, llm tracing, ai agent tracing, prompt management, langsmith alternative, braintrust alternative]
+links:
+  website: https://www.comet.com/site/products/opik/
+  docs: https://www.comet.com/docs/opik/self-host/overview
+  source: https://github.com/comet-ml/opik
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  # Opik's open-source edition has no accounts or sign-in, so the whole web
+  # address (web app and API) sits behind the browser's sign-in prompt
+  # (username: admin, password: this value). See files/opik-nginx.conf.
+  ADMIN_PASSWORD: { generate: password }
+  MYSQL_ROOT_PASSWORD: { generate: password }
+  MYSQL_PASSWORD: { generate: password }
+  CLICKHOUSE_PASSWORD: { generate: password }
+  REDIS_PASSWORD: { generate: password }
+  MINIO_ROOT_USER: { value: opik }
+  MINIO_ROOT_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: opik-frontend, port: 5173 }
+files:
+  - { path: opik-nginx.conf }
+  - { path: clickhouse-additional-config.xml }
+  - { path: clickhouse-enable-time-type.xml }
+  - { path: clickhouse-distributed-insert-queue.xml }

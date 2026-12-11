@@ -54,6 +54,6 @@ Self-hosted Ollama runs open AI models, such as Gemma, Llama, Qwen and Mistral, 
 
 Ollama is a model server, not a chat app: it has no web page of its own. You download the models you want, then connect anything that speaks the OpenAI-style API. A small accounting firm, for example, could connect Ollama to Open WebUI for a private staff chat, and to an n8n workflow that sorts incoming emails, without sending client details to an AI company.
 
-It works with Open WebUI, LibreChat, LobeHub, AnythingLLM, n8n, OpenAI's code libraries and Ollama's own libraries for Python and JavaScript, and it also offers embeddings for search over your documents.
+It works with Open WebUI, LibreChat, LobeHub, AnythingLLM, n8n, OpenAI's code libraries and Ollama's own libraries for Python and JavaScript, and it also offers embeddings for search over your documents. For AI character chat and roleplay with your local models, pair it with [SillyTavern](/templates/sillytavern/).
 
 Cloudgate installs Ollama on a server Cloudgate provides or one you connect, gives it a secure web address, and puts an API key in front of it, because Ollama has no sign-in of its own. It runs on the processor, with no graphics card, so it suits small and mid-sized open models.

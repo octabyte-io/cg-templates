@@ -1,0 +1,75 @@
+services:
+  # ErsatzTV has no accounts or sign-in: anyone with the address could change
+  # your channels and media sources. This proxy asks for the username "admin"
+  # and the generated password first, and leaves the IPTV and HDHomeRun
+  # addresses open for TV apps (see files/Caddyfile.txt).
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    # Caddy needs a bcrypt hash of the password; make it at each start.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - export BASIC_AUTH_HASH="$$(caddy hash-password --plaintext "$$ADMIN_PASSWORD")" && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ../files/Caddyfile.txt:/etc/caddy/Caddyfile:ro
+    depends_on:
+      ersatztv:
+        condition: service_healthy
+
+  ersatztv:
+    # The official image bundles FFmpeg and transcodes in software; hardware
+    # transcoding (NVIDIA, Intel, AMD) needs a GPU passed to the container and
+    # isn't set up here.
+    image: ghcr.io/ersatztv/legacy:v26.15.0
+    restart: unless-stopped
+    environment:
+      TZ: Etc/UTC
+    volumes:
+      # The SQLite database, settings, logs and artwork cache.
+      - ersatztv-config:/config
+      # Transcoded stream segments; safe to lose.
+      - ersatztv-transcode:/transcode
+      # The media library, shared with FileBrowser Quantum below. In ErsatzTV,
+      # add /media (or a folder inside it) to a local library under
+      # Media Sources > Local. ErsatzTV only reads it.
+      - ersatztv-media:/media:ro
+    healthcheck:
+      # The image is Ubuntu-based and has curl. /api/version needs an API key,
+      # so ask for the home page.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8409/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # FileBrowser Quantum: upload films, shows and music from the browser at its
+  # own address, into the same volume ErsatzTV reads. Its default settings
+  # serve /srv with password sign-in and sign-ups off. FILEBROWSER_ADMIN_PASSWORD
+  # sets the password of the user "admin" (created on first start, and set
+  # back to this value on every start). Runs as root so it can write to the
+  # shared volume, which the images create owned by root.
+  filebrowser:
+    image: gtstef/filebrowser:2.0.2-stable-slim
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      FILEBROWSER_ADMIN_PASSWORD: ${FILEBROWSER_ADMIN_PASSWORD}
+    volumes:
+      - ersatztv-media:/srv
+      # Its database and settings.
+      - filebrowser-data:/home/filebrowser/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  ersatztv-config:
+  ersatztv-transcode:
+  ersatztv-media:
+  filebrowser-data:

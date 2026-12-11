@@ -1,0 +1,20 @@
+name: ChartDB
+description: "Self-hosted ChartDB draws your existing database as an editable diagram from one query, with SQL export: an open-source dbdiagram.io and DrawSQL alternative."
+version: "1.21.0"
+tags: [database diagram, er diagram, database schema, dbml, dbdiagram alternative, drawsql alternative]
+links:
+  website: https://chartdb.io
+  docs: https://docs.chartdb.io
+  source: https://github.com/chartdb/chartdb
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  OPENAI_API_KEY:
+    ask:
+      label: OpenAI API key (optional)
+      description: Turns on the AI features, such as exporting a diagram to another database's SQL. Leave it empty to use ChartDB without AI.
+      secret: true
+      required: false
+domains:
+  - { service: chartdb, port: 80 }

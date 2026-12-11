@@ -1,0 +1,37 @@
+services:
+  sillytavern:
+    # The official image and compose file (docker/docker-compose.yml in the
+    # SillyTavern repository). Settings in config.yaml can be overridden with
+    # SILLYTAVERN_<KEY> variables, which is what the lines below do.
+    image: ghcr.io/sillytavern/sillytavern:1.19.1
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      FORCE_COLOR: "1"
+      # Writes the heartbeat file the healthcheck below reads.
+      SILLYTAVERN_HEARTBEATINTERVAL: "30"
+      SILLYTAVERN_BROWSERLAUNCH_ENABLED: "false"
+      # The default IP whitelist only lets in 127.0.0.1, which would block
+      # every visitor behind Cloudgate's web address. Turn it off and ask for
+      # a username and password instead (SillyTavern's built-in basic auth).
+      SILLYTAVERN_WHITELISTMODE: "false"
+      SILLYTAVERN_BASICAUTHMODE: "true"
+      SILLYTAVERN_BASICAUTHUSER_USERNAME: admin
+      SILLYTAVERN_BASICAUTHUSER_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - sillytavern-config:/home/node/app/config
+      - sillytavern-data:/home/node/app/data
+      - sillytavern-plugins:/home/node/app/plugins
+      - sillytavern-extensions:/home/node/app/public/scripts/extensions/third-party
+    healthcheck:
+      test: ["CMD", "node", "src/healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  sillytavern-config:
+  sillytavern-data:
+  sillytavern-plugins:
+  sillytavern-extensions:
