@@ -1,0 +1,20 @@
+name: Scalar
+description: "Self-hosted Scalar API Reference publishes interactive API docs from your OpenAPI or Swagger file, with code examples and a button to test each request."
+version: "0.6.38"
+tags: [api documentation, openapi documentation, readme alternative, swaggerhub alternative, swagger ui alternative, redoc alternative, api reference]
+links:
+  website: https://scalar.com
+  docs: https://scalar.com/products/api-references/integrations/docker
+  source: https://github.com/scalar/scalar
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  OPENAPI_URL:
+    ask:
+      label: OpenAPI document address
+      description: "The web address of the OpenAPI, Swagger or AsyncAPI document (JSON or YAML) to show, for example https://api.example.com/openapi.json. The default is Scalar's Galaxy demo API; change it on the app's variables page later."
+      format: url
+      default: "https://registry.scalar.com/@scalar/apis/galaxy?format=json"
+domains:
+  - { service: scalar, port: 8080 }

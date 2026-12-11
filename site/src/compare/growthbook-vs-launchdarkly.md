@@ -27,7 +27,7 @@ glance:
     vs: "Approval requests on Foundation; custom roles and mandatory approvals on Enterprise"
   - label: Scheduled flags and SSO
     app: "Paid: scheduled flags from Cloud Pro, custom SSO on Enterprise"
-    vs: "Flag scheduling and SSO (SAML) on Enterprise"
+    vs: "SAML SSO on every plan; flag scheduling on Enterprise"
   - label: Import from LaunchDarkly
     app: "Built-in importer for projects, environments and flags with their rules"
     vs: "Not needed"
@@ -38,7 +38,7 @@ chooseApp:
   - "You are moving off LaunchDarkly and want an importer for your flags and rules."
   - "You want to read most of the code: GrowthBook is open core under the MIT licence."
 chooseVs:
-  - "You need approval workflows, flag scheduling, custom roles, audit logs and SSO in one managed product."
+  - "You want SAML single sign-on even on the free plan, and approval workflows, flag scheduling, custom roles and audit logs from one managed product as you grow."
   - "You want session replay, error tracking, logs and traces alongside your flags, which LaunchDarkly includes on its plans."
   - "You want SDKs for many platforms, including Roku, Flutter, Erlang and edge networks such as Cloudflare and Fastly."
   - "You would rather not run a server and its MongoDB database yourself."
@@ -106,5 +106,5 @@ LaunchDarkly includes A/B tests and multi-armed bandits on every plan. GrowthBoo
 
 - **Approvals and custom roles.** Paid in GrowthBook; LaunchDarkly has approval requests on Foundation and custom roles on Enterprise.
 - **Scheduled flags and safe rollouts.** Paid in GrowthBook; LaunchDarkly keeps flag scheduling for Enterprise.
-- **SSO and SCIM.** Enterprise in both.
+- **SSO and SCIM.** Paid in GrowthBook, with custom SSO and SCIM on Enterprise. LaunchDarkly includes SAML single sign-on on every plan, including the free Developer plan, and keeps SCIM for Enterprise.
 - **More projects and custom environments.** The free self-hosted GrowthBook has one project.

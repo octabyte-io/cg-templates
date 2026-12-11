@@ -1,0 +1,23 @@
+name: Unleash
+description: "Self-hosted Unleash is an open-source feature flag platform: switch features on and off, roll them out gradually and keep a kill switch ready."
+version: "8.4.0"
+tags: [feature flags, launchdarkly alternative, self-hosted feature flags, feature toggles, gradual rollout, open source feature flags]
+links:
+  website: https://www.getunleash.io
+  docs: https://docs.getunleash.io/using-unleash/deploy/getting-started
+  source: https://github.com/Unleash/unleash
+cloudgate: "0.3.11"
+compose: app
+# Unleash is a Node.js server with a PostgreSQL database; 1 GB of memory runs both.
+size: small
+inputs:
+  UNLEASH_URL: { value: "{{domains.unleash.url}}" }
+  DB_PASSWORD: { generate: password }
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+  path: /login
+domains:
+  # The web dashboard and the API your apps' SDKs call.
+  - { service: unleash, port: 4242 }

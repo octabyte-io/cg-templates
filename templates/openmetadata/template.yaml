@@ -1,0 +1,22 @@
+name: OpenMetadata
+description: "Self-hosted OpenMetadata is a data catalogue like Atlan or Alation: search your tables and dashboards, with owners, a glossary, lineage and data tests."
+version: "2.1.1"
+tags: [data catalog, atlan alternative, alation alternative, collibra alternative, data lineage, data governance, metadata management]
+links:
+  website: https://open-metadata.org
+  docs: https://docs.open-metadata.org
+  source: https://github.com/open-metadata/OpenMetadata
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  OPENMETADATA_URL: { value: "{{domains.openmetadata.url}}" }
+  DB_PASSWORD: { generate: password }
+  FERNET_KEY: { generate: base64 }
+  JWT_KEY_ID: { generate: uuid }
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin@open-metadata.org }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: openmetadata, port: 8585 }

@@ -1,0 +1,46 @@
+# Based on Unleash's official docker-compose.yml (repo root, tag v8.4.0) and its self-hosting
+# docs: the Unleash server and PostgreSQL. Changed for production: pinned images, a database
+# password instead of "trust", a persistent database volume, the public URL, a generated admin
+# password, and no insecure preset API tokens (create tokens in the dashboard instead).
+
+services:
+  unleash:
+    image: unleashorg/unleash-server:8.4.0
+    restart: unless-stopped
+    depends_on:
+      unleash-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://unleash:${DB_PASSWORD}@unleash-db:5432/unleash
+      DATABASE_SSL: "false"
+      # The public address, used in links and emails.
+      UNLEASH_URL: ${UNLEASH_URL}
+      # The first admin account, created only when the database has no users yet.
+      UNLEASH_DEFAULT_ADMIN_USERNAME: admin
+      UNLEASH_DEFAULT_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # "info" would print the admin password to the logs on first start.
+      LOG_LEVEL: warn
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:4242/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  unleash-db:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: unleash
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: unleash
+    volumes:
+      - unleash-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unleash"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  unleash-db-data:

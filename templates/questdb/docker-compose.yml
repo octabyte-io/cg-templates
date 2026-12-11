@@ -1,0 +1,18 @@
+services:
+  questdb:
+    image: questdb/questdb:10.2.0
+    restart: unless-stopped
+    environment:
+      # Turn on sign-in for the Web Console and the REST/ILP HTTP API (port 9000).
+      QDB_HTTP_USER: admin
+      QDB_HTTP_PASSWORD: ${QDB_PASSWORD}
+      # The same account for the PostgreSQL wire protocol (port 8812, inside the server).
+      QDB_PG_USER: admin
+      QDB_PG_PASSWORD: ${QDB_PASSWORD}
+      # Send no anonymous usage data to QuestDB.
+      QDB_TELEMETRY_ENABLED: "false"
+    volumes:
+      - questdb-data:/var/lib/questdb
+
+volumes:
+  questdb-data:
