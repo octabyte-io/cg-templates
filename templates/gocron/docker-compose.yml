@@ -1,0 +1,48 @@
+# From the official Docker Compose example in the README (flohoss/gocron
+# v0.15.1), with the image pinned. The host port is left out.
+services:
+  # GoCron's UI and API are open to anyone who can reach them unless single
+  # sign-on is set up. This proxy asks for the username "admin" and the
+  # generated password first.
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    # Caddy needs a bcrypt hash of the password; make it at each start.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - export BASIC_AUTH_HASH="$$(caddy hash-password --plaintext "$$ADMIN_PASSWORD")" && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ../files/Caddyfile.txt:/etc/caddy/Caddyfile:ro
+    depends_on:
+      gocron:
+        condition: service_healthy
+
+  gocron:
+    image: ghcr.io/flohoss/gocron:v0.15.1
+    restart: unless-stopped
+    environment:
+      # GC_ variables override config.yaml at startup.
+      GC_TIME_ZONE: ${TIMEZONE:-UTC}
+      # The address people open GoCron with (used for single sign-on links).
+      GC_SERVER_APP_URL: ${APP_URL}
+      # Trust X-Forwarded-For from proxies on the private Docker network, so
+      # request logs and rate limits see the visitor's real IP.
+      GC_SERVER_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    volumes:
+      # config.yaml (jobs and settings; GoCron writes a commented example on
+      # the first start and reloads it on every save) and the SQLite run
+      # history.
+      - gocron-config:/app/config
+    healthcheck:
+      # The image is Debian-based and ships curl; /health needs no sign-in.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8156/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  gocron-config:
