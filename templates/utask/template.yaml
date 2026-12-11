@@ -1,0 +1,30 @@
+name: µTask
+description: "Self-hosted µTask runs multi-step business processes from YAML templates, with retries, sign-off steps, an encrypted audit trail and a web dashboard."
+version: "1.36.0"
+tags: [aws step functions alternative, workflow automation, process automation, runbook automation, approval workflow, ovhcloud utask]
+links:
+  website: https://github.com/ovh/utask
+  docs: https://github.com/ovh/utask#readme
+  source: https://github.com/ovh/utask
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  APP_URL: { value: "{{domains.utask.url}}" }
+  POSTGRES_PASSWORD: { generate: password }
+  ENCRYPTION_KEY: { generate: hex }
+  ADMIN_USER:
+    ask:
+      label: Admin username
+      description: The name you sign in with. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      default: admin
+      pattern: "[a-z][a-z0-9_-]{2,31}"
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: ADMIN_USER
+  password: ADMIN_PASSWORD
+  path: /ui/dashboard/
+domains:
+  - { service: utask, port: 8081 }
+files:
+  - { path: schema.sql }

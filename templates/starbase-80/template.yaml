@@ -1,0 +1,23 @@
+name: Starbase 80
+description: "Starbase 80 is a simple self-hosted start page: a grid of icons linking to all your web apps, with dark mode, in place of start.me or a pile of bookmarks."
+version: "1.6.7"
+tags: [start.me alternative, self-hosted start page, homepage dashboard, app dashboard, homelab dashboard, browser start page]
+links:
+  website: https://www.starbase80.dev
+  docs: https://github.com/notclickable-jordan/starbase-80#readme
+  source: https://github.com/notclickable-jordan/starbase-80
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  # Shown at the top of the page and in the browser tab. Starbase 80 reads it at
+  # each start, so it can be changed later by editing it and restarting.
+  PAGE_TITLE:
+    ask:
+      label: Page title
+      description: The heading at the top of your start page and the browser tab's title.
+      default: "My Apps"
+domains:
+  - { service: starbase-80, port: 4173 }
+files:
+  - { path: config.json }

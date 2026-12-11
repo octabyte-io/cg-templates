@@ -1,0 +1,24 @@
+# From Starbase 80's official Docker setup (README, "Sample Docker compose"),
+# without ports: Cloudgate routes the web address. The page's links live in
+# files/config.json; Starbase 80 rebuilds the page from it at every start, so
+# restart the app after changing it.
+services:
+  starbase-80:
+    image: jordanroher/starbase-80:1.6.7
+    restart: unless-stopped
+    environment:
+      TITLE: ${PAGE_TITLE}
+      # The image's own Starbase 80 logo, shipped in /app/public.
+      LOGO: /logo.png
+      # Follow the visitor's light or dark system setting.
+      THEME: auto
+    volumes:
+      - ../files/config.json:/app/src/config/config.json:ro
+    healthcheck:
+      # The page is built (TypeScript and Tailwind) before nginx starts, which
+      # takes a little while on the first start.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4173/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
