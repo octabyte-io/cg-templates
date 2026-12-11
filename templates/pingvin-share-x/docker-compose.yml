@@ -1,0 +1,17 @@
+services:
+  pingvin-share-x:
+    image: smp46/pingvin-share-x:v2.2.1
+    restart: unless-stopped
+    environment:
+      # Cloudgate serves the app through its own HTTPS proxy, so trust the
+      # X-Forwarded-For header it sends.
+      TRUST_PROXY: "true"
+    volumes:
+      # The SQLite database and uploaded files.
+      - pingvin-share-x-data:/opt/app/backend/data
+      # Logos and images changed in the admin settings.
+      - pingvin-share-x-images:/opt/app/frontend/public/img
+
+volumes:
+  pingvin-share-x-data:
+  pingvin-share-x-images:

@@ -1,0 +1,48 @@
+# From Ideon's official docker-compose.yml and env.example (v1.2.1).
+services:
+  ideon:
+    image: ghcr.io/3xpyth0n/ideon:1.2.1
+    restart: unless-stopped
+    depends_on:
+      ideon-db:
+        condition: service_healthy
+    environment:
+      APP_PORT: "3000"
+      APP_URL: ${APP_URL}
+      TIMEZONE: UTC
+      LOG_LEVEL: info
+      SECRET_KEY: ${SECRET_KEY}
+      DB_HOST: ideon-db
+      DB_PORT: "5432"
+      DB_NAME: ideon
+      DB_USER: ideon
+      DB_PASS: ${DB_PASSWORD}
+      SHELL_MAX_SESSIONS: "2"
+    volumes:
+      - ideon-app-data:/app/storage
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  ideon-db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ideon
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ideon
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ideon-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ideon -d ideon"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ideon-app-data:
+  ideon-db-data:

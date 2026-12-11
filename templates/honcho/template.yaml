@@ -1,0 +1,23 @@
+name: Honcho
+description: "Self-hosted Honcho is open-source memory for AI agents: it learns about each user from their conversations so your agents remember people across sessions."
+version: "3.8.0"
+tags: [ai agent memory, llm memory, self-hosted memory api, mem0 alternative, zep alternative, stateful ai agents]
+links:
+  website: https://honcho.dev
+  docs: https://docs.honcho.dev
+  source: https://github.com/plastic-labs/honcho
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  DB_PASSWORD: { generate: password }
+  # Signs the API tokens. Honcho prints an admin token made with it in the
+  # honcho-admin-token container's logs at each start.
+  AUTH_JWT_SECRET: { generate: hex }
+  LLM_OPENAI_API_KEY:
+    ask:
+      label: OpenAI API key
+      description: Honcho uses OpenAI models to read conversations, build its memory of each user and answer questions about them. Your key from platform.openai.com.
+      secret: true
+domains:
+  - { service: honcho, port: 8000 }

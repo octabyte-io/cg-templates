@@ -1,0 +1,38 @@
+services:
+  signaturepdf:
+    # The image the project's README and installation guide use
+    # (github.com/24eme/signaturepdf, installation.md "Deploy with Docker"):
+    # PHP and Apache on Debian, with pdftk, ImageMagick, Ghostscript and gpg.
+    image: xgaia/signaturepdf:1.11.0
+    restart: unless-stopped
+    environment:
+      # The app's own address, without https:// (Apache's ServerName).
+      SERVERNAME: ${SERVERNAME}
+      # Largest PDF a person can upload, and the most pages it may have
+      # (200 pages plus the original file), as in the official example.
+      UPLOAD_MAX_FILESIZE: 48M
+      POST_MAX_SIZE: 48M
+      MAX_FILE_UPLOADS: "401"
+      # Where PDFs shared for signing by several people are kept. Setting it
+      # turns on the multi-signature mode; the folder is the volume below.
+      PDF_STORAGE_PATH: /data
+      # Let signers keep shared PDFs encrypted with a key only they know.
+      PDF_STORAGE_ENCRYPTION: "true"
+      # Show the "try with a demo PDF" link on the home page.
+      PDF_DEMO_LINK: "true"
+      # The interface follows each visitor's browser language; this is the
+      # fallback (the image defaults to French).
+      DEFAULT_LANGUAGE: en_US.UTF-8
+    volumes:
+      - signaturepdf-data:/data
+    healthcheck:
+      # The image is the Debian-based php:8.2-apache, which has curl. Apache
+      # serves the app only for its own name (SERVERNAME), so ask for it.
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "-H", "Host: ${SERVERNAME}", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  signaturepdf-data:
