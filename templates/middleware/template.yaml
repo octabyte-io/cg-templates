@@ -1,0 +1,26 @@
+name: Middleware
+description: "Self-hosted Middleware shows your team's DORA metrics from GitHub or GitLab: deployment frequency, lead time, change failure rate and time to recovery."
+version: "0.3.1"
+tags: [dora metrics, open source dora metrics, engineering metrics, linearb alternative, developer productivity, pull request analytics]
+links:
+  website: https://www.middlewarehq.com
+  docs: https://github.com/middlewarehq/middleware#readme
+  source: https://github.com/middlewarehq/middleware
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # Middleware's open-source edition has no accounts or sign-in, and it keeps
+  # your Git provider's access token, so the whole address sits behind the
+  # browser's sign-in prompt (username: admin, password: this value).
+  # See files/middleware-nginx.conf.
+  ADMIN_PASSWORD: { generate: password }
+  # Password of the PostgreSQL database inside the Middleware container.
+  DB_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: middleware-proxy, port: 8080 }
+files:
+  - { path: middleware-nginx.conf }
