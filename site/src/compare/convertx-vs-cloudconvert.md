@@ -51,7 +51,7 @@ faq:
   - q: How much does CloudConvert cost compared with ConvertX?
     a: "As of November 2026, CloudConvert is free for 10 conversions a day and then sells credits, as one-off packages from $9 for 500 credits that never expire, or as monthly subscriptions from $9 a month for 1,000 credits that reset each month. A simple conversion uses one credit, Office to PDF two and PDF to Office four. ConvertX has no fee; you pay only for the server."
   - q: Does ConvertX have an API like CloudConvert?
-    a: "No. ConvertX is used only in the browser and has no API, while CloudConvert has a REST API with SDKs for PHP, Node.js, Python, Ruby, Java and .NET. If you need an API on your own server, Transmute is a converter with a REST API and API keys, and SnapOtter offers one for every tool."
+    a: "No. ConvertX is used only in the browser and has no API, while CloudConvert has a REST API with SDKs for PHP, Node.js, Python, Ruby, Java and .NET. If you need an API on your own server, Transmute is a converter with a REST API and API keys, SnapOtter offers one for every tool, and Gotenberg turns web pages and Office files into PDFs through its API."
   - q: Is ConvertX more private than CloudConvert?
     a: "Yes. ConvertX converts files on your own server and deletes them after 24 hours by default, so they never leave it. CloudConvert uploads files to its servers, deletes them after processing and holds ISO 27001 certification."
 sources:
@@ -71,6 +71,8 @@ sources:
     url: https://github.com/transmute-app/transmute
   - title: ConvertX repository
     url: https://github.com/C4illin/ConvertX
+  - title: Gotenberg documentation
+    url: https://gotenberg.dev/docs/about
 ---
 
 ### ConvertX and CloudConvert pricing

@@ -1,0 +1,31 @@
+name: OpenObserve
+description: "Self-hosted OpenObserve searches your logs, metrics and traces in one open-source app, with dashboards and alerts, in place of Datadog, Splunk or Elasticsearch."
+version: "1.2.0"
+tags: [datadog alternative, log management, splunk alternative, elasticsearch alternative, observability, opentelemetry, log search]
+links:
+  website: https://openobserve.ai
+  docs: https://openobserve.ai/docs/
+  source: https://github.com/openobserve/openobserve
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  WEB_URL: { value: "{{domains.openobserve.url}}" }
+  # OpenObserve refuses to start unless the root user's password has an
+  # uppercase letter, a lowercase letter, a digit and a symbol, so the
+  # generated part gets a fixed prefix.
+  ADMIN_PASSWORD_RANDOM: { generate: password }
+  ADMIN_PASSWORD: { value: "Oo-1{{ADMIN_PASSWORD_RANDOM}}" }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: You sign in to OpenObserve with this email as its root user. Cloudgate creates a strong password for it, shown afterwards on the app's variables page as ADMIN_PASSWORD.
+      format: email
+# The password is built from a generated one, so the sign-in card can't show
+# it; the note says where to find it.
+signIn:
+  firstVisit:
+    path: /web/
+    note: "Sign in with the admin email you chose and ADMIN_PASSWORD from the app's variables page."
+domains:
+  - { service: openobserve, port: 5080 }

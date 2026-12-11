@@ -70,7 +70,7 @@ OliveTin is a free, open-source, self-hosted web page of buttons that each run a
 
 You decide what each button does, who can press it and what it may ask for first, such as a host name or an address; every run is logged with who started it and the result. A small office's IT person, for example, could give the office manager three buttons: check that the shop website answers, ping the mail server, and start the nightly backup on the web server early over SSH, without sharing a password to any of them.
 
-Actions can also run on a schedule or from a web hook. It works in any browser, including a phone's or a wall tablet's; there is no phone app. To connect web apps to each other with drag-and-drop workflows, [n8n](/templates/n8n/) fits better, and to schedule scripts across many servers, [xyOps](/templates/xyops/).
+Actions can also run on a schedule or from a web hook. It works in any browser, including a phone's or a wall tablet's; there is no phone app. To connect web apps to each other with drag-and-drop workflows, [n8n](/templates/n8n/) fits better, to schedule scripts across many servers, [xyOps](/templates/xyops/), and to run Ansible playbooks or Terraform from a web page, [Semaphore UI](/templates/semaphore-ui/).
 
 ### How Cloudgate installs OliveTin
 

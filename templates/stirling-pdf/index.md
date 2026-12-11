@@ -60,6 +60,6 @@ Stirling PDF is a self-hosted PDF editor and toolbox that handles the everyday j
 
 Because files are processed on your server, contracts, invoices and ID documents never go to a third-party website. An accountancy firm, for example, could merge a client's scanned receipts into one searchable PDF, black out bank details and add a password before emailing it, without paying for Acrobat seats.
 
-Stirling PDF is open core: its PDF tools are open source under the MIT licence, while sign-in, user accounts and team features are proprietary code that is free for up to 5 users. Desktop apps for Windows, Mac and Linux can connect to your server; there is no phone app, but a phone can send photos of pages to it as a PDF.
+Stirling PDF is open core: its PDF tools are open source under the MIT licence, while sign-in, user accounts and team features are proprietary code that is free for up to 5 users. Desktop apps for Windows, Mac and Linux can connect to your server; there is no phone app, but a phone can send photos of pages to it as a PDF. For PDFs your own software makes through an API, such as invoices from HTML, see [Gotenberg](/templates/gotenberg/).
 
 Cloudgate installs Stirling PDF on a server Cloudgate provides or one you connect and gives it a secure web address, on a large server with about 4 GB of memory. You sign in with the admin username you chose and the password Cloudgate shows you.

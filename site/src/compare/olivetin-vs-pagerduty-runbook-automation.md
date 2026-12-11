@@ -73,6 +73,8 @@ sources:
     url: https://docs.olivetin.app/security/oauth2.html
   - title: OliveTin SSH actions
     url: https://docs.olivetin.app/action_examples/ssh-easy.html
+  - title: Semaphore UI
+    url: https://semaphoreui.com/
 ---
 
 ### What OliveTin and Runbook Automation are for
@@ -81,7 +83,7 @@ OliveTin turns commands you set up in advance into buttons on a web page. Each b
 
 PagerDuty Runbook Automation is the commercial edition of Rundeck. Teams use it to build multi-step jobs from scripts, commands and API calls, run them across many servers and environments, and let others start approved jobs themselves. It also plugs into PagerDuty's incident response, so a job can diagnose or fix a known problem when an incident opens.
 
-The overlap is self-service. Everything beyond one command per button is Runbook Automation's ground. For scheduled, multi-step jobs across your servers on a free, self-hosted tool, [xyOps](../../templates/xyops/) is the closer match.
+The overlap is self-service. Everything beyond one command per button is Runbook Automation's ground. For scheduled, multi-step jobs across your servers on a free, self-hosted tool, [xyOps](../../templates/xyops/) is the closer match, and [Semaphore UI](../../templates/semaphore-ui/) fits if your runbooks are Ansible playbooks, Terraform code or scripts, run from Git on demand or on a schedule.
 
 ### OliveTin and Runbook Automation pricing
 

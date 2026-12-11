@@ -1,0 +1,157 @@
+# Based on Apache Druid's official distribution/docker/docker-compose.yml (druid-39.0.0):
+# PostgreSQL for metadata, ZooKeeper, and one container per Druid service, with segments
+# kept on a shared local volume. Sized with Druid's nano-quickstart profile, and the web
+# console behind Druid's basic-security extension (user admin) since it is on the internet.
+x-druid-env: &druid-env
+  DRUID_SINGLE_NODE_CONF: nano-quickstart
+  druid_extensions_loadList: '["druid-histogram", "druid-datasketches", "druid-lookups-cached-global", "postgresql-metadata-storage", "druid-basic-security", "druid-kafka-indexing-service"]'
+  druid_zk_service_host: druid-zookeeper
+  druid_metadata_storage_host: ""
+  druid_metadata_storage_type: postgresql
+  druid_metadata_storage_connector_connectURI: jdbc:postgresql://druid-db:5432/druid
+  druid_metadata_storage_connector_user: druid
+  druid_metadata_storage_connector_password: ${DB_PASSWORD}
+  druid_storage_type: local
+  druid_storage_storageDirectory: /opt/shared/segments
+  druid_indexer_logs_type: file
+  druid_indexer_logs_directory: /opt/shared/indexing-logs
+  druid_processing_numThreads: "2"
+  druid_processing_numMergeBuffers: "2"
+  # Sign-in: the admin user is created on the first start with ADMIN_PASSWORD;
+  # the services talk to each other as druid_system.
+  druid_auth_authenticatorChain: '["MyBasicMetadataAuthenticator"]'
+  druid_auth_authenticator_MyBasicMetadataAuthenticator_type: basic
+  druid_auth_authenticator_MyBasicMetadataAuthenticator_initialAdminPassword: ${ADMIN_PASSWORD}
+  druid_auth_authenticator_MyBasicMetadataAuthenticator_initialInternalClientPassword: ${INTERNAL_PASSWORD}
+  druid_auth_authenticator_MyBasicMetadataAuthenticator_credentialsValidator_type: metadata
+  druid_auth_authenticator_MyBasicMetadataAuthenticator_skipOnFailure: "false"
+  druid_auth_authenticator_MyBasicMetadataAuthenticator_authorizerName: MyBasicMetadataAuthorizer
+  druid_escalator_type: basic
+  druid_escalator_internalClientUsername: druid_system
+  druid_escalator_internalClientPassword: ${INTERNAL_PASSWORD}
+  druid_escalator_authorizerName: MyBasicMetadataAuthorizer
+  druid_auth_authorizers: '["MyBasicMetadataAuthorizer"]'
+  druid_auth_authorizer_MyBasicMetadataAuthorizer_type: basic
+
+x-druid-health: &druid-health
+  interval: 15s
+  timeout: 5s
+  retries: 20
+  start_period: 60s
+
+services:
+  druid-router:
+    image: apache/druid:39.0.0
+    restart: unless-stopped
+    command: [router]
+    environment: *druid-env
+    depends_on:
+      druid-coordinator:
+        condition: service_healthy
+    volumes:
+      - druid-router-var:/opt/druid/var
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8888/status/health"]
+      <<: *druid-health
+
+  druid-coordinator:
+    image: apache/druid:39.0.0
+    restart: unless-stopped
+    command: [coordinator]
+    environment: *druid-env
+    depends_on:
+      druid-db:
+        condition: service_healthy
+      druid-zookeeper:
+        condition: service_healthy
+    volumes:
+      - druid-shared:/opt/shared
+      - druid-coordinator-var:/opt/druid/var
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8081/status/health"]
+      <<: *druid-health
+
+  druid-broker:
+    image: apache/druid:39.0.0
+    restart: unless-stopped
+    command: [broker]
+    environment: *druid-env
+    depends_on:
+      druid-coordinator:
+        condition: service_healthy
+    volumes:
+      - druid-broker-var:/opt/druid/var
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8082/status/health"]
+      <<: *druid-health
+
+  druid-historical:
+    image: apache/druid:39.0.0
+    restart: unless-stopped
+    command: [historical]
+    environment: *druid-env
+    depends_on:
+      druid-coordinator:
+        condition: service_healthy
+    volumes:
+      - druid-shared:/opt/shared
+      - druid-historical-var:/opt/druid/var
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8083/status/health"]
+      <<: *druid-health
+
+  druid-middlemanager:
+    image: apache/druid:39.0.0
+    restart: unless-stopped
+    command: [middleManager]
+    environment: *druid-env
+    depends_on:
+      druid-coordinator:
+        condition: service_healthy
+    volumes:
+      - druid-shared:/opt/shared
+      - druid-middle-var:/opt/druid/var
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8091/status/health"]
+      <<: *druid-health
+
+  druid-zookeeper:
+    image: zookeeper:3.8.8
+    restart: unless-stopped
+    environment:
+      ZOO_MY_ID: "1"
+      ZOO_4LW_COMMANDS_WHITELIST: ruok
+    volumes:
+      - druid-zookeeper-data:/data
+      - druid-zookeeper-datalog:/datalog
+    healthcheck:
+      test: ["CMD-SHELL", "zkServer.sh status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  druid-db:
+    image: postgres:17.6-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: druid
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: druid
+    volumes:
+      - druid-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U druid"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  druid-shared:
+  druid-router-var:
+  druid-coordinator-var:
+  druid-broker-var:
+  druid-historical-var:
+  druid-middle-var:
+  druid-zookeeper-data:
+  druid-zookeeper-datalog:
+  druid-db-data:
