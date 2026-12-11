@@ -1,0 +1,28 @@
+name: Readur
+description: "Readur is a self-hosted document archive that reads scans, PDFs and photos with OCR, so every word in them is searchable in one private place."
+version: "3.1.5"
+tags: [document management, ocr, docuware alternative, paperless office, searchable pdf archive, full text search]
+links:
+  website: https://readur.app
+  docs: https://readur.app
+  source: https://github.com/readur/readur
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  PUBLIC_URL: { value: "{{domains.readur.url}}" }
+  JWT_SECRET: { generate: hex }
+  DB_PASSWORD: { generate: password }
+  ADMIN_PASSWORD: { generate: password }
+  OCR_LANGUAGE:
+    ask:
+      label: Document language
+      description: The language most of your documents are written in, as a Tesseract code such as eng, deu or fra. Every language is built in; join several with + (e.g. deu+eng).
+      default: eng
+      required: false
+      pattern: "[a-z_]{3,8}(\\+[a-z_]{3,8})*"
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: readur, port: 8000 }
