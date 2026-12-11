@@ -1,7 +1,7 @@
 ---
 tagline: A self-hosted backend your AI coding agent can set up and run.
 category: developer-tools
-alternativeTo: [firebase, supabase]
+alternativeTo: [firebase]
 ease: some-setup
 easeNote: You sign in with the admin username and generated password, then follow the dashboard's steps to connect your AI coding tool, and add your own email server before your app sends sign-up emails.
 license: Apache-2.0
@@ -38,9 +38,9 @@ faq:
   - q: Is InsForge free?
     a: Yes, InsForge is free and open source under the Apache-2.0 licence; when you host it yourself you pay only for your server. Its makers also sell a managed cloud with paid plans, which this template doesn't use.
   - q: Is InsForge a good alternative to Firebase?
-    a: Yes, if you want a Firebase-style backend on your own server with a relational database. InsForge gives you sign-in, file storage, functions and realtime on Postgres, with tables, joins and transactions, where Firebase uses a NoSQL document database and can't be self-hosted. There's no tool to import a Firebase project, so you move your data yourself.
+    a: "Yes, if you want a Firebase-style backend on your own server with a relational database. InsForge gives you sign-in, file storage, functions and realtime on Postgres, with tables, joins and transactions, where Firebase uses a NoSQL document database and can't be self-hosted. There's no tool to import a Firebase project, so you move your data yourself. To weigh it against Supabase, the other self-hosted option, see the [Firebase alternatives](/alternatives/firebase/) and [InsForge vs Firebase](/compare/insforge-vs-firebase/)."
   - q: What is the difference between InsForge and Supabase?
-    a: InsForge and Supabase are both open-source backends built on Postgres, with sign-in, storage, edge functions and realtime. InsForge is designed for AI coding agents to operate, with an MCP server and a built-in AI model gateway, while Supabase has been around longer, has a larger community and is built for developers who work in its dashboard and command line.
+    a: "InsForge and Supabase are both open-source backends built on Postgres under the Apache-2.0 licence, with sign-in, storage, edge functions and realtime, and both run on your own server; [Supabase](/templates/supabase/) is also in this catalogue. InsForge is designed for AI coding agents to operate, with an MCP server and a built-in AI model gateway, while Supabase has been around longer, has a larger community, more sign-in options and migration tools for Firebase, and is built for developers who work in its dashboard and command line."
   - q: How do I sign in to InsForge the first time?
     a: "You sign in to the InsForge dashboard with the admin username you chose at setup (admin unless you changed it) and the generated password; there's no sign-up page. Cloudgate shows both in the app's [sign-in details](https://cloudgate.octabyte.io/docs/guide/get-started#sign-in-to-your-new-app)."
   - q: How do I connect Claude Code or Cursor to InsForge?
@@ -64,7 +64,7 @@ screenshots:
     caption: "Your app's signed-up users, with sign-in methods and email settings beside them."
 ---
 
-InsForge is an open-source, self-hosted backend for apps built with AI coding agents, and a free alternative to Firebase and Supabase Cloud. One server gives your app a Postgres database with a ready-made API, user sign-in, file storage, edge functions, live updates and access to AI models, all managed from one web dashboard.
+InsForge is an open-source, self-hosted backend for apps built with AI coding agents, and a free alternative to Firebase and Supabase Cloud. Like [Supabase](/templates/supabase/), which is also open source and in this catalogue, it runs on Postgres; InsForge is the one built for AI agents to set up. One server gives your app a Postgres database with a ready-made API, user sign-in, file storage, edge functions, live updates and access to AI models, all managed from one web dashboard.
 
 What sets it apart is its MCP server: tools such as Claude Code, Cursor and Windsurf connect to it, read your database layout, settings and logs, and create tables, storage buckets and functions themselves. A bakery owner building an ordering app with an AI agent, for example, could ask it for a products table, an orders table and a bucket for product photos, and then check the result in the dashboard.
 

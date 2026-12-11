@@ -105,6 +105,8 @@ Firebase runs only on Google's cloud. Google's emulators let you test locally, b
 
 InsForge runs on a server you choose, so your tables, users and files stay with you. The trade-off is that you look after the server, its updates and its backups. A self-hosted InsForge also sends anonymous usage statistics by default, which you can turn off with one setting.
 
+InsForge is not the only Firebase-style backend you can host yourself. [Supabase](../../templates/supabase/), also in this catalogue and also open source on Postgres, is the more mature option and has tools to import Firebase users, Firestore data and Storage files; see [Supabase vs Firebase](../supabase-vs-firebase/) and the [Firebase alternatives](../../alternatives/firebase/).
+
 ### Building with AI coding agents
 
 Both tools let AI coding agents work on the backend. InsForge's MCP server is at its centre: Claude Code, Cursor, Windsurf and other tools read your schema and logs and create tables, buckets and functions. It also has a model gateway that gives your app one OpenAI-compatible API to many AI models through your own OpenRouter key.
