@@ -94,4 +94,4 @@ Teams look for a Datadog alternative when the bill grows with every host and pro
 
 Traceway puts error tracking, session replay, traces, logs, metrics, uptime checks and status pages in one MIT-licensed app that runs from 2 GB of memory; it is younger than the others and built on OpenTelemetry, like SigNoz.
 
-If what you pay Datadog for is CI Pipeline Visibility rather than infrastructure monitoring, see the [Datadog CI Pipeline Visibility alternatives](/alternatives/datadog-ci-visibility/): Pipedash shows every pipeline from GitHub Actions, GitLab CI, Jenkins and other services in one self-hosted dashboard.
+If what you pay Datadog for is CI Pipeline Visibility rather than infrastructure monitoring, see the [Datadog CI Pipeline Visibility alternatives](../datadog-ci-visibility/): Pipedash shows every pipeline from GitHub Actions, GitLab CI, Jenkins and other services in one self-hosted dashboard.
