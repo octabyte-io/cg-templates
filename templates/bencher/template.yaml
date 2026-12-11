@@ -1,0 +1,19 @@
+name: Bencher
+description: "Bencher is self-hosted continuous benchmarking: track benchmark results from CI and catch performance regressions in pull requests, like CodSpeed."
+version: "0.6.19"
+tags: [continuous benchmarking, codspeed alternative, performance regression testing, benchmark tracking, ci benchmarks, self-hosted benchmarking]
+links:
+  website: https://bencher.dev
+  docs: https://bencher.dev/docs/
+  source: https://github.com/bencherdev/bencher
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  CONSOLE_URL: { value: "{{domains.bencher-console.url}}" }
+  API_URL: { value: "{{domains.bencher-api.url}}" }
+  SECRET_KEY: { generate: hex }
+  RELAY_SECRET: { generate: hex }
+domains:
+  - { service: bencher-console, port: 3000 }
+  - { service: bencher-api, port: 6610 }
