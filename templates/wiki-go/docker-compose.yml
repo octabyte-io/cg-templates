@@ -1,0 +1,10 @@
+services:
+  wiki-go:
+    image: leomoonstudios/wiki-go:1.9.7
+    restart: unless-stopped
+    volumes:
+      # Pages, uploads, users and config.yaml (created on first start).
+      - wiki-go-data:/wiki/data
+
+volumes:
+  wiki-go-data:
