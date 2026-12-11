@@ -1,0 +1,35 @@
+name: JobSync
+description: "JobSync is a self-hosted job application tracker used instead of Huntr or Teal: applications, interviews and contacts, with AI resume reviews and cover letters."
+version: "1.2.2"
+tags:
+  - job application tracker
+  - huntr alternative
+  - teal alternative
+  - job search tracker
+  - ai resume review
+  - cover letter generator
+  - self-hosted job tracker
+links:
+  website: https://demo.jobsync.ca
+  docs: https://github.com/Gsync/jobsync/wiki
+  source: https://github.com/Gsync/jobsync
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  NEXTAUTH_URL: { value: "{{domains.jobsync.url}}" }
+  AUTH_SECRET: { generate: base64 }
+  ENCRYPTION_KEY: { generate: base64 }
+  POSTGRES_PASSWORD: { generate: password }
+  TZ:
+    ask:
+      label: Time zone
+      description: Used to show activity and interview times, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+signIn:
+  firstVisit:
+    path: /signup
+    note: "Create your account on the sign-up page. Anyone who can open the address can sign up, and each account sees only its own data."
+domains:
+  - { service: jobsync, port: 3737 }

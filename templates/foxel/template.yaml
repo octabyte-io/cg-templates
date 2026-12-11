@@ -1,0 +1,27 @@
+name: Foxel
+description: "Self-hosted Foxel is a private cloud drive that joins your server, S3, WebDAV and cloud drives in one web file manager, with share links."
+version: "2.4.0"
+tags:
+  - private cloud storage
+  - self-hosted cloud drive
+  - web file manager
+  - google drive alternative
+  - multcloud alternative
+  - webdav file server
+links:
+  website: https://foxel.cc
+  docs: https://github.com/DrizzleTime/Foxel#-quick-start
+  source: https://github.com/DrizzleTime/Foxel
+cloudgate: "0.3.11"
+compose: app
+size: small
+signIn:
+  firstVisit:
+    path: /setup
+    note: "Create the admin account in the setup wizard; the first person to open Foxel makes it."
+inputs:
+  SECRET_KEY: { generate: base64 }
+  TEMP_LINK_SECRET_KEY: { generate: base64 }
+  APP_DOMAIN: { value: "{{domains.foxel.url}}" }
+domains:
+  - { service: foxel, port: 80 }
