@@ -1,0 +1,16 @@
+services:
+  quickshare:
+    image: hexxa/quickshare:v0.11.4
+    restart: unless-stopped
+    environment:
+      # The admin account Quickshare creates on its first start. Both are read
+      # only once, when the database does not exist yet; change the password
+      # later in Settings.
+      DEFAULTADMIN: admin
+      DEFAULTADMINPWD: ${ADMIN_PASSWORD}
+    volumes:
+      # Uploaded files, each user's home folder, the SQLite database and the log.
+      - quickshare-data:/quickshare/root
+
+volumes:
+  quickshare-data:

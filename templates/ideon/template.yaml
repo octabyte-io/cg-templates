@@ -1,0 +1,17 @@
+name: Ideon
+description: "Self-hosted Ideon: an open-source visual workspace and Miro alternative where your team plans projects together on one live, infinite canvas."
+version: "1.2.1"
+tags: [visual workspace, infinite canvas, miro alternative, heptabase alternative, collaborative whiteboard, kanban board, project planning]
+links:
+  website: https://www.theideon.com
+  docs: https://www.theideon.com/docs/
+  source: https://github.com/3xpyth0n/ideon
+cloudgate: 0.1.0
+compose: app
+size: small
+inputs:
+  APP_URL: { value: "{{domains.ideon.url}}" }
+  SECRET_KEY: { generate: hex }
+  DB_PASSWORD: { generate: password }
+domains:
+  - { service: ideon, port: 3000 }
