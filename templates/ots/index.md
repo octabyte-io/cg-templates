@@ -1,5 +1,5 @@
 ---
-tagline: Passwords and files up to 64 MB, sent as encrypted links that open once.
+tagline: "Passwords and files up to 64 MB, sent as encrypted one-time links."
 category: security
 alternativeTo: [onetimesecret, privnote]
 ease: easy
