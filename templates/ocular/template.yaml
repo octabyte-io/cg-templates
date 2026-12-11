@@ -1,0 +1,21 @@
+name: Ocular
+description: "Ocular is a self-hosted budget planner: plan income and expenses for every month of the year and see where your money goes in clear charts."
+version: "v2.4.1"
+tags: [budget planner, annual budget planner, self-hosted budget app, personal finance, google sheets budget alternative, ynab alternative]
+links:
+  website: https://simonwep.github.io/ocular/
+  docs: https://simonwep.github.io/ocular/pages/quickstart
+  source: https://github.com/simonwep/ocular
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  # Signs the login sessions.
+  JWT_SECRET: { generate: base64 }
+  # Password of the admin account (user name "admin"), created on the first start.
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: ocular, port: 80 }
