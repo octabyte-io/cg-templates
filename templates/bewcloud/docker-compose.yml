@@ -1,0 +1,92 @@
+services:
+  bewcloud:
+    image: ghcr.io/bewcloud/bewcloud:v4.25.0
+    restart: unless-stopped
+    depends_on:
+      bewcloud-migrate:
+        condition: service_completed_successfully
+      bewcloud-radicale:
+        condition: service_healthy
+    environment: &bewcloud-env
+      PORT: "8000"
+      POSTGRESQL_HOST: bewcloud-db
+      POSTGRESQL_USER: bewcloud
+      POSTGRESQL_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRESQL_DBNAME: bewcloud
+      POSTGRESQL_PORT: "5432"
+      POSTGRESQL_CAFILE: ""
+      JWT_SECRET: ${JWT_SECRET}
+      PASSWORD_SALT: ${PASSWORD_SALT}
+      MFA_KEY: ${MFA_KEY}
+      MFA_SALT: ${MFA_SALT}
+      BEWCLOUD_BASE_URL: ${APP_URL}
+      BEWCLOUD_ALLOW_SIGNUPS: ${ALLOW_SIGNUPS:-false}
+    volumes:
+      - bewcloud-files:/app/data-files
+      - ../files/bewcloud.config.js:/app/bewcloud.config.ts:ro
+
+  # Runs once at each start, as in bewCloud's install steps: gives the app's
+  # user (deno, 1993) the files volume and Radicale's user (2999) its data
+  # volume, then creates or updates the database tables ("make migrate-db").
+  bewcloud-migrate:
+    image: ghcr.io/bewcloud/bewcloud:v4.25.0
+    restart: "no"
+    user: root
+    entrypoint: ["bash", "-c"]
+    command: ["chown -R 1993:1993 /app/data-files && chown -R 2999:2999 /radicale-data && deno task migrate-db"]
+    depends_on:
+      bewcloud-db:
+        condition: service_healthy
+    environment: *bewcloud-env
+    volumes:
+      - bewcloud-files:/app/data-files
+      - bewcloud-radicale-data:/radicale-data
+      - ../files/bewcloud.config.js:/app/bewcloud.config.ts:ro
+
+  bewcloud-db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bewcloud
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: bewcloud
+    volumes:
+      # Postgres 18 keeps its data under /var/lib/postgresql/<major>.
+      - bewcloud-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bewcloud"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # The CalDAV and CardDAV server behind bewCloud's Calendar and Contacts.
+  # bewCloud signs people in and passes requests on; it isn't reachable
+  # from outside on its own.
+  bewcloud-radicale:
+    image: tomsquest/docker-radicale:3.7.8.0
+    restart: unless-stopped
+    depends_on:
+      bewcloud-migrate:
+        condition: service_completed_successfully
+    init: true
+    read_only: true
+    environment:
+      # bewcloud-migrate gives /data to Radicale's user before it starts.
+      TAKE_FILE_OWNERSHIP: "false"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - CHOWN
+      - KILL
+    volumes:
+      - bewcloud-radicale-data:/data
+      - ../files/radicale.conf:/config/config:ro
+
+volumes:
+  bewcloud-files:
+  bewcloud-db-data:
+  bewcloud-radicale-data:

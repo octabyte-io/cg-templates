@@ -1,0 +1,113 @@
+services:
+  ganymede:
+    image: ghcr.io/zibbp/ganymede:5.1.0
+    restart: unless-stopped
+    stop_grace_period: 90s
+    depends_on:
+      ganymede-db:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-Etc/UTC}
+      DEBUG: "false"
+      VIDEOS_DIR: /data/videos
+      TEMP_DIR: /data/temp
+      LOGS_DIR: /data/logs
+      CONFIG_DIR: /data/config
+      DB_HOST: ganymede-db
+      DB_PORT: "5432"
+      DB_USER: ganymede
+      DB_PASS: ${DB_PASSWORD}
+      DB_NAME: ganymede-prd
+      DB_SSL: disable
+      TWITCH_CLIENT_ID: ${TWITCH_CLIENT_ID}
+      TWITCH_CLIENT_SECRET: ${TWITCH_CLIENT_SECRET}
+      # A chat download uses about 1.9 GB of memory and a chat render about
+      # 500 MB, so run one of each at a time on a 2 GB server (upstream
+      # defaults are 3 and 2). Raise them on a bigger server.
+      MAX_CHAT_DOWNLOAD_EXECUTIONS: "1"
+      MAX_CHAT_RENDER_EXECUTIONS: "1"
+      SHOW_SSO_LOGIN_BUTTON: "false"
+      FORCE_SSO_AUTH: "false"
+      REQUIRE_LOGIN: "false"
+    volumes:
+      - ganymede-videos:/data/videos
+      - ganymede-temp:/data/temp
+      - ganymede-logs:/data/logs
+      - ganymede-config:/data/config
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://localhost:4000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # One-shot: on its first start Ganymede creates the account admin / ganymede.
+  # This waits for that account and, only while it still has that default
+  # password, sets it to the generated ADMIN_PASSWORD. A password changed later
+  # is left alone.
+  ganymede-admin-password:
+    image: postgres:17.11-alpine
+    restart: "no"
+    depends_on:
+      ganymede-db:
+        condition: service_healthy
+    environment:
+      PGHOST: ganymede-db
+      PGUSER: ganymede
+      PGDATABASE: ganymede-prd
+      PGPASSWORD: ${DB_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -eu
+        admin_count() {
+          psql -tA 2>/dev/null <<'SQL' || echo 0
+        SELECT count(*) FROM users WHERE username = 'admin';
+        SQL
+        }
+        table_exists() {
+          psql -tA 2>/dev/null <<'SQL' || echo f
+        SELECT to_regclass('public.users') IS NOT NULL;
+        SQL
+        }
+        waited=0
+        after_table=0
+        until [ "$$(admin_count)" = "1" ]; do
+          if [ "$$(table_exists)" = "t" ]; then after_table=$$((after_table + 2)); fi
+          if [ "$$after_table" -ge 60 ] || [ "$$waited" -ge 900 ]; then
+            echo "No admin account found; nothing to change"
+            exit 0
+          fi
+          sleep 2
+          waited=$$((waited + 2))
+        done
+        psql -v ON_ERROR_STOP=1 -v pw="$$ADMIN_PASSWORD" <<'SQL'
+        CREATE EXTENSION IF NOT EXISTS pgcrypto;
+        UPDATE users SET password = crypt(:'pw', gen_salt('bf', 12)), updated_at = now()
+          WHERE username = 'admin' AND password = crypt('ganymede', password);
+        SQL
+        echo "Admin password checked"
+
+  ganymede-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ganymede
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ganymede-prd
+    volumes:
+      - ganymede-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ganymede -d ganymede-prd"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ganymede-videos:
+  ganymede-temp:
+  ganymede-logs:
+  ganymede-config:
+  ganymede-db-data:
