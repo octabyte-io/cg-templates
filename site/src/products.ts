@@ -4866,6 +4866,14 @@ export const PRODUCTS: Product[] = [
     pick: 'pipedash',
   },
   {
+    id: 'datadog-continuous-profiler',
+    name: 'Datadog Continuous Profiler',
+    icon: 'datadog',
+    job: 'continuous profiling',
+    lede: 'Grafana Pyroscope is a free, open-source Datadog Continuous Profiler alternative: your services send it profiles all the time, and it shows which functions use the most CPU, memory and other resources over time, as flame graphs and tables, on your own server. Datadog charges for Continuous Profiler per profiled host, standalone or as part of APM Enterprise; self-hosted Pyroscope has no per-host fee, though it has no automated insights, and comparison and diff flame graphs need Grafana alongside it.',
+    pick: 'pyroscope',
+  },
+  {
     id: 'aws-appsync',
     name: 'AWS AppSync',
     job: 'managed GraphQL APIs',
@@ -4879,14 +4887,6 @@ export const PRODUCTS: Product[] = [
     job: 'site and app search',
     lede: 'Typesense is a free, open-source Algolia alternative: a fast search engine with typo tolerance, filters, facets, synonyms and vector search that you call over an API, and it works with Algolia’s InstantSearch widgets through an adapter. Algolia charges by search requests and records; self-hosted Typesense has no per-search or per-record fee, though it has no admin dashboard and keeps its whole index in memory.',
     pick: 'typesense',
-  },
-  {
-    id: 'elastic-cloud',
-    name: 'Elastic Cloud',
-    icon: 'elasticcloud',
-    job: 'hosted Elasticsearch search and log analytics',
-    lede: 'Manticore Search is a free, open-source Elastic Cloud alternative for full-text, vector and log search: a light search database you query with SQL or a JSON API, which accepts Elasticsearch-style bulk writes, so Logstash, Filebeat, Fluent Bit and Vector can send to it. Elastic Cloud is Elastic’s paid hosted Elasticsearch service; self-hosted Manticore has no usage bill and no paid edition, though it does not run Kibana 8 or other Elastic apps, and your app’s search queries need rewriting.',
-    pick: 'manticore-search',
   },
   {
     id: 'meilisearch-cloud',
@@ -4998,6 +4998,14 @@ export const PRODUCTS: Product[] = [
     job: 'log search and analysis',
     lede: 'OpenObserve is a free, open-source Splunk alternative for searching and alerting on logs: it collects logs, metrics and traces on your own server, lets you search them in SQL and turns any search into a chart, a dashboard or an alert. Splunk is priced by how much data you bring in or the computing your searches use, so costs climb as log volumes grow; self-hosted OpenObserve has no fee per gigabyte and accepts Splunk’s HTTP Event Collector format, though it uses SQL instead of SPL and has no Splunk apps or add-ons.',
     pick: 'openobserve',
+  },
+  {
+    id: 'elastic-cloud',
+    name: 'Elastic Cloud',
+    icon: 'elasticcloud',
+    job: 'log search and analytics',
+    lede: 'Quickwit is the free, open-source Elastic Cloud alternative we recommend for searching logs and traces: it accepts Elasticsearch’s bulk uploads and its most-used search requests, so many existing log senders and clients only need a new address, and it keeps its indexes on your own server. Elastic Cloud is billed by the resources you run or, on Serverless, by each gigabyte you send and keep; self-hosted Quickwit has no fee per gigabyte, though it has no Kibana, alerts or dashboards of its own, and CrateDB is there for teams who want SQL analytics with full-text search.',
+    pick: 'quickwit',
   },
   {
     id: 'liquibase',
