@@ -1,0 +1,49 @@
+name: FeatBit
+description: "FeatBit is a self-hosted, open-core feature flag platform: roll out features gradually, target users, run A/B tests and switch a feature off in seconds."
+version: "6.1.4"
+tags: ["feature flags", "launchdarkly alternative", "self-hosted feature flags", "feature toggles", "progressive delivery", "a/b testing", "open source feature flags"]
+links:
+  website: https://www.featbit.co
+  docs: https://docs.featbit.co
+  source: https://github.com/featbit/featbit
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # The console calls the API and the evaluation server straight from the browser.
+  API_URL: { value: "{{domains.api-server.url}}" }
+  # The address your apps' SDKs connect to; the console shows it in its SDK setup.
+  EVALUATION_URL: { value: "{{domains.evaluation-server.url}}" }
+  DB_PASSWORD: { generate: password }
+  # Signs the console's sign-in tokens. Changing it signs everyone out.
+  JWT_KEY: { generate: hex }
+  ADMIN_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: You sign in to FeatBit with this email. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      format: email
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+  path: /login
+# Three addresses, as in FeatBit's official setup: the console, its API, and the
+# evaluation server your apps' SDKs connect to.
+domains:
+  - { service: ui, port: 80 }
+  - { service: api-server, port: 5000 }
+  - { service: evaluation-server, port: 5100 }
+files:
+  - { path: v0.0.0.sql }
+  - { path: v5.0.4.sql }
+  - { path: v5.0.5.sql }
+  - { path: v5.1.0.sql }
+  - { path: v5.2.0.sql }
+  - { path: v5.2.1.sql }
+  - { path: v5.3.0.sql }
+  - { path: v5.3.2.sql }
+  - { path: v5.4.0.sql }
+  - { path: v5.4.1.sql }
+  - { path: v6.0.0.sql }
+  - { path: v6.1.0.sql }
+  - { path: zz-admin.sql }
