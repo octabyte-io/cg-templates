@@ -1,0 +1,214 @@
+# Safebucket, from the official "local full" setup at v0.9.3
+# (github.com/safebucket/safebucket, deployments/local/full): the app, PostgreSQL,
+# Valkey (cache), NATS JetStream (events) and RustFS (S3 file storage).
+# Changes from it: Mailpit (a test mail catcher) is replaced by your own email
+# server, Loki is dropped and activity is kept in the app's data volume, and
+# RustFS gets its own web address, because browsers upload and download files
+# straight to and from it with signed links; the files never pass through the app.
+services:
+  safebucket:
+    image: ghcr.io/safebucket/safebucket:0.9.3
+    restart: unless-stopped
+    depends_on:
+      safebucket-db:
+        condition: service_healthy
+      safebucket-valkey:
+        condition: service_healthy
+      safebucket-nats:
+        condition: service_started
+      safebucket-bucket-init:
+        condition: service_completed_successfully
+      safebucket-config:
+        condition: service_completed_successfully
+    environment:
+      GOGC: "50"
+      # The email settings, written by safebucket-config below.
+      CONFIG_FILE_PATH: /app/config/config.yaml
+      # Unused by Safebucket: it changes when the email settings change, so the
+      # app restarts and reads the new file.
+      EMAIL_SETTINGS: "${SMTP_HOST:-}|${SMTP_PORT:-587}|${SMTP_USER:-}|${SMTP_PASSWORD:-}|${SMTP_FROM:-}"
+      APP__LOG_LEVEL: info
+      APP__PROFILE: default
+      APP__PORT: "8080"
+      APP__API_URL: ${APP_URL}
+      APP__WEB_URL: ${APP_URL}
+      APP__ALLOWED_ORIGINS: ${APP_URL}
+      APP__TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      # Cloudgate serves the app over HTTPS, so cookies are marked secure.
+      APP__COOKIE_SECURE_FORCE: "true"
+      APP__TOKEN_SECRET: ${TOKEN_SECRET}
+      # Safebucket makes (or updates) this admin account on every start.
+      APP__ADMIN_EMAIL: ${ADMIN_EMAIL}
+      APP__ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      APP__TRASH_RETENTION_DAYS: "7"
+      APP__STATIC_FILES__ENABLED: "true"
+      APP__MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY}
+      APP__MFA_REQUIRED: "false"
+      APP__MAX_UPLOAD_SIZE: "53687091200"
+      STORAGE__TYPE: rustfs
+      STORAGE__RUSTFS__BUCKET_NAME: safebucket
+      STORAGE__RUSTFS__ENDPOINT: safebucket-s3:9000
+      STORAGE__RUSTFS__EXTERNAL_ENDPOINT: ${S3_URL}
+      STORAGE__RUSTFS__REGION: us-east-1
+      STORAGE__RUSTFS__ACCESS_KEY: ${S3_ACCESS_KEY}
+      STORAGE__RUSTFS__SECRET_KEY: ${S3_SECRET_KEY}
+      DATABASE__TYPE: postgres
+      DATABASE__POSTGRES__HOST: safebucket-db
+      DATABASE__POSTGRES__PORT: "5432"
+      DATABASE__POSTGRES__USER: safebucket
+      DATABASE__POSTGRES__PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE__POSTGRES__NAME: safebucket
+      DATABASE__POSTGRES__SSLMODE: disable
+      CACHE__TYPE: valkey
+      CACHE__VALKEY__HOSTS: safebucket-valkey:6379
+      CACHE__VALKEY__PASSWORD: ${VALKEY_PASSWORD}
+      EVENTS__TYPE: jetstream
+      EVENTS__JETSTREAM__HOST: safebucket-nats
+      EVENTS__JETSTREAM__PORT: "4222"
+      EVENTS__QUEUES__NOTIFICATIONS__NAME: safebucket-notifications
+      EVENTS__QUEUES__BUCKET_EVENTS__NAME: safebucket-bucket-events
+      EVENTS__QUEUES__OBJECT_DELETION__NAME: safebucket-object-deletion
+      ACTIVITY__TYPE: filesystem
+      ACTIVITY__FILESYSTEM__DIRECTORY: /app/data/activity
+      AUTH__PROVIDERS__KEYS: local
+      AUTH__PROVIDERS__LOCAL__NAME: local
+      AUTH__PROVIDERS__LOCAL__TYPE: local
+      AUTH__PROVIDERS__LOCAL__SHARING__ALLOWED: "true"
+    volumes:
+      - safebucket-data:/app/data
+      - safebucket-config:/app/config:ro
+
+  # Writes the app's email settings at each start: your email server when one
+  # was given, otherwise Safebucket's file notifier (emails are saved in the
+  # data volume instead of sent). Safebucket's image has no shell to decide this.
+  safebucket-config:
+    image: busybox:1.37.0
+    restart: "no"
+    environment:
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    volumes:
+      - safebucket-config:/config
+    command:
+      - sh
+      - -c
+      - |
+        q() { printf '"%s"' "$$(printf '%s' "$$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"; }
+        f=/config/config.yaml
+        if [ -n "$$SMTP_HOST" ]; then
+          tls=starttls; [ "$$SMTP_PORT" = 465 ] && tls=ssl
+          from="$${SMTP_FROM:-$$SMTP_USER}"
+          { echo "notifier:"; echo "  type: smtp"; echo "  smtp:"
+            echo "    host: $$(q "$$SMTP_HOST")"; echo "    port: $${SMTP_PORT:-587}"
+            echo "    username: $$(q "$$SMTP_USER")"; echo "    password: $$(q "$$SMTP_PASSWORD")"
+            echo "    sender: $$(q "$$from")"; echo "    tls_mode: $$tls"; } > "$$f.tmp"
+        else
+          { echo "notifier:"; echo "  type: filesystem"; echo "  filesystem:"
+            echo "    directory: /app/data/notifications"; } > "$$f.tmp"
+        fi
+        chown 65532:65532 "$$f.tmp" && chmod 600 "$$f.tmp" && mv "$$f.tmp" "$$f"
+
+  # RustFS, the S3-compatible store that keeps the files. Its own web address
+  # takes the signed uploads and downloads from browsers.
+  safebucket-s3:
+    image: rustfs/rustfs:1.0.1
+    restart: unless-stopped
+    depends_on:
+      - safebucket-nats
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY}
+      # Tells Safebucket (through NATS) when an upload or download finishes.
+      RUSTFS_NOTIFY_ENABLE: "true"
+      RUSTFS_NOTIFY_NATS_ENABLE_PRIMARY: "true"
+      RUSTFS_NOTIFY_NATS_ADDRESS_PRIMARY: safebucket-nats:4222
+      RUSTFS_NOTIFY_NATS_SUBJECT_PRIMARY: safebucket-bucket-events
+      RUSTFS_NOTIFY_NATS_QUEUE_DIR_PRIMARY: /data/.rustfs/events
+    volumes:
+      - safebucket-s3-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  # Makes the bucket, lets the app's address upload to it, and turns on the
+  # upload events, as in the official setup. Runs at each start; it is safe to repeat.
+  safebucket-bucket-init:
+    image: amazon/aws-cli:2.43.7
+    restart: "no"
+    depends_on:
+      safebucket-s3:
+        condition: service_healthy
+      safebucket-nats:
+        condition: service_started
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+      AWS_RETRY_MODE: standard
+      AWS_MAX_ATTEMPTS: "5"
+      AWS_REGION: us-east-1
+      BUCKET_NAME: safebucket
+      ENDPOINT_URL: http://safebucket-s3:9000
+      APP_URL: ${APP_URL}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        until aws s3api head-bucket --bucket "$$BUCKET_NAME" --endpoint-url "$$ENDPOINT_URL" 2>/dev/null; do
+          aws s3api create-bucket --bucket "$$BUCKET_NAME" --endpoint-url "$$ENDPOINT_URL" 2>/dev/null || sleep 2
+        done
+        aws s3api put-bucket-cors --bucket "$$BUCKET_NAME" --endpoint-url "$$ENDPOINT_URL" --cors-configuration '{"CORSRules":[{"AllowedHeaders":["*"],"AllowedMethods":["GET","PUT","POST","DELETE","HEAD"],"AllowedOrigins":["'"$$APP_URL"'"],"ExposeHeaders":["ETag"]}]}'
+        aws s3api put-bucket-notification-configuration --bucket "$$BUCKET_NAME" --endpoint-url "$$ENDPOINT_URL" --notification-configuration '{"QueueConfigurations":[{"QueueArn":"arn:rustfs:sqs:us-east-1:primary:nats","Events":["s3:ObjectCreated:*","s3:ObjectAccessed:*"]}]}'
+        echo "Bucket $$BUCKET_NAME is ready."
+
+  safebucket-db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    shm_size: 128mb
+    environment:
+      POSTGRES_USER: safebucket
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: safebucket
+    volumes:
+      # PostgreSQL 18 keeps its data in a versioned folder under this path.
+      - safebucket-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U safebucket -d safebucket"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  safebucket-valkey:
+    image: valkey/valkey:9.2.2-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--requirepass", "${VALKEY_PASSWORD}"]
+    volumes:
+      - safebucket-valkey-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli -a \"$$VALKEY_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+
+  safebucket-nats:
+    image: nats:2.14.10-alpine
+    restart: unless-stopped
+    command: ["-c", "/etc/nats/nats.conf"]
+    volumes:
+      - ../files/nats.conf:/etc/nats/nats.conf:ro
+      - safebucket-nats-data:/data
+
+volumes:
+  safebucket-data:
+  safebucket-config:
+  safebucket-s3-data:
+  safebucket-db-data:
+  safebucket-valkey-data:
+  safebucket-nats-data:

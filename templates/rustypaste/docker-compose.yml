@@ -1,0 +1,38 @@
+# Based on the official docker-compose.yml and Docker instructions in the
+# rustypaste repo (orhun/rustypaste, v0.18.2), using the published image
+# instead of a local build. The host port is left out; Cloudgate routes the
+# web address. The settings file comes from files/config.toml.
+services:
+  # Runs once before rustypaste: the image is built from scratch and runs as
+  # user 1000, so it can't create its upload folder in a new volume. This hands
+  # the volume to that user.
+  rustypaste-upload-init:
+    image: busybox:1.38.0
+    restart: "no"
+    command: ["chown", "-R", "1000:1000", "/upload"]
+    volumes:
+      - rustypaste-upload:/upload
+
+  rustypaste:
+    image: orhunp/rustypaste:0.18.2
+    restart: unless-stopped
+    depends_on:
+      rustypaste-upload-init:
+        condition: service_completed_successfully
+    environment:
+      RUST_LOG: info
+      # The address used in the links rustypaste returns after an upload.
+      SERVER__URL: ${APP_URL}
+      # Every upload must send this token: -H "Authorization: <token>".
+      AUTH_TOKEN: ${AUTH_TOKEN}
+      # Deleting a file (curl -X DELETE) needs this token.
+      DELETE_TOKEN: ${DELETE_TOKEN}
+    volumes:
+      - ../files/config.toml:/app/config.toml:ro
+      # Uploaded files, short links and one-shot files.
+      - rustypaste-upload:/app/upload
+    # No healthcheck: the image is built from scratch and has no shell, curl
+    # or wget to run one with.
+
+volumes:
+  rustypaste-upload:

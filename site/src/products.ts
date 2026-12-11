@@ -3779,6 +3779,21 @@ export const PRODUCTS: Product[] = [
     pick: 'omeka-s',
   },
   {
+    id: 'digital-commons',
+    name: 'Digital Commons',
+    job: 'an institutional repository',
+    lede: 'DSpace is the free, open-source Digital Commons alternative we recommend: a repository where your institution publishes and preserves its papers, theses and data, with deposit and review steps, full-text search, OAI-PMH, pages built for Google Scholar, and a permanent address for every item. Digital Commons, from Elsevier, is a hosted subscription that includes hosting, support and journal publishing; DSpace has no subscription, but you run, update and back up its server yourself.',
+    pick: 'dspace',
+  },
+  {
+    id: 'figshare',
+    name: 'Figshare',
+    icon: 'figshare',
+    job: 'a research data repository',
+    lede: 'DSpace is a free, open-source Figshare for Institutions alternative: one repository for your institution’s datasets, papers and theses, with deposit and review steps, access control down to single files, embargoes, full-text search and OAI-PMH. Figshare for Institutions is a hosted service from Digital Science, paid for by an annual licence, with DOIs for every item out of the box; DSpace has no licence fee, but you run its server and set up DOI registration yourself.',
+    pick: 'dspace',
+  },
+  {
     id: 'postdicom',
     name: 'PostDICOM',
     job: 'storing and viewing medical images',
@@ -4164,6 +4179,20 @@ export const PRODUCTS: Product[] = [
     job: 'private, ad-free web search',
     lede: 'SearXNG is a free, open-source Kagi alternative for private web search: it sends each search to many engines at once, merges the results, and keeps no account, profile or search history. Kagi is a paid subscription with its own ranking and AI tools; self-hosted SearXNG has no search limit and costs only your server, though its results are only as good as the engines it asks and it has no AI answers.',
     pick: 'searxng',
+  },
+  {
+    id: 'dtsearch',
+    name: 'dtSearch',
+    job: 'searching inside documents',
+    lede: 'sist2 is a free, open-source dtSearch alternative for searching the text inside every file on a server or shared drive from a browser: PDFs, Office documents, e-books, archives and, with OCR, scanned pages and images. dtSearch is commercial software licensed per user, mostly for Windows, that also searches email; sist2 has no licence fee and nothing to install on each computer, but it is in early development and has no user accounts.',
+    pick: 'sist2',
+  },
+  {
+    id: 'copernic-desktop-search',
+    name: 'Copernic Desktop Search',
+    job: 'searching inside your files',
+    lede: 'sist2 is a free, open-source Copernic Desktop Search alternative for finding the words inside your files: it indexes a server or shared drive and lets everyone search PDFs, Office documents, e-books, archives and, with OCR, scanned pages from a browser. Copernic is a Windows program sold by yearly subscription that searches one PC, its email and cloud drives; sist2 searches shared files rather than email, and is in early development.',
+    pick: 'sist2',
   },
   {
     id: 'attio',
