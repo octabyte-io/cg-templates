@@ -1,0 +1,95 @@
+# From the official docker-compose setup in the README (sist2app/sist2
+# v4.2.3), with the published image pinned. The host ports and host folders
+# are left out: data lives in named volumes, and the files to index are
+# uploaded with FileBrowser Quantum.
+services:
+  # sist2 has no accounts or sign-in, and its README warns never to expose
+  # sist2-admin publicly. This proxy asks for the username "admin" and the
+  # generated password before sist2-admin and the search page.
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    # Caddy needs a bcrypt hash of the password; make it at each start.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - export BASIC_AUTH_HASH="$$(caddy hash-password --plaintext "$$ADMIN_PASSWORD")" && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ../files/Caddyfile.txt:/etc/caddy/Caddyfile:ro
+    depends_on:
+      sist2-admin:
+        condition: service_healthy
+
+  sist2-admin:
+    # One image holds the sist2 binary and sist2-admin, the web app that runs
+    # scan jobs and starts the search page ("frontends") on port 4090.
+    image: sist2app/sist2:4.2.3
+    restart: unless-stopped
+    entrypoint: node
+    command:
+      - /root/sist2-admin/server/main.js
+    volumes:
+      # sist2-admin's settings, job logs and the scanned indexes.
+      - sist2-admin-data:/sist2-admin/
+      # The files to index, shared with FileBrowser Quantum below. In a job,
+      # scan /host (or a folder inside it). sist2 only reads it.
+      - sist2-files:/host:ro
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      # The image is Ubuntu-based and has curl.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  elasticsearch:
+    # The search engine sist2-admin uses by default, at
+    # http://elasticsearch:9200 (its "default-elasticsearch" search backend).
+    # A "default-sqlite" backend is there too and needs no extra memory.
+    image: elasticsearch:7.17.9
+    restart: unless-stopped
+    environment:
+      - "discovery.type=single-node"
+      - "ES_JAVA_OPTS=-Xms2g -Xmx2g"
+    volumes:
+      - sist2-es-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://127.0.0.1:9200/_cluster/health?wait_for_status=yellow&timeout=5s' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+  # FileBrowser Quantum: upload documents, ebooks, photos and media from the
+  # browser at its own address, into the same volume sist2 scans. Its default
+  # settings serve /srv with password sign-in and sign-ups off.
+  # FILEBROWSER_ADMIN_PASSWORD sets the password of the user "admin" (created
+  # on first start, and set back to this value on every start). Runs as root
+  # so it can write to the shared volume, which the images create owned by root.
+  filebrowser:
+    image: gtstef/filebrowser:2.0.2-stable-slim
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      FILEBROWSER_ADMIN_PASSWORD: ${FILEBROWSER_ADMIN_PASSWORD}
+    volumes:
+      - sist2-files:/srv
+      # Its database and settings.
+      - filebrowser-data:/home/filebrowser/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  sist2-admin-data:
+  sist2-files:
+  sist2-es-data:
+  filebrowser-data:
