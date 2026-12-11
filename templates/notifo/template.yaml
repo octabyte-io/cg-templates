@@ -1,0 +1,20 @@
+name: Notifo
+description: "Notifo is a light, self-hosted notification service: one API sends email, SMS, push and in-app notifications, and each user picks their channels."
+version: "1.3.0"
+tags: [notification service, notification api, knock alternative, courier alternative, push notifications, in-app notifications]
+links:
+  website: https://notifo.io
+  docs: https://github.com/notifo-io/notifo#readme
+  source: https://github.com/notifo-io/notifo
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  NOTIFO_URL: { value: "{{domains.notifo.url}}" }
+  MONGO_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /account/setup
+    note: "Create the admin account; the first person to open Notifo makes it."
+domains:
+  - { service: notifo, port: 5000 }

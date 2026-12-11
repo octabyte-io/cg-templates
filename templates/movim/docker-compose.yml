@@ -1,0 +1,49 @@
+# From the compose.yaml of the Movim container image that the Movim README
+# points to (github.com/delonium/movim-container), in production mode: nginx
+# listens on port 80 and proxies the WebSocket daemon under /ws/.
+services:
+  movim:
+    image: ghcr.io/delonium/movim-container:v0.35.5
+    restart: unless-stopped
+    depends_on:
+      movim-db:
+        condition: service_healthy
+    environment:
+      DB_HOST: movim-db
+      DB_PORT: 5432
+      DB_DATABASE: movim
+      DB_USERNAME: movim
+      DB_PASSWORD: ${DB_PASSWORD}
+      DAEMON_URL: ${DAEMON_URL}
+    volumes:
+      - movim-cache:/var/www/movim/cache
+      - movim-log:/var/www/movim/log
+      - movim-public-cache:/var/www/movim/public/cache
+      - movim-images:/var/www/movim/public/images
+      - movim-emojis:/var/www/movim/public/emojis
+      - movim-picture-cache:/var/cache/picture_proxy
+      - ../files/production.conf:/etc/nginx/snippets/production.conf:ro
+
+  movim-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: movim
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: movim
+    volumes:
+      - movim-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U movim -d movim"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  movim-cache:
+  movim-log:
+  movim-public-cache:
+  movim-images:
+  movim-emojis:
+  movim-picture-cache:
+  movim-db-data:

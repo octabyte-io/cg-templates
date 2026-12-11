@@ -1,0 +1,18 @@
+name: Movim
+description: "Movim is a self-hosted web client for XMPP: private chats, group rooms, encrypted messages and a social news feed in your browser."
+version: "0.35.5"
+tags: [xmpp web client, jabber client, whatsapp alternative, encrypted chat, group chat, decentralized social network]
+links:
+  website: https://movim.eu
+  docs: https://github.com/movim/movim/wiki
+  source: https://github.com/movim/movim
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  DAEMON_URL: { value: "{{domains.movim.url}}/" }
+  DB_PASSWORD: { generate: password }
+domains:
+  - { service: movim, port: 80 }
+files:
+  - { path: production.conf }

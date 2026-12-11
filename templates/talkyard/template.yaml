@@ -1,0 +1,59 @@
+name: Talkyard
+description: "Talkyard is self-hosted community forum software: Q&A with accepted answers, idea voting, simple chat and blog comments on your own domain."
+version: "v1.2026.007-5a7a3ef0a"
+tags: [community forum, q&a forum, stack overflow for teams alternative, disqus alternative, blog comments, idea voting]
+links:
+  website: https://www.talkyard.io
+  docs: https://github.com/debiki/talkyard-prod-one
+  source: https://github.com/debiki/talkyard
+cloudgate: "0.3.11"
+compose: app
+# Seven containers: Talkyard's app server (Java), its Nginx, the server-side renderer, Postgres,
+# Redis, Elasticsearch and an egress proxy. Upstream's minimum is 2 GB, but with its 2 GB memory
+# settings (used here) the containers take about 1.9 GB when idle, so 4 GB leaves headroom.
+size: large
+inputs:
+  TALKYARD_HOSTNAME: { value: "{{domains.web.host}}" }
+  PLAY_SECRET_KEY: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The person who signs up with this email address becomes the forum's owner and admin.
+      format: email
+  SMTP_HOST:
+    ask:
+      label: Email server (SMTP host)
+      description: Optional. Lets Talkyard send email verification and notification emails, for example smtp.resend.com. You can add it later.
+      required: false
+  SMTP_PORT:
+    ask:
+      label: Email server port
+      description: Talkyard connects with STARTTLS; 587 works with most email services.
+      default: "587"
+      format: number
+      required: false
+  SMTP_USER:
+    ask:
+      label: Email server username
+      required: false
+  SMTP_PASSWORD:
+    ask:
+      label: Email server password
+      secret: true
+      required: false
+  SMTP_FROM:
+    ask:
+      label: Send emails from
+      description: The address Talkyard's emails come from, for example forum@example.com.
+      format: email
+      required: false
+signIn:
+  firstVisit:
+    path: /
+    note: "Click Continue and sign up with the admin email you entered at setup; that account becomes the forum's owner."
+domains:
+  - { service: web, port: 80 }
+files:
+  - { path: play-framework.conf }
+  - { path: talkyard-servers.conf }
