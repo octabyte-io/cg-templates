@@ -1,0 +1,25 @@
+services:
+  olivetin:
+    image: jamesread/olivetin:3000.24.1
+    restart: unless-stopped
+    # Hashes the admin password, copies files/config.yaml into the volume and
+    # starts OliveTin (files/olivetin-start.sh.txt). Actions run inside this
+    # container; it has no access to the server or the Docker socket.
+    entrypoint: ["bash", "/cloudgate/olivetin-start.sh"]
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      # The olivetin user's home: sign-in sessions, the copied config
+      # (config/) and any SSH keys your actions use (.ssh/).
+      - olivetin-home:/home/olivetin
+      - ../files/config.yaml:/cloudgate/config.yaml:ro
+      - ../files/olivetin-start.sh.txt:/cloudgate/olivetin-start.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:1337/readyz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  olivetin-home:

@@ -1,0 +1,24 @@
+name: Sun-Panel
+description: "Sun-Panel is a self-hosted start page and homelab dashboard: a card for every app, live server status, and home or internet links."
+version: "2.0.2"
+tags:
+  - start.me alternative
+  - homelab dashboard
+  - start page
+  - browser homepage
+  - nas dashboard
+  - self-hosted dashboard
+links:
+  website: https://sun-panel.top
+  docs: https://doc.sun-panel.top
+  source: https://github.com/hslr-s/sun-panel
+cloudgate: "0.3.11"
+compose: app
+# A single Go binary with a built-in SQLite database.
+size: xsmall
+signIn:
+  firstVisit:
+    path: /
+    note: "Sign in as admin@sun.cc with the password 12345678, then change both in your account settings."
+domains:
+  - { service: sun-panel, port: 3002 }

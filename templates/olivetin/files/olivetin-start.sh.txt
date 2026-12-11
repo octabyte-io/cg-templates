@@ -1,0 +1,53 @@
+#!/bin/bash
+# Starts OliveTin for Cloudgate.
+#
+# OliveTin's local users need an Argon2id password hash, not the password
+# itself. This script makes that hash from ADMIN_PASSWORD with OliveTin's own
+# hash API, on a throwaway instance that listens only inside the container,
+# then starts OliveTin with /cloudgate/config.yaml (files/config.yaml), which
+# reads the hash from OLIVETIN_ADMIN_PASSWORD_HASH.
+set -euo pipefail
+
+if [ -z "${ADMIN_PASSWORD:-}" ]; then
+  echo "ADMIN_PASSWORD is not set; refusing to start without a sign-in password." >&2
+  exit 1
+fi
+
+boot="$(mktemp -d)"
+cat > "$boot/config.yaml" <<'CFG'
+listenAddressSingleHTTPFrontend: 127.0.0.1:1338
+logLevel: WARN
+authRequireGuestsToLogin: true
+actions: []
+CFG
+
+/usr/bin/OliveTin -configdir "$boot" > "$boot/olivetin.log" 2>&1 &
+boot_pid=$!
+
+for _ in $(seq 1 60); do
+  curl -fsS http://127.0.0.1:1338/readyz > /dev/null 2>&1 && break
+  sleep 1
+done
+
+hash="$(jq -n --arg p "$ADMIN_PASSWORD" '{password: $p}' \
+  | curl -fsS -H 'Content-Type: application/json' --data-binary @- \
+      http://127.0.0.1:1338/api/PasswordHash \
+  | jq -r '.hash')"
+
+kill "$boot_pid" 2> /dev/null || true
+wait "$boot_pid" 2> /dev/null || true
+rm -rf "$boot"
+
+case "$hash" in
+  '$argon2id$'*) ;;
+  *) echo "Could not hash ADMIN_PASSWORD." >&2; exit 1 ;;
+esac
+
+export OLIVETIN_ADMIN_PASSWORD_HASH="$hash"
+unset ADMIN_PASSWORD
+
+# The image's /config belongs to root, so OliveTin runs from a folder in the
+# olivetin user's home (a volume), where it also keeps its sign-in sessions.
+mkdir -p "$HOME/config"
+cp /cloudgate/config.yaml "$HOME/config/config.yaml"
+exec /usr/bin/OliveTin -configdir "$HOME/config"
