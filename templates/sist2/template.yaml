@@ -1,0 +1,32 @@
+name: sist2
+description: "Self-hosted sist2 is a free file search engine: it indexes the documents, e-books, scans and media on your server and finds the words inside them."
+version: "4.2.3"
+tags: [file search, dtsearch alternative, document search engine, full text search, self-hosted search, ocr search, file indexer]
+links:
+  website: https://sist2.shyy.io/
+  docs: https://github.com/sist2app/sist2/blob/master/docs/USAGE.md
+  source: https://github.com/sist2app/sist2
+cloudgate: "0.3.11"
+compose: app
+# Elasticsearch, the search engine sist2 uses by default, is given 2 GB of
+# memory in the official setup.
+size: large
+inputs:
+  # The password the sign-in prompt in front of sist2-admin and the search
+  # page asks for (username: admin). sist2 has no sign-in of its own.
+  ADMIN_PASSWORD: { generate: password }
+  # The password of FileBrowser Quantum's user "admin", used to upload the
+  # files sist2 indexes at the third address.
+  FILEBROWSER_ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  # sist2-admin, where you set up scan jobs and start the search page.
+  - { service: proxy, port: 80 }
+  # The search page (the "default" frontend), once it's started in sist2-admin.
+  - { service: proxy, port: 4090 }
+  # FileBrowser Quantum, to upload the files sist2 indexes.
+  - { service: filebrowser, port: 80 }
+files:
+  - { path: Caddyfile.txt }

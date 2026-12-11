@@ -1,0 +1,71 @@
+name: Safebucket
+description: "Self-hosted Safebucket is open-source file sharing for teams: shared buckets with roles, share links with passwords and expiry, and an activity log."
+version: "0.9.3"
+tags: [file sharing, self-hosted file sharing, wetransfer alternative, sharefile alternative, secure file transfer, client file portal, box alternative]
+links:
+  website: https://docs.safebucket.io
+  docs: https://docs.safebucket.io
+  source: https://github.com/safebucket/safebucket
+cloudgate: "0.3.11"
+compose: app
+# The app, PostgreSQL, Valkey, NATS and RustFS (S3 file storage).
+size: medium
+inputs:
+  APP_URL: { value: "{{domains.safebucket.url}}" }
+  # The file store's own address: browsers upload and download files straight
+  # to and from it with links the app signs.
+  S3_URL: { value: "{{domains.safebucket-s3.url}}" }
+  # Signs sign-in tokens. Changing it signs everyone out.
+  TOKEN_SECRET: { generate: hex }
+  # Encrypts two-factor secrets; Safebucket needs exactly 32 characters, the
+  # length of a generated password. Never change it afterwards.
+  MFA_ENCRYPTION_KEY: { generate: password }
+  POSTGRES_PASSWORD: { generate: password }
+  VALKEY_PASSWORD: { generate: password }
+  S3_ACCESS_KEY: { generate: password }
+  S3_SECRET_KEY: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: You sign in with this email. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      format: email
+  # Safebucket resets the admin's password to this value at every start.
+  ADMIN_PASSWORD: { generate: password }
+  SMTP_HOST:
+    ask:
+      label: Email server (SMTP host)
+      description: Optional. Lets Safebucket email invitations, share alerts and password resets, for example smtp.resend.com. You can add it later on the app's variables page.
+      required: false
+  SMTP_PORT:
+    ask:
+      label: Email server port
+      description: 587 works with most email services; 465 uses SSL.
+      default: "587"
+      format: number
+      required: false
+  SMTP_USER:
+    ask:
+      label: Email server username
+      required: false
+  SMTP_PASSWORD:
+    ask:
+      label: Email server password
+      secret: true
+      required: false
+  SMTP_FROM:
+    ask:
+      label: Sender email
+      description: The address emails come from, such as files@yourdomain.com. Leave empty to use the username.
+      format: email
+      required: false
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+  path: /
+# Two addresses: the app (web app and API) and RustFS, which browsers upload
+# files to and download them from directly.
+domains:
+  - { service: safebucket, port: 8080 }
+  - { service: safebucket-s3, port: 9000 }
+files:
+  - { path: nats.conf }
