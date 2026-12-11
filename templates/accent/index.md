@@ -51,7 +51,7 @@ faq:
     a: "Back up Accent's one database volume (accent-db-data), which holds your projects, strings, comments and history, and keep a copy of two variables: MACHINE_TRANSLATIONS_VAULT_KEY, which unlocks the machine translation keys saved in Accent, and ADMIN_PASSWORD, the password your browser asks for before Accent opens. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([how backups work](/guides/backup-and-restore/), [user guide](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back."
 screenshots:
   - src: screenshots/dashboard.webp
-    alt: "The Accent dashboard for a bakery website project, showing 68.52 % of 54 strings reviewed, English at 100 %, French at 88.89 % and Spanish at 16.67 %, Sync, Add translations and Export buttons, and a list of the latest activities"
+    alt: "The Accent dashboard for a bakery website project, showing 68.52 % of 54 strings reviewed, English at 100 %, French at 88.89% and Spanish at 16.67 %, Sync, Add translations and Export buttons, and a list of the latest activities"
     caption: "The project dashboard: how much of each language is reviewed, and what changed last."
   - src: screenshots/strings.webp
     alt: "The Accent list of French strings for the bakery website, each key such as menu.breads or footer.hours with its French text, one tagged In Review, To Translate and 2 Comments"
@@ -66,7 +66,7 @@ screenshots:
 
 Accent is an open-source, self-hosted translation management tool, a free alternative to Lokalise, Crowdin and Phrase for teams that translate an app or website. Your developers send the app's translation files to Accent, translators and reviewers work on the text in a simple web interface, and the finished files go back into the app.
 
-Every translation waits for review, and when someone changes the original wording, Accent flags the translations that need another look. A bakery with an ordering website, for example, can have a French-speaking employee review the new menu labels and checkout text before they go live, ask questions in a comment on each string, and see at a glance that French is 89 % done while Spanish has barely started.
+Every translation waits for review, and when someone changes the original wording, Accent flags the translations that need another look. A bakery with an ordering website, for example, can have a French-speaking employee review the new menu labels and checkout text before they go live, ask questions in a comment on each string, and see at a glance that French is 89% done while Spanish has barely started.
 
 Accent works with the file formats most apps already use, including JSON, gettext, Android, iOS and Rails files, and can call Google Translate, DeepL or OpenAI with your own keys. Your developers connect it with a command-line tool or a GitHub Actions workflow. There is no phone app; it runs in any browser, in light or dark mode.
 
