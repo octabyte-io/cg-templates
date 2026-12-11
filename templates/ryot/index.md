@@ -1,7 +1,7 @@
 ---
 tagline: Track the shows, books, games and workouts you love in one app.
 category: media
-alternativeTo: [trakt, goodreads, strong, hevy]
+alternativeTo: [trakt, goodreads, storygraph, strong, hevy]
 ease: some-setup
 easeNote: To search movies, shows and video games, add a free TMDB token and a free Twitch app key; books, podcasts and workouts work right away.
 license: GPL-3.0-only

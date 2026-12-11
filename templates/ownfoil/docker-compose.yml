@@ -1,0 +1,22 @@
+services:
+  ownfoil:
+    image: a1ex4/ownfoil:2.5.0
+    restart: unless-stopped
+    environment:
+      # Create (or reset) the admin account at every start, so the shop is
+      # never open without a sign-in. Until an admin exists, Ownfoil turns
+      # authentication off and anyone who reaches it could change its settings.
+      USER_ADMIN_NAME: admin
+      USER_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      # Settings, users and the database. Back this one up.
+      - ownfoil-config:/app/config
+      # The cached title database, downloaded on first start.
+      - ownfoil-data:/app/data
+      # The game library. Add /games under Library > Paths in the web UI.
+      - ownfoil-games:/games
+
+volumes:
+  ownfoil-config:
+  ownfoil-data:
+  ownfoil-games:

@@ -1,0 +1,67 @@
+services:
+  # Photofield has no accounts or sign-in (its README lists this under
+  # Limitations), so anyone with the address could browse the photos. This
+  # proxy asks for the username "admin" and the generated password first.
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    # Caddy needs a bcrypt hash of the password; make it at each start.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - export BASIC_AUTH_HASH="$$(caddy hash-password --plaintext "$$ADMIN_PASSWORD")" && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ../files/Caddyfile.txt:/etc/caddy/Caddyfile:ro
+    depends_on:
+      photofield:
+        condition: service_healthy
+
+  # The official image, as in the README's Docker instructions.
+  photofield:
+    image: ghcr.io/smilyorg/photofield:v0.25.1
+    restart: unless-stopped
+    volumes:
+      # Its cache databases (thumbnails, metadata, index).
+      - photofield-data:/app/data
+      - ../files/configuration.yaml:/app/data/configuration.yaml:ro
+      # The photo library, shared with FileBrowser Quantum below. Photofield
+      # only reads it and never changes the files.
+      - photofield-photos:/app/photos:ro
+    healthcheck:
+      # Alpine image, so busybox wget is there. /api/health is Photofield's own.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
+
+  # FileBrowser Quantum: Photofield has no upload of its own (it shows the
+  # photos in folders on the server), so this uploads photos and videos from
+  # the browser at its own address, into the same volume Photofield reads.
+  # Its default settings serve /srv with password sign-in and sign-ups off.
+  # FILEBROWSER_ADMIN_PASSWORD sets the password of the user "admin" (created on
+  # first start, and set back to this value on every start). Runs as root so it
+  # can write to the shared volume, which the images create owned by root.
+  filebrowser:
+    image: gtstef/filebrowser:2.0.2-stable-slim
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      FILEBROWSER_ADMIN_PASSWORD: ${FILEBROWSER_ADMIN_PASSWORD}
+    volumes:
+      - photofield-photos:/srv
+      # Its database and settings.
+      - filebrowser-data:/home/filebrowser/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  photofield-data:
+  photofield-photos:
+  filebrowser-data:
