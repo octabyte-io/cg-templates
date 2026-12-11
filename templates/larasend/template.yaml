@@ -1,0 +1,22 @@
+name: Larasend
+description: "Larasend is a self-hosted transactional email platform for Laravel apps: an email API, activity log, bounce tracking and API keys on your own Amazon SES."
+version: "0.1.0"
+tags: [transactional email, resend alternative, postmark alternative, laravel email, amazon ses dashboard, email api]
+links:
+  website: https://github.com/savvyagents/larasend
+  docs: https://github.com/savvyagents/larasend#readme
+  source: https://github.com/savvyagents/larasend
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  APP_URL: { value: "{{domains.larasend.url}}" }
+  # Laravel's APP_KEY (32 random bytes, base64); the compose file adds the "base64:" prefix.
+  APP_KEY: { generate: base64 }
+  DB_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /register
+    note: "Create the owner account on the first visit; sign-up closes once that account exists. Then follow onboarding to connect Amazon SES."
+domains:
+  - { service: larasend, port: 8080 }
