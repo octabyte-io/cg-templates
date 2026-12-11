@@ -1,0 +1,22 @@
+name: GO Feature Flag
+description: "GO Feature Flag is a self-hosted, open-source feature flag server: switch features on or off and roll them out gradually, with flags kept in one file."
+version: "v1.59.1"
+tags: ["feature flags", "launchdarkly alternative", "openfeature", "feature toggles", "progressive rollout", "a/b testing", "feature flags as code"]
+links:
+  website: https://gofeatureflag.org
+  docs: https://gofeatureflag.org/docs/relay-proxy/getting_started
+  source: https://github.com/thomaspoignant/go-feature-flag
+cloudgate: "0.3.11"
+compose: app
+# A single Go binary; it uses a few tens of MB of memory with a small flags file.
+size: xsmall
+inputs:
+  # Your apps and their OpenFeature providers send it in the X-API-Key header to evaluate flags.
+  API_KEY: { generate: hex }
+  # For the admin endpoints (/admin/v1/*), e.g. to reload the flags at once.
+  ADMIN_API_KEY: { generate: hex }
+domains:
+  - { service: go-feature-flag, port: 1031 }
+files:
+  - { path: goff-proxy.yaml }
+  - { path: flags.goff.yaml }
