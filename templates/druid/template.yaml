@@ -1,0 +1,20 @@
+name: Apache Druid
+description: "Self-hosted Apache Druid: an open-source real-time analytics database for sub-second SQL and live dashboards on streaming and historical event data."
+version: "39.0.0"
+tags: [real-time analytics database, snowflake alternative, open source olap database, clickhouse alternative, kafka analytics, sql analytics, druid web console]
+links:
+  website: https://druid.apache.org
+  docs: https://druid.apache.org/docs/latest/design/
+  source: https://github.com/apache/druid
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  DB_PASSWORD: { generate: password }
+  ADMIN_PASSWORD: { generate: password }
+  INTERNAL_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: druid-router, port: 8888 }

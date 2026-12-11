@@ -1,0 +1,32 @@
+name: Semaphore UI
+description: "Self-hosted Semaphore UI runs Ansible playbooks, Terraform, OpenTofu and scripts from a web page, with schedules, logs and access control, like Ansible Tower."
+version: "2.20.24"
+tags: [ansible web ui, ansible tower alternative, awx alternative, terraform ui, infrastructure automation, devops]
+links:
+  website: https://semaphoreui.com
+  docs: https://docs.semaphoreui.com
+  source: https://github.com/semaphoreui/semaphore
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  WEB_ROOT: { value: "{{domains.semaphore.url}}" }
+  DB_PASSWORD: { generate: password }
+  ACCESS_KEY_ENCRYPTION: { generate: base64 }
+  ADMIN_USER:
+    ask:
+      label: Admin username
+      description: The name you sign in with. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      default: admin
+      pattern: "[a-z][a-z0-9_-]{2,31}"
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The email address of the admin account.
+      format: email
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: ADMIN_USER
+  password: ADMIN_PASSWORD
+domains:
+  - { service: semaphore, port: 3000 }

@@ -1,0 +1,34 @@
+name: Ganymede
+description: "Ganymede is a self-hosted Twitch VOD archiver: it saves past broadcasts, clips and live streams with their chat, and replays the chat beside each video."
+version: "5.1.0"
+tags: [twitch vod archiver, self-hosted twitch archive, record twitch live streams, twitch chat replay, download twitch vods with chat, 4k video downloader alternative]
+links:
+  website: https://github.com/Zibbp/ganymede
+  docs: https://github.com/Zibbp/ganymede/wiki
+  source: https://github.com/Zibbp/ganymede
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  DB_PASSWORD: { generate: password }
+  ADMIN_PASSWORD: { generate: password }
+  TWITCH_CLIENT_ID:
+    ask:
+      label: Twitch client ID
+      description: From a Twitch application you register at dev.twitch.tv/console/apps (any name; the redirect URL can be http://localhost). Ganymede uses it to look up channels and videos.
+  TWITCH_CLIENT_SECRET:
+    ask:
+      label: Twitch client secret
+      description: The secret of the same Twitch application, made with "New Secret" on its page.
+      secret: true
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: Used for archive dates and scheduled checks, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: ganymede, port: 4000 }

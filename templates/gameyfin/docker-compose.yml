@@ -1,0 +1,20 @@
+services:
+  gameyfin:
+    image: ghcr.io/gameyfin/gameyfin:2.8.2
+    restart: unless-stopped
+    environment:
+      # Encrypts sensitive settings. Keep it: a new key cannot decrypt them.
+      APP_KEY: ${APP_KEY}
+      # Used in notification emails and the first-run log line.
+      APP_URL: ${APP_URL}
+    volumes:
+      # The embedded H2 database, settings, images, plugins, logs and backups.
+      - gameyfin-data:/opt/gameyfin
+      # The game library. In Administration > Games, add a library that points
+      # at /games (or a folder inside it).
+      - gameyfin-games:/games
+    # The image has neither curl nor wget, so there is no app healthcheck.
+
+volumes:
+  gameyfin-data:
+  gameyfin-games:

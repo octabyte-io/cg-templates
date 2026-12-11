@@ -1,0 +1,45 @@
+services:
+  kapowarr:
+    image: mrcas/kapowarr:v1.3.2
+    restart: unless-stopped
+    depends_on:
+      kapowarr-setup:
+        condition: service_completed_successfully
+    environment:
+      PUID: 0
+      PGID: 0
+      TZ: Etc/UTC
+    volumes:
+      # Kapowarr's database (settings, library and queue).
+      - kapowarr-db:/app/db
+      # Where downloads land before Kapowarr moves and renames them.
+      - kapowarr-downloads:/app/temp_downloads
+      # The comic library: the root folder at the path Kapowarr's docs use.
+      - kapowarr-comics:/comics
+    healthcheck:
+      # The image is python:slim, which has neither curl nor wget.
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5656/api/public', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # Runs once at each start, before Kapowarr (files/kapowarr-setup.py.txt).
+  # On the first start it turns on Kapowarr's login for "admin" with the
+  # generated password and adds /comics as a root folder; without it Kapowarr
+  # opens to anyone. Later starts change nothing.
+  kapowarr-setup:
+    image: mrcas/kapowarr:v1.3.2
+    restart: "no"
+    entrypoint: ["python3", "/kapowarr-setup.py"]
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - kapowarr-db:/app/db
+      - kapowarr-comics:/comics
+      - ../files/kapowarr-setup.py.txt:/kapowarr-setup.py:ro
+
+volumes:
+  kapowarr-db:
+  kapowarr-downloads:
+  kapowarr-comics:

@@ -1,0 +1,34 @@
+name: bewCloud
+description: "bewCloud is a simple self-hosted cloud for files, notes, photos, calendars, contacts, news feeds and budgets: a lighter alternative to Nextcloud."
+version: "v4.25.0"
+tags: [google drive alternative, dropbox alternative, nextcloud alternative, personal cloud, self-hosted cloud storage, caldav carddav, webdav]
+links:
+  website: https://bewcloud.com
+  docs: https://github.com/bewcloud/bewcloud#readme
+  source: https://github.com/bewcloud/bewcloud
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The app's address; sign-in cookies are set for it.
+  APP_URL: { value: "{{domains.bewcloud.url}}" }
+  POSTGRES_PASSWORD: { generate: password }
+  # Signs the sign-in sessions. Changing it signs everyone out.
+  JWT_SECRET: { generate: hex }
+  # Mixed into stored passwords. Never change it: existing passwords stop working.
+  PASSWORD_SALT: { generate: hex }
+  # Encrypt the two-factor (TOTP) secrets. Never change them after setup.
+  MFA_KEY: { generate: hex }
+  MFA_SALT: { generate: hex }
+  # The first account always can sign up and becomes the admin. Set this to
+  # true on the variables page to let other people create accounts.
+  ALLOW_SIGNUPS: { value: "false" }
+signIn:
+  firstVisit:
+    path: /signup
+    note: "Sign up to create your account; the first account becomes the admin. Other sign-ups stay closed until you set ALLOW_SIGNUPS to true."
+domains:
+  - { service: bewcloud, port: 8000 }
+files:
+  - { path: bewcloud.config.js }
+  - { path: radicale.conf }

@@ -1,0 +1,65 @@
+name: Probo
+description: "Self-hosted Probo is open-source compliance software for SOC 2, ISO 27001, HIPAA and GDPR, with controls, policies, risks, vendors and a trust center."
+version: "v0.372.0"
+tags:
+  - vanta alternative
+  - drata alternative
+  - secureframe alternative
+  - soc 2 compliance software
+  - iso 27001 software
+  - open source grc
+  - trust center
+links:
+  website: https://www.probo.com
+  docs: https://www.probo.com/docs
+  source: https://github.com/getprobo/probo
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # The app's address. Probo builds its links and allowed origins from it.
+  PROBOD_BASE_URL: { value: "{{domains.probo.url}}" }
+  # Encrypts stored secrets: 32 random bytes in base64, as Probo requires.
+  # Never change it after setup, or stored secrets can't be read.
+  PROBOD_ENCRYPTION_KEY: { generate: base64 }
+  # Signs the sign-in cookie. Changing it signs everyone out.
+  PROBOD_AUTH_COOKIE_SECRET: { generate: base64 }
+  # Mixed into every password hash. Never change it after setup.
+  PROBOD_AUTH_PASSWORD_PEPPER: { generate: base64 }
+  POSTGRES_PASSWORD: { generate: password }
+  S3_ACCESS_KEY: { generate: password }
+  S3_SECRET_KEY: { generate: password }
+  # Sign-ups are open so you can create your account. Afterwards set this to
+  # true on the variables page to close them.
+  PROBOD_AUTH_DISABLE_SIGNUP: { value: "false" }
+  OPENAI_API_KEY:
+    ask:
+      label: OpenAI API key
+      description: Probo won't start without an AI provider key. It powers its compliance agents (drafting policies, reviewing vendors, describing evidence).
+      secret: true
+  SMTP_ADDR:
+    ask:
+      label: Email server (host:port)
+      description: Optional, e.g. smtp.example.com:587. Probo sends invitations, sign-in links and password resets by email. You can add it later on the app's variables page.
+      required: false
+  SMTP_USER:
+    ask:
+      label: Email server username
+      required: false
+  SMTP_PASSWORD:
+    ask:
+      label: Email server password
+      secret: true
+      required: false
+  MAILER_SENDER_EMAIL:
+    ask:
+      label: Sender email address
+      description: Optional. The address Probo's emails come from.
+      required: false
+      format: email
+signIn:
+  firstVisit:
+    path: /auth/register
+    note: "Set up email sending first: Probo emails a link to confirm your address before you can sign in. Create your account, then set PROBOD_AUTH_DISABLE_SIGNUP to true on the variables page once your team has joined."
+domains:
+  - { service: probo, port: 8080 }
