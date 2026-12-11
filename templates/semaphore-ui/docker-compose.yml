@@ -1,0 +1,51 @@
+services:
+  semaphore:
+    image: semaphoreui/semaphore:v2.20.24
+    restart: unless-stopped
+    depends_on:
+      semaphore-db:
+        condition: service_healthy
+    environment:
+      SEMAPHORE_DB_DIALECT: postgres
+      SEMAPHORE_DB_HOST: semaphore-db
+      SEMAPHORE_DB_PORT: 5432
+      SEMAPHORE_DB_USER: semaphore
+      SEMAPHORE_DB_PASS: ${DB_PASSWORD}
+      SEMAPHORE_DB: semaphore
+      SEMAPHORE_WEB_ROOT: ${WEB_ROOT}
+      SEMAPHORE_PLAYBOOK_PATH: /tmp/semaphore/
+      # Creates the admin account on the first start.
+      SEMAPHORE_ADMIN: ${ADMIN_USER}
+      SEMAPHORE_ADMIN_NAME: ${ADMIN_USER}
+      SEMAPHORE_ADMIN_EMAIL: ${ADMIN_EMAIL}
+      SEMAPHORE_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # Encrypts the SSH keys, passwords and tokens kept in the key store.
+      SEMAPHORE_ACCESS_KEY_ENCRYPTION: ${ACCESS_KEY_ENCRYPTION}
+      TZ: Etc/UTC
+    volumes:
+      # config.json, written on the first start (it holds the session keys).
+      - semaphore-config:/etc/semaphore
+      - semaphore-data:/var/lib/semaphore
+      # Cloned repositories and run workspaces.
+      - semaphore-tmp:/tmp/semaphore
+
+  semaphore-db:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: semaphore
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: semaphore
+    volumes:
+      - semaphore-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U semaphore"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  semaphore-config:
+  semaphore-data:
+  semaphore-tmp:
+  semaphore-db-data:

@@ -1,0 +1,19 @@
+services:
+  openobserve:
+    # The image is distroless (no shell, curl or wget), so it has no healthcheck.
+    image: openobserve/openobserve:v1.2.0
+    restart: unless-stopped
+    environment:
+      ZO_DATA_DIR: /data
+      ZO_WEB_URL: ${WEB_URL}
+      # The root user is created from these on the first start.
+      ZO_ROOT_USER_EMAIL: ${ADMIN_EMAIL}
+      ZO_ROOT_USER_PASSWORD: ${ADMIN_PASSWORD}
+      # Not read by OpenObserve: ADMIN_PASSWORD is built from it in template.yaml, and every
+      # input must be used here.
+      ADMIN_PASSWORD_RANDOM: ${ADMIN_PASSWORD_RANDOM}
+    volumes:
+      - openobserve-data:/data
+
+volumes:
+  openobserve-data:

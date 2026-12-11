@@ -1,0 +1,16 @@
+name: Bytebase
+description: "Self-hosted Bytebase: review, approve and roll out database schema changes, and query PostgreSQL, MySQL and more from a shared web SQL editor."
+version: "3.25.1"
+tags: [database change management, schema migration, sql review, web sql editor, liquibase alternative, flyway alternative, database devops]
+links:
+  website: https://www.bytebase.com
+  docs: https://docs.bytebase.com/get-started/self-host/deploy-with-docker
+  source: https://github.com/bytebase/bytebase
+cloudgate: 0.1.0
+compose: app
+size: medium
+inputs:
+  EXTERNAL_URL: { value: "{{domains.bytebase.url}}" }
+  POSTGRES_PASSWORD: { generate: password }
+domains:
+  - { service: bytebase, port: 8080 }

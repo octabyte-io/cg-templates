@@ -1,0 +1,24 @@
+name: Gotenberg
+description: "Self-hosted Gotenberg is an HTML to PDF API that converts web pages, Markdown, Word, Excel and PowerPoint files to PDF, and merges, signs or splits PDFs."
+version: "9.13.0"
+tags: [html to pdf api, docraptor alternative, word to pdf api, pdf generation api, office to pdf, pdfshift alternative, merge pdf api]
+links:
+  website: https://gotenberg.dev
+  docs: https://gotenberg.dev/docs
+  source: https://github.com/gotenberg/gotenberg
+cloudgate: 0.1.0
+compose: app
+# Chromium and LibreOffice both run inside the container; 2 GB leaves room
+# for a few conversions at once.
+size: medium
+inputs:
+  # The API is protected with HTTP basic authentication, so a public address
+  # isn't an open converter. Send these with every request.
+  API_USERNAME: { value: "gotenberg" }
+  API_PASSWORD: { generate: password }
+signIn:
+  username: API_USERNAME
+  password: API_PASSWORD
+domains:
+  - { service: gotenberg, port: 3000 }
+files: []

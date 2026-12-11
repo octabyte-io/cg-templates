@@ -66,7 +66,7 @@ xyOps is an open-source, self-hosted job scheduler that runs your scripts on a s
 
 Each task is an event with a schedule: every night, every 15 minutes or a cron expression. Workflows connect events on a canvas, and alerts can save a snapshot of the server, open a ticket, send an email or call a web hook to Slack or Discord. A small online shop, for example, can back up its database at 2am, sync web orders every 15 minutes and email the owner a sales report at 7am, and see on one dashboard which run failed and why.
 
-xyOps works in any browser, including a phone's. Other Linux, macOS and Windows servers join through a small agent, and Cronicle users can import their data. [xyOps vs Control-M](/compare/xyops-vs-control-m/) compares price and features; to connect web apps to each other rather than run scripts on servers, [n8n](/templates/n8n/) is the closer fit.
+xyOps works in any browser, including a phone's. Other Linux, macOS and Windows servers join through a small agent, and Cronicle users can import their data. [xyOps vs Control-M](/compare/xyops-vs-control-m/) compares price and features; to connect web apps to each other rather than run scripts on servers, [n8n](/templates/n8n/) is the closer fit, and to run Ansible playbooks from a web page, [Semaphore UI](/templates/semaphore-ui/).
 
 ### How Cloudgate installs xyOps
 
