@@ -1,0 +1,68 @@
+# From Wavelog's official Docker guide (docs.wavelog.org/getting-started/installation/docker/)
+# and its image ghcr.io/wavelog/wavelog (Dockerfile and docker/entrypoint.sh at tag 3.2.6).
+# Left out: published ports and container names.
+# The first visit opens Wavelog's web installer, which writes config.php and database.php
+# into the config volume, creates the tables and the admin account; the image locks the
+# installer on every later start once those files exist.
+
+services:
+  wavelog:
+    image: ghcr.io/wavelog/wavelog:3.2.6
+    restart: unless-stopped
+    depends_on:
+      wavelog-db:
+        condition: service_healthy
+    environment:
+      CI_ENV: docker
+      WAVELOG_DB_PASSWORD: ${DB_PASSWORD}
+    # The image's entrypoint runs first (PHP settings, cron for Wavelog's cron manager,
+    # installer lock), then this command. Until Wavelog is installed, it fills in the
+    # installer's database step (host, name, user, password) so nobody has to type the
+    # generated password; then it starts Apache as the image does.
+    command:
+      - bash
+      - -c
+      - |
+        f=/var/www/html/install/index.php
+        if [ ! -f /var/www/html/install/.lock ] && ! grep -q 'id="db_hostname" placeholder="localhost" value=' "$$f"; then
+          sed -i \
+            -e 's|id="db_hostname" placeholder="localhost"|& value="wavelog-db"|' \
+            -e 's|id="db_name" placeholder="wavelog"|& value="wavelog"|' \
+            -e 's|id="db_username" placeholder="waveloguser"|& value="wavelog"|' \
+            -e "s|id=\"db_password\" placeholder=\"supersecretpassword\"|& value=\"$$WAVELOG_DB_PASSWORD\"|" \
+            "$$f"
+        fi
+        exec apache2-foreground
+    volumes:
+      - wavelog-config:/var/www/html/application/config/docker
+      - wavelog-uploads:/var/www/html/uploads
+      - wavelog-userdata:/var/www/html/userdata
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  wavelog-db:
+    image: mariadb:11.8.10
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wavelog
+      MARIADB_USER: wavelog
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - wavelog-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  wavelog-config:
+  wavelog-uploads:
+  wavelog-userdata:
+  wavelog-db-data:
