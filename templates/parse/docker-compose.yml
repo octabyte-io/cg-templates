@@ -1,0 +1,72 @@
+services:
+  parse-server:
+    image: parseplatform/parse-server:9.12.0
+    restart: unless-stopped
+    depends_on:
+      parse-db:
+        condition: service_healthy
+    environment:
+      PARSE_SERVER_APPLICATION_ID: ${PARSE_APP_ID}
+      PARSE_SERVER_APP_NAME: ${APP_NAME:-My Parse App}
+      PARSE_SERVER_MASTER_KEY: ${PARSE_MASTER_KEY}
+      PARSE_SERVER_MAINTENANCE_KEY: ${PARSE_MAINTENANCE_KEY}
+      PARSE_SERVER_DATABASE_URI: mongodb://parse:${MONGO_PASSWORD}@parse-db:27017/parse?authSource=admin
+      # Parse Server calls itself here (cloud code, internal requests).
+      PARSE_SERVER_URL: http://localhost:1337/parse
+      # Used in password reset and email verification links, and file URLs.
+      PARSE_PUBLIC_SERVER_URL: ${SERVER_URL}/parse
+      PARSE_SERVER_MOUNT_GRAPHQL: "true"
+      # Parse Dashboard sends master-key requests from the browser, so they come
+      # from the visitor's IP, not localhost (Parse Server's default). The
+      # master key itself stays the protection.
+      PARSE_SERVER_MASTER_KEY_IPS: "0.0.0.0/0,::0"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:1337/parse/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  parse-dashboard:
+    image: parseplatform/parse-dashboard:10.0.0
+    restart: unless-stopped
+    depends_on:
+      parse-server:
+        condition: service_healthy
+    environment:
+      PARSE_DASHBOARD_SERVER_URL: ${SERVER_URL}/parse
+      PARSE_DASHBOARD_GRAPHQL_SERVER_URL: ${SERVER_URL}/graphql
+      PARSE_DASHBOARD_APP_ID: ${PARSE_APP_ID}
+      PARSE_DASHBOARD_MASTER_KEY: ${PARSE_MASTER_KEY}
+      PARSE_DASHBOARD_APP_NAME: ${APP_NAME:-My Parse App}
+      PARSE_DASHBOARD_USER_ID: ${DASHBOARD_USER}
+      PARSE_DASHBOARD_USER_PASSWORD: ${DASHBOARD_PASSWORD}
+      # HTTPS ends at Cloudgate's proxy; trust its X-Forwarded-* headers so the
+      # dashboard knows the visitor's connection is secure.
+      PARSE_DASHBOARD_TRUST_PROXY: "1"
+      # Keeps sign-ins valid across restarts.
+      PARSE_DASHBOARD_COOKIE_SESSION_SECRET: ${PARSE_MAINTENANCE_KEY}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4040/login"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  parse-db:
+    image: mongo:8.0.38
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: parse
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - parse-db-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  parse-db-data:

@@ -1,7 +1,7 @@
 ---
 tagline: A self-hosted time series database for metrics and sensor data.
 category: monitoring
-alternativeTo: [amazon-timestream, datadog]
+alternativeTo: [amazon-timestream, influxdb-cloud, datadog]
 ease: some-setup
 easeNote: You sign in with your admin username and generated password, then point Telegraf, your devices or your code at InfluxDB with its API token.
 license: MIT
@@ -62,7 +62,7 @@ screenshots:
     credit: { text: "InfluxDB docs · MIT", url: "https://github.com/influxdata/docs-v2/blob/master/static/img/influxdb/2-1-migration-dashboard.png" }
 ---
 
-Self-hosted InfluxDB is an open-source time series database: it stores readings that arrive with a time, such as server metrics, sensor and energy-meter data or app events, and answers questions over any time range quickly. It is a free alternative to Amazon Timestream and covers the metrics part of a service like Datadog, and it comes with a web screen for exploring data, building dashboards and sending alerts.
+Self-hosted InfluxDB is an open-source time series database: it stores readings that arrive with a time, such as server metrics, sensor and energy-meter data or app events, and answers questions over any time range quickly. It is a free alternative to Amazon Timestream and InfluxDB Cloud, and covers the metrics part of a service like Datadog, and it comes with a web screen for exploring data, building dashboards and sending alerts.
 
 A bakery, for example, could have small sensors send each fridge's temperature every minute, see a week of readings on one dashboard, and get an alert as soon as a fridge starts to warm up. A developer could keep a year of server and app metrics, with old data summarized automatically so the disk doesn't fill.
 

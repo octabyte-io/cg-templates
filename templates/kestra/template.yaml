@@ -1,0 +1,20 @@
+name: Kestra
+description: "Self-hosted Kestra: open-source workflow orchestration that schedules and runs data pipelines, scripts and jobs from YAML, with a visual editor and run history."
+version: "2.1.0"
+tags: [workflow orchestration, control-m alternative, airflow alternative, data pipelines, job scheduler, declarative workflows]
+links:
+  website: https://kestra.io
+  docs: https://kestra.io/docs
+  source: https://github.com/kestra-io/kestra
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  KESTRA_URL: { value: "{{domains.kestra.url}}/" }
+  POSTGRES_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /
+    note: "Create the admin account; Kestra asks for an email and a password on the first visit."
+domains:
+  - { service: kestra, port: 8080 }
