@@ -4759,6 +4759,14 @@ export const PRODUCTS: Product[] = [
     pick: 'typesense',
   },
   {
+    id: 'elastic-cloud',
+    name: 'Elastic Cloud',
+    icon: 'elasticcloud',
+    job: 'hosted Elasticsearch search and log analytics',
+    lede: 'Manticore Search is a free, open-source Elastic Cloud alternative for full-text, vector and log search: a light search database you query with SQL or a JSON API, which accepts Elasticsearch-style bulk writes, so Logstash, Filebeat, Fluent Bit and Vector can send to it. Elastic Cloud is Elastic’s paid hosted Elasticsearch service; self-hosted Manticore has no usage bill and no paid edition, though it does not run Kibana 8 or other Elastic apps, and your app’s search queries need rewriting.',
+    pick: 'manticore-search',
+  },
+  {
     id: 'commercetools',
     name: 'commercetools',
     job: 'headless commerce',

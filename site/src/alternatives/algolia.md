@@ -3,8 +3,13 @@ apps:
   typesense:
     fit: "The closest like-for-like match: instant, typo-tolerant search with filters, facets, sorting, geo search, synonyms, pinned results, vector and hybrid search and scoped API keys, from one small server. It works with Algolia's InstantSearch widgets through the typesense-instantsearch-adapter, so a search page can keep its interface. It has no admin dashboard, A/B testing or personalisation, its search analytics are API only, and a developer re-indexes your data."
     import: partly
+  manticore-search:
+    fit: "A search database you query with SQL or a JSON API: full-text search with ranking, filters, facets, fuzzy search, autocomplete, synonyms, highlighting, geo search, and vector and hybrid search. It keeps data on disk, with columnar storage for tables larger than memory, and also searches logs. It has no admin dashboard and no InstantSearch adapter, so a developer builds the search page against its API."
+    import: no
 moving: |
   Typesense cannot read Algolia's indexes, so a developer re-indexes your data: export the records from Algolia as JSON, create a Typesense collection with a schema for the fields you search and filter on, and import the records as JSONL with the admin API key Cloudgate created. Create a search-only key for the browser, and never put the admin key in a website. If your search page uses InstantSearch, swap Algolia's search client for the typesense-instantsearch-adapter and keep your widgets. Recreate your synonyms and pinned results, test the results side by side, then switch over.
+
+  Manticore Search cannot read Algolia's indexes either. Export your records from Algolia as JSON, create a table in Manticore for the fields you search and filter on, and load the records through its JSON API's bulk endpoint, signed in as admin with the password Cloudgate created. Create a user with read permission only for your app, keep its credentials in your backend rather than in a web page, and have a developer rewrite the search calls as Manticore JSON or SQL queries, or with one of its client libraries for PHP, Python, JavaScript, Java, Go and others. Recreate your synonyms, test the results side by side, then switch over.
 faq:
   - q: "Can I keep my InstantSearch interface when I move from Algolia to Typesense?"
     a: "Yes. The typesense-instantsearch-adapter lets InstantSearch.js and its React, Vue and Angular versions talk to Typesense, so most search pages keep their widgets and change only the search client."
@@ -12,11 +17,15 @@ faq:
     a: "No. Self-hosted Typesense is an API with no web interface: you manage collections, keys and synonyms through the API or a client library. Typesense Cloud, its paid hosting, adds a dashboard, and community-made dashboards exist."
   - q: "How much memory does Typesense need?"
     a: "It depends on your data, because Typesense keeps the whole index in memory. An empty server uses about 30 MB, and its makers measured about 165 MB for 1 million Hacker News titles, so choose a server with more memory than the data you index."
+  - q: "Should I choose Typesense or Manticore Search?"
+    a: "Choose Typesense for instant, typo-tolerant search on a website or shop, especially if your search page uses InstantSearch widgets. Choose Manticore Search if you want to query with SQL, have more data than fits in memory, or also want to search logs."
   - q: "Does Typesense have AI and vector search like Algolia?"
     a: "Yes. It has vector, semantic and hybrid search with built-in embedding models or the OpenAI API, plus image search and conversational search; the features that use a language model need an API key."
-developer: "Yes. Cloudgate installs Typesense on your server and gives it a secure web address, but a developer indexes your data and builds or connects the search box, as with Algolia."
+developer: "Yes. Cloudgate installs Typesense or Manticore Search on your server and gives it a secure web address, but a developer indexes your data and builds or connects the search box, as with Algolia."
 ---
 
 Algolia is a hosted search service: you send it your records, and its API returns instant, typo-tolerant results for the search box on your website, shop or app, with InstantSearch widgets for the interface and a dashboard for analytics, A/B tests and personalisation.
 
 Teams look for an Algolia alternative when the bill grows with every search and record, or when they want their search data on their own servers. Self-hosted Typesense offers the same style of instant, typo-tolerant search API on one small server, with no fee per search or record, and its InstantSearch adapter lets an existing search page switch with few changes. It has no dashboard, so plan on a developer to set it up and index your data.
+
+Manticore Search is the other self-hosted option: a search database you query with SQL or JSON, which keeps its data on disk rather than all in memory and also handles log search. It has no InstantSearch adapter or dashboard, so it suits teams with a developer who will build the search page.

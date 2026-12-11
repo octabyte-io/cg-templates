@@ -3,19 +3,30 @@ apps:
   unleash:
     fit: "Does the same core job: flags per environment, percentage rollouts, targeting chosen users, kill switches, an event log, a playground that shows who gets which flag, and SDKs for servers, browsers and phones. ConfigCat is hosted, so there is no server to run; Unleash's free edition has one project and two environments, and no single sign-on."
     import: no
+  flagsmith:
+    fit: "Does ConfigCat's two jobs, flags and remote config: flags per environment with values your app reads at runtime, segments, per-user overrides, gradual rollouts, an audit log and SDKs for more than 15 languages, with no limit on projects, environments or API requests. Approvals, scheduled flags, roles, single sign-on and real-time updates need a paid Enterprise licence."
+    import: no
 moving: |
   Unleash cannot import from ConfigCat, so recreate your flags. Sign in as admin with the password Cloudgate created, create a backend and a frontend API token under Admin settings, API access, and add each flag with its rollout and targeting, by hand or through Unleash's Admin API. A developer then swaps the ConfigCat SDK in each app for Unleash's, pointed at your Unleash address with those tokens. Keep ConfigCat until every app reads its flags from Unleash.
+
+  Flagsmith cannot import from ConfigCat either. Open Flagsmith's address and choose Get Started to create the admin account and your first organisation, then create a project, whose environments each have their own SDK key. Add each flag and setting with its value, segments and rollout, by hand or through Flagsmith's Admin API, and a developer swaps the ConfigCat SDK in each app for Flagsmith's, pointed at your Flagsmith address. Keep ConfigCat until every app reads from Flagsmith.
 faq:
   - q: "Can I import my ConfigCat flags into Unleash?"
     a: "No. Unleash imports only its own JSON export format, so recreate your flags in the dashboard or through its Admin API."
   - q: "Can I test who gets a flag before turning it on?"
     a: "Yes. Unleash's Playground shows which flags a given user would get in an environment before a change goes live."
+  - q: "Can Flagsmith store settings as well as on/off flags, like ConfigCat?"
+    a: "Yes. A Flagsmith flag can carry a value, such as text, a number or JSON, that your app reads at runtime, and the value can differ by environment, segment or user."
+  - q: "Should I choose Unleash or Flagsmith?"
+    a: "Choose Unleash for flags with kill switches, a playground and an event log, if one project and two environments are enough. Choose Flagsmith if you need several projects or environments, or settings with values as well as on/off flags."
   - q: "What are the limits of the free Unleash?"
     a: "One project, two environments (development and production) and up to 5,000 feature flags, with no limit on users. Single sign-on, SCIM, detailed roles and change-request approvals are in Unleash's paid editions."
-cost: "Yes, the open-source edition of Unleash is free under the AGPL-3.0 licence, with no limit on users, and you pay only for your server. It allows one project, two environments and up to 5,000 feature flags; single sign-on, SCIM, detailed roles and change-request approvals need a paid Unleash edition."
-developer: "Yes, once. Cloudgate installs Unleash and gives it a secure web address, but a developer creates API tokens and adds an Unleash SDK to each app before flags do anything. After that, your team turns flags on and off in the Unleash dashboard."
+cost: "Yes, the open-source edition of Unleash is free under the AGPL-3.0 licence, with no limit on users, and you pay only for your server. It allows one project, two environments and up to 5,000 feature flags; single sign-on, SCIM, detailed roles and change-request approvals need a paid Unleash edition. Flagsmith's open-source build is BSD-3-Clause, with no limit on API requests, projects or environments; approvals, scheduled flags, roles, single sign-on and real-time flag updates need its paid Enterprise edition."
+developer: "Yes, once. Cloudgate installs Unleash or Flagsmith and gives it a secure web address, but a developer adds the app's SDK to each app, with an API token or environment key, before flags do anything. After that, your team turns flags on and off in the dashboard."
 ---
 
 ConfigCat is a hosted feature flag service: developers wrap features in flags, then switch them on, roll them out by percentage or target chosen users from its dashboard. It has a free tier and paid plans by usage.
 
 Teams look for an alternative when they want their flags on their own server, with no usage-based plan. Unleash does that, with no limit on users, though its free edition is built for one project.
+
+Flagsmith is the closest match to ConfigCat's mix of flags and settings: flags that carry values your app reads at runtime, with no limit on projects, environments or API requests in its open-source build.

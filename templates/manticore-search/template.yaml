@@ -1,0 +1,22 @@
+name: Manticore Search
+description: "Self-hosted Manticore Search: an open-source search database for fast full-text, vector and hybrid search over SQL or a JSON API, in place of Elasticsearch."
+version: "32.1.3"
+tags: [elasticsearch alternative, algolia alternative, full text search engine, vector search, hybrid search, search database, sql search engine]
+links:
+  website: https://manticoresearch.com
+  docs: https://manual.manticoresearch.com
+  source: https://github.com/manticoresoftware/manticoresearch
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The administrator's user name and password. On the first start the
+  # container creates this user with Manticore's own auth bootstrap; after
+  # that, every request needs them (HTTP Basic auth) or a bearer token.
+  MANTICORE_ADMIN_USER: { value: admin }
+  MANTICORE_ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: MANTICORE_ADMIN_USER
+  password: MANTICORE_ADMIN_PASSWORD
+domains:
+  - { service: manticore, port: 9308 }
