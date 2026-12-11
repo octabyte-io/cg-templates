@@ -1280,6 +1280,13 @@ export const PRODUCTS: Product[] = [
     pick: 'convertx',
   },
   {
+    id: 'freeconvert',
+    name: 'FreeConvert',
+    job: 'converting and compressing files online',
+    lede: 'Transmute is a free, open-source FreeConvert alternative that converts and compresses images, video, audio, documents, e-books and more between 169 formats on your own server, with an API key for each user. FreeConvert’s free tier caps files at 1 GB and conversion minutes each day, and every file is uploaded to its servers; self-hosted Transmute has no file size or daily limits beyond your own server, and your files never leave it.',
+    pick: 'transmute',
+  },
+  {
     id: 'zoho-crm',
     name: 'Zoho CRM',
     icon: 'zoho',
@@ -2415,6 +2422,14 @@ export const PRODUCTS: Product[] = [
     job: 'keeping your location history',
     lede: 'Dawarich is a free, open-source Google Maps Timeline alternative that keeps your location history on a map and a day-by-day timeline in your browser, and imports your Google Timeline data. Google removed Timeline from the web and now keeps it on the phone only, with limited retention; self-hosted Dawarich keeps your whole history on your own server, sent from a tracking app on your phone.',
     pick: 'dawarich',
+  },
+  {
+    id: 'google-my-maps',
+    name: 'Google My Maps',
+    icon: 'googlemaps',
+    job: 'mapping your places',
+    lede: 'TRIP is a free, open-source Google My Maps alternative: a map of your own places, sorted into coloured categories and marked visited or favourite, with day-by-day trip plans built from them. Google My Maps keeps your maps in your Google account; self-hosted TRIP keeps your places on your own server with no tracking or ads, and imports My Maps files, though that import needs your own Google API key.',
+    pick: 'trip',
   },
   {
     id: 'okta',

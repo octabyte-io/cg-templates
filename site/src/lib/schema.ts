@@ -173,7 +173,7 @@ export function applicationCategory(template: Template): string {
 }
 
 export function softwareSchema(template: Template): Json {
-  const sameAs = [template.links.website, template.links.source].filter(Boolean);
+  const sameAs = [...new Set([template.links.website, template.links.source].filter(Boolean))];
   return {
     '@type': 'SoftwareApplication',
     '@id': `${absolute(`templates/${template.id}/`)}#app`,

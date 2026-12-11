@@ -1,0 +1,23 @@
+services:
+  wondercms:
+    # WonderCMS has no image of its own; mablanco/wondercms (github.com/mablanco/docker-wondercms)
+    # is the maintained one: PHP 8.4 with Apache, built from the checksummed WonderCMS release.
+    # 3.7.2 is the current release; the image is built for amd64 only.
+    image: mablanco/wondercms:3.7.2
+    restart: unless-stopped
+    volumes:
+      # WonderCMS is flat-file: pages and settings (data/database.js), uploads, themes and
+      # plugins all live in the web root, and its one-click updater rewrites index.php there,
+      # so the whole web root is kept. An empty volume is filled from the image on first start.
+      - wondercms-html:/var/www/html
+    healthcheck:
+      # A static theme file, not the home page: the first page request creates the site and
+      # bakes its own address into the login link, so a health probe must not be first.
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/themes/sky/css/style.css"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  wondercms-html:

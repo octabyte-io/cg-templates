@@ -9,21 +9,26 @@ apps:
   vert:
     fit: "Converts images, audio and documents between more than 250 formats inside each person's browser, so those files are not uploaded anywhere, not even to your server. It needs no accounts and only a very small server. It has fewer formats than ConvertX, no API and no OCR, big conversions are only as fast as the device doing them, and videos the browser can't convert go to VERT's public video server unless each person sets their own."
     import: no
+  transmute:
+    fit: "Converts and compresses images, video, audio, documents, spreadsheets, e-books, subtitles and fonts between 169 formats on your server, in batches, and can fetch a file from a link first. Every user gets their own API keys, like CloudConvert's API, and admins add accounts, with single sign-on through OIDC. It handles fewer formats than ConvertX, has no phone app, and long videos take a while on a small server."
+    import: no
 moving: |
   There is nothing to move: open ConvertX, create your account, upload files and choose the format to convert to. If you converted files from your own scripts through CloudConvert's API, keep that for now, because ConvertX has no API. Save the converted files you want to keep, since ConvertX deletes them after 24 hours by default.
 
   SnapOtter has nothing to move either: sign in as the admin, set a new password and add your colleagues. If your scripts call CloudConvert's API, SnapOtter has an API for every tool, so you can point them at it with an API key; chains of steps you ran there can be saved as pipelines.
 
   VERT has nothing to set up at all: open its address, drop in files and pick a format. There are no accounts or history, so save each converted file when it is done, and keep CloudConvert's API for scripts, since VERT has none.
+
+  Transmute has nothing to import either: open its address right after setup and create the admin account, then add your colleagues under User Management. If your scripts call CloudConvert's API, create an API key in Transmute and point them at its documented REST API instead. Old uploads and results are deleted automatically, so download the files you want to keep.
 faq:
-  - q: "Do ConvertX and SnapOtter limit how many files I convert?"
-    a: "No. Neither has credits or daily limits; how much you convert depends only on your server."
-  - q: "Should I choose ConvertX, SnapOtter or VERT?"
-    a: "Choose ConvertX if you mostly change file formats, since it handles over a thousand. Choose SnapOtter if you also compress, edit, merge or OCR files, or need an API like CloudConvert's; it has more than 200 tools and runs AI tools on your own hardware. Choose VERT for occasional conversions with no accounts, done in each person's browser on a very small server."
-  - q: "Do my files leave my server with ConvertX, SnapOtter or VERT?"
-    a: "No for ConvertX and SnapOtter: every conversion runs on your own server; ConvertX deletes the files after 24 hours by default, and SnapOtter's AI tools also run there, with no cloud AI service. VERT converts images, audio and documents in your browser, so they don't even reach your server, but videos the browser can't convert go to VERT's public video server unless you set up your own."
+  - q: "Do ConvertX, SnapOtter and Transmute limit how many files I convert?"
+    a: "No. None of them has credits or daily limits; how much you convert, and how big the files are, depends only on your server."
+  - q: "Should I choose ConvertX, SnapOtter, Transmute or VERT?"
+    a: "Choose ConvertX if you mostly change file formats, since it handles over a thousand. Choose SnapOtter if you also edit, merge or OCR files; it has more than 200 tools and runs AI tools on your own hardware. Choose Transmute for a simple converter and compressor with an API key for each user and single sign-on, covering 169 formats. Choose VERT for occasional conversions with no accounts, done in each person's browser on a very small server."
+  - q: "Do my files leave my server with ConvertX, SnapOtter, Transmute or VERT?"
+    a: "No for ConvertX, SnapOtter and Transmute: every conversion runs on your own server; ConvertX deletes the files after 24 hours by default, and SnapOtter's AI tools also run there, with no cloud AI service. VERT converts images, audio and documents in your browser, so they don't even reach your server, but videos the browser can't convert go to VERT's public video server unless you set up your own."
 ---
 
 CloudConvert is an online file converter for documents, images, video, audio and more, with an API and integrations for developers.
 
-People look for an alternative because of its limits and privacy. When we checked its pricing page in November 2026, the free plan gave 10 conversion credits a day, and longer or larger conversions used more credits, sold in packages or subscriptions. Every file is uploaded to CloudConvert's servers. A self-hosted ConvertX converts as many files as your server can handle, and they never leave it. SnapOtter goes beyond conversion, with more than 200 tools for compressing, editing and OCR, and an API. VERT converts images, audio and documents in the browser, so those files are never uploaded at all.
+People look for an alternative because of its limits and privacy. When we checked its pricing page in November 2026, the free plan gave 10 conversion credits a day, and longer or larger conversions used more credits, sold in packages or subscriptions. Every file is uploaded to CloudConvert's servers. A self-hosted ConvertX converts as many files as your server can handle, and they never leave it. SnapOtter goes beyond conversion, with more than 200 tools for compressing, editing and OCR, and an API. Transmute converts and compresses files between 169 formats, with an API key for each user. VERT converts images, audio and documents in the browser, so those files are never uploaded at all.

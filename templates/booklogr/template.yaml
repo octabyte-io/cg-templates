@@ -1,0 +1,27 @@
+name: BookLogr
+description: "Self-hosted BookLogr is a free reading tracker for your book library, with reading lists, progress, ratings, notes and Goodreads import."
+version: "v1.12.0"
+tags: [goodreads alternative, reading tracker, book tracker, reading log, personal library, goodreads import]
+links:
+  website: https://booklogr.app
+  docs: https://booklogr.app/docs/Getting%20started/
+  source: https://github.com/Mozzo1000/booklogr
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The API's address, which the web app calls from the browser.
+  API_URL: { value: "{{domains.booklogr-api.url}}" }
+  # Signs the sign-in tokens. Changing it signs everyone out.
+  AUTH_SECRET_KEY: { generate: hex }
+  # Sign-ups are open so you can create your account. Afterwards set this to
+  # false (lowercase) on the variables page to close them.
+  ALLOW_REGISTRATION: { value: "true" }
+signIn:
+  firstVisit:
+    path: /register
+    note: "Register to create your account, then set ALLOW_REGISTRATION to false on the variables page if nobody else should sign up."
+# Two addresses, as in BookLogr's official setup: the web app and its API.
+domains:
+  - { service: booklogr-web, port: 80 }
+  - { service: booklogr-api, port: 5000 }

@@ -1,0 +1,27 @@
+services:
+  transmute:
+    # The official image: the Transmute web app plus the converters it drives
+    # (FFmpeg, LibreOffice, Calibre, Pandoc, Inkscape, Draw.io, Tesseract...),
+    # so it is large to download.
+    image: ghcr.io/transmute-app/transmute:v2.3.0
+    restart: unless-stopped
+    environment:
+      # The app's public address, used to build links (and sign-in redirects).
+      APP_URL: ${APP_URL}
+      # Signs the sign-in tokens. Without it a new random value is used at each
+      # start, which signs everyone out on every restart.
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY}
+      # Everyone must sign in to convert files.
+      ALLOW_UNAUTHENTICATED: "false"
+    volumes:
+      # The SQLite database, uploads and converted files.
+      - transmute-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "--tries=1", "http://localhost:3313/api/health/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  transmute-data:
