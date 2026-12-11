@@ -1,0 +1,16 @@
+services:
+  websurfx:
+    # The project's own stable image on GHCR (its Docker Hub images stopped at
+    # 1.0.0). The "memory" variant keeps its result cache in memory, so it needs
+    # no Redis.
+    image: ghcr.io/neon-mmd/websurfx:v1.31.1-memory
+    restart: unless-stopped
+    volumes:
+      # Websurfx reads its settings from /etc/xdg/websurfx/ and stores nothing
+      # else. config.lua (files/config.lua.txt) sets engines, safe search, colours and the listen
+      # address; allowlist.txt and blocklist.txt hold regex rules (one a line)
+      # for search terms to always allow or always block.
+      - ../files/config.lua.txt:/etc/xdg/websurfx/config.lua:ro
+      - ../files/allowlist.txt:/etc/xdg/websurfx/allowlist.txt:ro
+      - ../files/blocklist.txt:/etc/xdg/websurfx/blocklist.txt:ro
+    # No healthcheck: the image is built FROM scratch and has no shell, wget or curl.
