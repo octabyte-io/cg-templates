@@ -12,11 +12,17 @@ services:
     # settings. Before the image's own entrypoint starts the bot, write the
     # password's hash (OctoBot stores a SHA-256 hash) into user/config.json
     # and turn protection on, keeping every other setting in that file. On the
-    # first start the file is made from OctoBot's default config.
+    # first start the file is made from OctoBot's default config, so the
+    # tentacles and default profiles that config points at are installed
+    # first (OctoBot refuses a config whose profile is missing).
     entrypoint:
       - /bin/bash
       - -c
       - |
+        set -e
+        if [ ! -d /octobot/user/profiles ]; then
+          OctoBot tentacles --install --all
+        fi
         python - <<'PY'
         import hashlib, json, os, pathlib
         path = pathlib.Path("/octobot/user/config.json")
