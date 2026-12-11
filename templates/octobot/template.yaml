@@ -1,0 +1,22 @@
+name: OctoBot
+description: "Self-hosted OctoBot is an open-source crypto trading bot: test grid, DCA or TradingView strategies on paper and past data, then trade on your exchange."
+version: "2.1.1"
+tags: [open source crypto trading bot, self-hosted trading bot, 3commas alternative, cryptohopper alternative, grid trading bot, dca bot, paper trading]
+links:
+  website: https://www.octobot.cloud
+  docs: https://www.octobot.cloud/en/guides
+  source: https://github.com/Drakkar-Software/OctoBot
+cloudgate: "0.3.11"
+compose: app
+# OctoBot is a Python app that keeps market data and indicators in memory;
+# 1 GB is tight once a strategy and a backtest run together.
+size: medium
+inputs:
+  # OctoBot's web interface has a single password and no user name. Cloudgate
+  # creates it and the container turns password protection on with it at
+  # every start, so the bot is never open to anyone with the address.
+  OCTOBOT_WEB_PASSWORD: { generate: password }
+signIn:
+  password: OCTOBOT_WEB_PASSWORD
+domains:
+  - { service: octobot, port: 5001 }
