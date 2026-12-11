@@ -1,0 +1,13 @@
+name: Directory Lister
+description: "Self-hosted Directory Lister turns a folder of files into a public, searchable download page with file hashes, folder notes and zip downloads."
+version: "5.8.3"
+tags: [directory listing, public download page, web file index, self-hosted file listing, file sharing]
+links:
+  website: https://www.directorylister.com
+  docs: https://docs.directorylister.com
+  source: https://github.com/DirectoryLister/DirectoryLister
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+domains:
+  - { service: directory-lister, port: 80 }

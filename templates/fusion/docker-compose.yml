@@ -1,0 +1,17 @@
+services:
+  fusion:
+    # The official image, built and published by the Fusion project on GHCR.
+    image: ghcr.io/0x2e/fusion:1.3.2
+    restart: unless-stopped
+    environment:
+      # Fusion's only login. Without it Fusion refuses to start.
+      FUSION_PASSWORD: ${FUSION_PASSWORD}
+      FUSION_DB_PATH: /data/fusion.db
+      # Requests reach Fusion through Cloudgate's proxy on the private network;
+      # trusting it lets the login rate limit see each visitor's real address.
+      FUSION_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    volumes:
+      - fusion-data:/data
+
+volumes:
+  fusion-data:
