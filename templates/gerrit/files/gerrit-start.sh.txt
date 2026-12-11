@@ -1,0 +1,54 @@
+#!/bin/bash
+# Runs before the image's own entrypoint on every start. It points Gerrit at
+# the LLDAP directory for sign-in (instead of the image's demo mode, where
+# anyone can become any account), tells it its public address, sets up email,
+# then hands over to /entrypoint.sh, which creates the site on the first start
+# and runs Gerrit.
+set -e
+cfg=/var/gerrit/etc/gerrit.config
+sec=/var/gerrit/etc/secure.config
+set_cfg() { git config -f "$cfg" "$@"; }
+
+# Sign in against LLDAP. The first person to sign in becomes Gerrit's
+# administrator, so sign in as "admin" first.
+set_cfg auth.type LDAP
+set_cfg auth.gitBasicAuthPolicy LDAP
+set_cfg ldap.server ldap://gerrit-ldap:3890
+set_cfg ldap.supportAnonymous false
+set_cfg ldap.username "uid=admin,ou=people,${LDAP_BASE_DN}"
+set_cfg ldap.accountBase "ou=people,${LDAP_BASE_DN}"
+set_cfg ldap.accountPattern '(uid=${username})'
+set_cfg ldap.accountFullName cn
+set_cfg ldap.accountEmailAddress mail
+set_cfg ldap.groupBase "ou=groups,${LDAP_BASE_DN}"
+set_cfg ldap.groupPattern '(&(objectClass=groupOfUniqueNames)(cn=${groupname}))'
+set_cfg ldap.groupMemberPattern '(&(objectClass=groupOfUniqueNames)(member=${dn}))'
+git config -f "$sec" ldap.password "$LDAP_ADMIN_PASSWORD"
+
+# The image's first-visit page signs people in as the demo account; it does
+# not apply once sign-in goes through LDAP.
+set_cfg --unset-all httpd.filterClass || true
+set_cfg --unset-all httpd.firstTimeRedirectUrl || true
+
+# Cloudgate's proxy ends HTTPS and passes plain HTTP to port 8080.
+case "$CANONICAL_WEB_URL" in
+  https://*) export HTTPD_LISTEN_URL='proxy-https://*:8080/' ;;
+  *) export HTTPD_LISTEN_URL='proxy-http://*:8080/' ;;
+esac
+
+# Email: review notifications, only when an SMTP server is set.
+if [ -n "$SMTP_HOST" ]; then
+  set_cfg sendemail.enable true
+  set_cfg sendemail.smtpServer "$SMTP_HOST"
+  set_cfg sendemail.smtpServerPort "${SMTP_PORT:-587}"
+  set_cfg sendemail.smtpEncryption "${SMTP_ENCRYPTION:-tls}"
+  set_cfg sendemail.from "${SMTP_FROM:-MIXED}"
+  if [ -n "$SMTP_USER" ]; then
+    set_cfg sendemail.smtpUser "$SMTP_USER"
+    git config -f "$sec" sendemail.smtpPass "$SMTP_PASSWORD"
+  fi
+else
+  set_cfg sendemail.enable false
+fi
+
+exec /entrypoint.sh "$@"
