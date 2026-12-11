@@ -1,0 +1,79 @@
+# From RSSMonster's official SQLite quick-start compose file at v2.3.0: the web
+# app plus the crawl worker that refreshes feeds on a schedule. No AI inference.
+services:
+  rssmonster:
+    # The project publishes no version tags on Docker Hub, only latest and one
+    # sha-<commit> tag per build (its docs say to pin those). sha-e6ad401 is the
+    # commit tagged v2.3.0.
+    image: rssmonster/rssmonster:sha-e6ad401
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_DIALECT: sqlite
+      DB_STORAGE: /app/data/rssmonster.sqlite
+      JWT_SECRET: ${JWT_SECRET}
+      FEVER_CREDENTIAL_SECRET: ${FEVER_CREDENTIAL_SECRET}
+      # Cloudgate's proxy is the one hop in front of the app; this lets the
+      # app see real client addresses for its sign-in rate limits.
+      TRUST_PROXY: "1"
+      INFERENCE_AI_ENABLED: "false"
+      SKIP_ARTICLE_CLASSIFICATION_ANALYSIS: "true"
+      SKIP_ARTICLE_EMBEDDINGS: "true"
+      SKIP_SEMANTIC_LABELING: "true"
+      CRAWL_WORKER_HEALTH_FILE: /app/worker-health/crawl-worker-health.json
+    volumes:
+      - rssmonster-data:/app/data
+      - rssmonster-worker-health:/app/worker-health:ro
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >
+          fetch('http://127.0.0.1:3000/api/health')
+          .then(response => process.exit(response.ok ? 0 : 1))
+          .catch(() => process.exit(1))
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # Fetches new articles from every subscribed feed in the background.
+  rssmonster-worker:
+    image: rssmonster/rssmonster:sha-e6ad401
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      rssmonster:
+        condition: service_healthy
+    command: [npm, run, start:worker]
+    environment:
+      NODE_ENV: production
+      DB_DIALECT: sqlite
+      DB_STORAGE: /app/data/rssmonster.sqlite
+      JWT_SECRET: ${JWT_SECRET}
+      FEVER_CREDENTIAL_SECRET: ${FEVER_CREDENTIAL_SECRET}
+      INFERENCE_AI_ENABLED: "false"
+      SKIP_ARTICLE_CLASSIFICATION_ANALYSIS: "true"
+      SKIP_ARTICLE_EMBEDDINGS: "true"
+      SKIP_SEMANTIC_LABELING: "true"
+      CRAWL_WORKER_HEALTH_FILE: /app/worker-health/crawl-worker-health.json
+    volumes:
+      - rssmonster-data:/app/data
+      - rssmonster-worker-health:/app/worker-health
+    healthcheck:
+      test: [CMD, node, src/workers/checkCrawlWorkerHealth.js]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 2m
+
+volumes:
+  rssmonster-data:
+  rssmonster-worker-health:
