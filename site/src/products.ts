@@ -4009,6 +4009,21 @@ export const PRODUCTS: Product[] = [
     pick: 'big-agi',
   },
   {
+    id: 'cloudinary',
+    name: 'Cloudinary',
+    icon: 'cloudinary',
+    job: 'resizing and optimizing website images',
+    lede: 'Flyimg is a free, open-source Cloudinary alternative for image transformations: add options such as width, crop and quality to an image’s address and it resizes, compresses and caches the image on your own server, serving AVIF or WebP to browsers that support them. Cloudinary meters its plans in monthly credits; self-hosted Flyimg has no credits or bandwidth plans, though it has no media library, upload widget, video transcoding or global CDN of its own.',
+    pick: 'flyimg',
+  },
+  {
+    id: 'imgix',
+    name: 'imgix',
+    job: 'resizing and optimizing website images',
+    lede: 'Flyimg is a free, open-source imgix alternative that works the same way: you request an image with options such as width, crop and quality in its address, and your own server resizes, compresses and caches it, serving AVIF or WebP to browsers that support them. imgix has no free plan and charges by monthly credits; self-hosted Flyimg costs only the server it runs on, though its address options are named differently and it has no global CDN of its own.',
+    pick: 'flyimg',
+  },
+  {
     id: 'tinypng',
     name: 'TinyPNG',
     job: 'compressing images',

@@ -2,7 +2,7 @@ services:
   # The official release workflow publishes this same image to Docker Hub
   # (ralex91/razzia) and GHCR; GHCR has no anonymous pull rate limit.
   razzia:
-    image: ghcr.io/ralex91/razzia:4.1.0
+    image: ghcr.io/ralex91/razzia:4.1.1
     restart: unless-stopped
     environment:
       # The password that opens the manager screen (/manager), where quizzes

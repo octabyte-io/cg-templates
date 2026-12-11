@@ -1,0 +1,20 @@
+name: Gameyfin
+description: "Gameyfin is a self-hosted game library that turns your PC game folders into a web library with covers, so friends and family can browse and download games."
+version: "2.8.2"
+tags: [self-hosted game library, jellyfin for games, gamevault alternative, self-hosted steam alternative, drm-free game library, video game library manager, gog installer library]
+links:
+  website: https://gameyfin.org
+  docs: https://gameyfin.org/installation/getting-started/
+  source: https://github.com/gameyfin/gameyfin
+cloudgate: "0.3.11"
+compose: app
+size: medium
+signIn:
+  firstVisit:
+    path: /
+    note: "Finish the setup wizard: keep the H2 (embedded) database and create the admin account."
+inputs:
+  APP_KEY: { generate: base64 }
+  APP_URL: { value: "{{domains.gameyfin.url}}" }
+domains:
+  - { service: gameyfin, port: 8080 }

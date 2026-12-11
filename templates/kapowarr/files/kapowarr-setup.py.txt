@@ -1,0 +1,36 @@
+# Runs once at each start, before Kapowarr (see docker-compose.yml), with
+# Kapowarr's own code. Kapowarr opens to anyone until a login is set, so on the
+# first start this turns on its login form for the user "admin" with the
+# generated password, and adds /comics as the library's root folder. Later
+# starts change nothing.
+import os
+import sys
+
+os.chdir("/app")
+sys.path.insert(0, "/app")
+
+from backend.implementations.root_folders import RootFolders  # noqa: E402
+from backend.internals.db import commit, set_db_location, setup_db  # noqa: E402
+from backend.internals.server import Server  # noqa: E402
+from backend.internals.settings import Settings  # noqa: E402
+
+set_db_location("/app/db")
+
+with Server().app.app_context():
+    setup_db()
+    settings = Settings()
+
+    if settings.sv.auth_password:
+        print("Kapowarr already has a login; nothing to do.")
+        raise SystemExit(0)
+
+    if not any(rf.folder.rstrip("/") == "/comics" for rf in RootFolders().get_all()):
+        RootFolders().add("/comics")
+        print("Added /comics as a root folder.")
+
+    settings.update({
+        "auth_username": "admin",
+        "auth_password": os.environ["ADMIN_PASSWORD"],
+    })
+    commit()
+    print("Turned on Kapowarr's login for the user admin.")
