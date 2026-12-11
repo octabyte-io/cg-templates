@@ -26,7 +26,7 @@ glance:
     app: "kinto.js keeps web app data offline and syncs later; apps fetch changes rather than get live updates"
     vs: "Offline persistence on Android, Apple and web; realtime listeners push changes to apps"
   - label: Sign-in
-    app: "Kinto's own accounts, or OpenID Connect"
+    app: "Kinto's own accounts (OpenID Connect if you configure it)"
     vs: "Email, phone, Google, Apple, GitHub and more; 50,000 monthly users free"
   - label: Files, functions, push, analytics
     app: "None built in; file attachments need a separate plugin"
@@ -105,7 +105,7 @@ Firestore keeps data offline on Android and Apple by default and on the web once
 
 ### What Firebase has that Kinto lacks
 
-- **Sign-in providers.** Firebase Authentication has email, phone, Google, Apple, GitHub and other sign-ins. Kinto has its own accounts and OpenID Connect.
+- **Sign-in providers.** Firebase Authentication has email, phone, Google, Apple, GitHub and other sign-ins. Kinto has its own accounts, and OpenID Connect if you configure it.
 - **Files and functions.** Firebase has Cloud Storage and Cloud Functions. Kinto stores JSON only; file attachments need the separate kinto-attachment plugin, and it runs no server code.
 - **Push, analytics and crash reports.** Firebase includes Cloud Messaging, Analytics and Crashlytics. Kinto has none.
 - **Reports across records.** Kinto's FAQ says its API has no aggregation and probably never will.

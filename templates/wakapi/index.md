@@ -43,7 +43,7 @@ faq:
   - q: Can I use Wakapi and WakaTime at the same time?
     a: Yes, Wakapi can pass every bit of activity it receives on to WakaTime, so both dashboards stay up to date while you compare them.
   - q: How do I back up self-hosted Wakapi?
-    a: "Back up Wakapi's one volume (wakapi-db-data), which holds its database with your accounts and coding history, and keep a copy of the PASSWORD_SALT and DB_PASSWORD variables; PASSWORD_SALT must never change, or nobody can sign in. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([how it works](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies the volume to S3-compatible storage on a schedule, and Restore puts it back."
+    a: "Back up Wakapi's one volume (wakapi-db-data), which holds its database with your accounts and coding history, and keep a copy of the PASSWORD_SALT and DB_PASSWORD variables; PASSWORD_SALT must never change, or nobody can sign in. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([how backups work](/guides/backup-and-restore/), [user guide](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies the volume to S3-compatible storage on a schedule, and Restore puts it back."
 screenshots:
   - src: screenshots/dashboard.webp
     alt: "The Wakapi dashboard for the past 30 days, with a filter bar, summary cards for total coding time, top project, top language and top editor, a bar chart of time per project and pie charts of time by language and by editor"
