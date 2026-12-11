@@ -1,0 +1,40 @@
+[
+	{
+		"category": "Getting started",
+		"services": [
+			{
+				"name": "Edit this page",
+				"uri": "https://github.com/notclickable-jordan/starbase-80#configuration",
+				"description": "Add your apps in config.json",
+				"icon": "mdi-pencil",
+				"iconColor": "blue-500"
+			},
+			{
+				"name": "Dashboard icons",
+				"uri": "https://github.com/walkxcode/dashboard-icons",
+				"description": "Icons by app name",
+				"icon": "github"
+			},
+			{
+				"name": "Material icons",
+				"uri": "https://icon-sets.iconify.design/mdi/",
+				"description": "Use the mdi- prefix",
+				"icon": "mdi-emoticon-outline",
+				"iconColor": "amber-500"
+			}
+		]
+	},
+	{
+		"category": "Tools",
+		"bubble": true,
+		"services": [
+			{
+				"name": "Cloudgate Templates",
+				"uri": "https://cgt.octabyte.io",
+				"description": "More self-hosted apps",
+				"icon": "mdi-apps",
+				"iconColor": "emerald-500"
+			}
+		]
+	}
+]
