@@ -86,7 +86,7 @@ You don't need Netdata Cloud to use Netdata. On Cloudgate, your cost for either 
 
 ### Live view or history
 
-Glances shows the present moment. CPU in total and per core, memory and swap, load, disk activity and free disk space update every few seconds on one page. It keeps no history, though its makers support exporting the numbers to databases such as InfluxDB and Prometheus.
+Glances shows the present moment. CPU in total and per core, memory and swap, load, disk activity and free disk space update every few seconds on one page. It keeps no history, though its makers support exporting the numbers to databases such as [InfluxDB](../../templates/influxdb/) and Prometheus.
 
 Netdata draws per-second charts and keeps them: per-second detail for days, and per-minute and per-hour summaries for months, stored on your server. That lets you see why a site was slow last night, not only right now.
 

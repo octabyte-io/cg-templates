@@ -1,0 +1,35 @@
+name: InfluxDB
+description: "Self-hosted InfluxDB: an open-source time series database and Amazon Timestream alternative for metrics and sensor data, with dashboards and alerts built in."
+version: "2.10.3"
+tags: [time series database, amazon timestream alternative, metrics database, iot sensor data, grafana data source, telegraf, influxdb docker]
+links:
+  website: https://www.influxdata.com
+  docs: https://docs.influxdata.com/influxdb/v2/
+  source: https://github.com/influxdata/influxdb
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  INFLUXDB_USERNAME:
+    ask:
+      label: Admin username
+      description: The name you sign in to InfluxDB with.
+      default: admin
+  INFLUXDB_PASSWORD: { generate: password }
+  INFLUXDB_ORG:
+    ask:
+      label: Organization
+      description: The name of your first InfluxDB organization (a workspace for users, buckets and dashboards).
+      default: my-org
+  INFLUXDB_BUCKET:
+    ask:
+      label: First bucket
+      description: The name of the first bucket, where your data is stored. You can add more later.
+      default: my-bucket
+  # The all-access (operator) API token made at setup; clients and Telegraf can use it.
+  INFLUXDB_ADMIN_TOKEN: { generate: hex }
+signIn:
+  username: INFLUXDB_USERNAME
+  password: INFLUXDB_PASSWORD
+domains:
+  - { service: influxdb, port: 8086 }

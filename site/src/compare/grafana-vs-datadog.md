@@ -95,7 +95,7 @@ Grafana does not collect or store your numbers. It connects to the places they a
 
 ### Dashboards and data sources
 
-Grafana's strength is putting many sources on one screen, even in the same chart. It has built-in connections for Prometheus, InfluxDB, Graphite, Loki, Elasticsearch, PostgreSQL, MySQL and Microsoft SQL Server and the AWS, Azure and Google Cloud monitoring services, and more as plugins. Dashboard variables add dropdowns, so one dashboard can show any server or region. Building a chart means writing a query, though imported dashboards save most of that work.
+Grafana's strength is putting many sources on one screen, even in the same chart. It has built-in connections for Prometheus, [InfluxDB](../../templates/influxdb/), Graphite, Loki, Elasticsearch, PostgreSQL, MySQL and Microsoft SQL Server and the AWS, Azure and Google Cloud monitoring services, and more as plugins. Dashboard variables add dropdowns, so one dashboard can show any server or region. Building a chart means writing a query, though imported dashboards save most of that work.
 
 Datadog has over 1,000 integrations that send data in with ready-made dashboards, so you write fewer queries. It also has products Grafana OSS does not cover on its own, such as security monitoring and on-call.
 
