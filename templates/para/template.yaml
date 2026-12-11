@@ -1,0 +1,19 @@
+name: Para
+description: "Para is a self-hosted, open-source backend server: a REST API that stores, searches and secures your app's data, with several apps on one server."
+version: "1.57.1"
+tags: [backend as a service, self-hosted backend, firebase alternative, open source backend server, rest api backend, headless backend, full-text search api]
+links:
+  website: https://paraio.org
+  docs: https://paraio.org/docs
+  source: https://github.com/erudika/para
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The root app's secret key; its access key is always app:para.
+  PARA_ROOT_SECRET: { generate: hex }
+signIn:
+  username: { value: "app:para" }
+  password: PARA_ROOT_SECRET
+domains:
+  - { service: para, port: 8080 }
