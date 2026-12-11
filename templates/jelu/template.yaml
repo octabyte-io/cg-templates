@@ -1,0 +1,17 @@
+name: Jelu
+description: "Jelu is a self-hosted reading tracker: log the books you read and want to read, write reviews and quotes, and import your Goodreads library."
+version: "0.90.5"
+tags: [goodreads alternative, reading tracker, book tracker, self-hosted goodreads, reading list, book reviews, storygraph alternative]
+links:
+  website: https://bayang.github.io/jelu-web/
+  docs: https://bayang.github.io/jelu-web/
+  source: https://github.com/bayang/jelu
+cloudgate: "0.3.11"
+compose: app
+size: small
+signIn:
+  firstVisit:
+    path: /
+    note: "Create the first user; Jelu asks for it on first visit and gives it admin rights."
+domains:
+  - { service: jelu, port: 11111 }

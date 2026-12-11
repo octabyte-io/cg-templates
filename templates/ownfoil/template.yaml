@@ -1,0 +1,19 @@
+name: Ownfoil
+description: "Ownfoil is a self-hosted Nintendo Switch library manager that organizes backups of your own games and serves them as a private shop to Sphaira and Tinfoil."
+version: "2.5.0"
+tags: [nintendo switch library manager, game library, self-hosted tinfoil shop, switch game backup manager, sphaira shop, tinfoil shop server, switch nsp manager]
+links:
+  website: https://github.com/a1ex4/ownfoil
+  docs: https://github.com/a1ex4/ownfoil/blob/master/Usage.md
+  source: https://github.com/a1ex4/ownfoil
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+  path: /login
+domains:
+  - { service: ownfoil, port: 8465 }

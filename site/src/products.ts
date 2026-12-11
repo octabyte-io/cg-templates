@@ -2839,6 +2839,13 @@ export const PRODUCTS: Product[] = [
     pick: 'ryot',
   },
   {
+    id: 'storygraph',
+    name: 'StoryGraph',
+    job: 'tracking your reading and reading statistics',
+    lede: 'Ryot is the free, open-source StoryGraph alternative we recommend for tracking what you read: log books and audiobooks with dates, ratings and reviews, see statistics, and import your StoryGraph export. StoryGraph is free to use, with a paid Plus subscription for advanced statistics and more recommendations; a self-hosted tracker keeps your reading history on your own server, though it has no community or mood charts, and Ryot’s recommendations need its paid Pro key.',
+    pick: 'ryot',
+  },
+  {
     id: 'power-bi',
     name: 'Power BI',
     job: 'business dashboards and reports',
