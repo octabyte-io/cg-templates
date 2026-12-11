@@ -1,0 +1,103 @@
+name: Supabase
+description: "Self-hosted Supabase: an open-source Firebase alternative with a Postgres database, user logins, instant APIs, live updates and file storage."
+version: "0.8.6"
+tags: [firebase alternative, open source backend, backend as a service, postgres database, user authentication, realtime database, file storage]
+links:
+  website: https://supabase.com
+  docs: https://supabase.com/docs/guides/self-hosting/docker
+  source: https://github.com/supabase/supabase
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  SUPABASE_PUBLIC_URL: { value: "{{domains.supabase.url}}" }
+  API_EXTERNAL_URL: { value: "{{domains.supabase.url}}/auth/v1" }
+  SITE_URL: { value: "{{domains.supabase.url}}" }
+  POSTGRES_PASSWORD: { generate: password }
+  JWT_SECRET: { generate: hex }
+  ANON_KEY:
+    generate: jwt
+    secret: JWT_SECRET
+    payload:
+      role: anon
+      iss: supabase
+  SERVICE_ROLE_KEY:
+    generate: jwt
+    secret: JWT_SECRET
+    payload:
+      role: service_role
+      iss: supabase
+  DASHBOARD_PASSWORD: { generate: password }
+  SECRET_KEY_BASE: { generate: hex }
+  PG_META_CRYPTO_KEY: { generate: hex }
+  RELEASE_COOKIE: { generate: hex }
+  S3_PROTOCOL_ACCESS_KEY_ID: { generate: hex }
+  S3_PROTOCOL_ACCESS_KEY_SECRET: { generate: hex }
+  DISABLE_SIGNUP:
+    ask:
+      label: Turn off sign-up for your app's users
+      description: "false lets anyone sign up to the apps you build on Supabase; true means only you add users, from Studio."
+      default: "false"
+      pattern: "true|false"
+  ENABLE_EMAIL_AUTOCONFIRM:
+    ask:
+      label: Skip email confirmation
+      description: "true signs new users in without a confirmation email. Leave it false only if you fill in an email server below."
+      default: "true"
+      pattern: "true|false"
+  ADDITIONAL_REDIRECT_URLS:
+    ask:
+      label: Allowed redirect URLs
+      description: Optional. Addresses of your own apps that sign-in may send users back to, separated by commas.
+      required: false
+  SMTP_ADMIN_EMAIL:
+    ask:
+      label: Send emails from
+      description: The address sign-up, magic link and password reset emails come from. Needed if you fill in an email server below.
+      format: email
+      required: false
+  SMTP_SENDER_NAME:
+    ask:
+      label: Sender name
+      description: Optional. The name shown on those emails.
+      required: false
+  SMTP_HOST:
+    ask:
+      label: Email server (SMTP) address
+      description: Optional, but needed to send confirmation, magic link and password reset emails. Your email provider gives you this, such as smtp.mailgun.org.
+      required: false
+  SMTP_PORT:
+    ask:
+      label: Email server port
+      default: "587"
+      format: number
+      required: false
+  SMTP_USER:
+    ask:
+      label: Email server username
+      required: false
+  SMTP_PASS:
+    ask:
+      label: Email server password
+      secret: true
+      required: false
+  OPENAI_API_KEY:
+    ask:
+      label: OpenAI API key
+      description: Optional. Turns on the AI assistant in Studio, which helps write SQL.
+      secret: true
+      required: false
+signIn:
+  username: { value: supabase }
+  password: DASHBOARD_PASSWORD
+domains:
+  - { service: supabase, port: 8000 }
+files:
+  - { path: envoy.yaml }
+  - { path: envoy-cds.yaml }
+  - { path: envoy-lds.template.yaml }
+  - { path: db-realtime.sql }
+  - { path: db-webhooks.sql }
+  - { path: db-roles.sql }
+  - { path: db-jwt.sql }
+  - { path: db-_supabase.sql }

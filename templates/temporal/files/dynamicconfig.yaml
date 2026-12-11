@@ -1,0 +1,8 @@
+# Temporal Server dynamic config, read from
+# /etc/temporal/config/dynamicconfig/docker.yaml. The server refuses to start
+# without this file. Settings: https://docs.temporal.io/references/dynamic-configuration
+# Allow workflow and activity ids up to 255 characters, as in Temporal's own
+# compose files for SQL databases.
+limit.maxIDLength:
+  - value: 255
+    constraints: {}

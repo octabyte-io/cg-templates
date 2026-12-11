@@ -1,0 +1,28 @@
+services:
+  harness:
+    image: harness/harness:3.3.0
+    restart: unless-stopped
+    environment:
+      # The address people open; links in emails, clone URLs and webhooks use it.
+      GITNESS_URL_BASE: ${GITNESS_URL_BASE}
+      # The registry's public address; docker login and push fail without it.
+      GITNESS_URL_REGISTRY: ${GITNESS_URL_BASE}
+      # Encrypts pipeline secrets in the database (exactly 32 characters).
+      GITNESS_ENCRYPTER_SECRET: ${GITNESS_ENCRYPTER_SECRET}
+      # Signs artifact registry upload sessions; set so pushes survive a restart.
+      GITNESS_REGISTRY_HTTP_SECRET: ${GITNESS_REGISTRY_HTTP_SECRET}
+      # Anyone can sign up while this is true; the first account is the admin.
+      GITNESS_USER_SIGNUP_ENABLED: ${USER_SIGNUP_ENABLED}
+      # Gitspaces start containers on the host's Docker and Git over SSH needs its
+      # own port; both are off here. Clone and push over HTTPS instead.
+      GITNESS_GITSPACE_ENABLE: "false"
+      GITNESS_SSH_ENABLE: "false"
+    # The official command also mounts /var/run/docker.sock so pipelines can run
+    # their steps as containers on the host. It is left out because it gives the
+    # app control of the server's Docker; code hosting, pull requests and the
+    # artifact registry work without it, pipeline runs do not.
+    volumes:
+      - harness-data:/data
+
+volumes:
+  harness-data:
