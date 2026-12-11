@@ -1,5 +1,5 @@
 name: Thumbor
-description: "Self-hosted Thumbor resizes, crops and converts images on demand from their web address, with smart cropping that keeps faces in frame, instead of Cloudinary."
+description: "Self-hosted Thumbor resizes, crops and converts images on demand from their web address, with smart cropping that keeps faces in frame."
 version: "7.8.0"
 tags: [self-hosted image server, image resizing service, on-demand image processing, smart cropping, cloudinary alternative, imgix alternative]
 links:

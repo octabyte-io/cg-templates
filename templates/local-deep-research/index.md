@@ -1,5 +1,6 @@
 ---
 tagline: Self-hosted deep research that writes cited reports, privately.
+title: "Local Deep Research: private AI research reports"
 category: ai
 alternativeTo: [chatgpt-deep-research, perplexity]
 ease: some-setup
