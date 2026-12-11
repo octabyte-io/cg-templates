@@ -1,0 +1,67 @@
+services:
+  bracket-frontend:
+    image: ghcr.io/evroon/bracket-frontend:v2.2.5
+    restart: unless-stopped
+    depends_on:
+      - bracket-backend
+    environment:
+      NODE_ENV: production
+      # Written into the built web app at start, so the browser calls the API.
+      NEXT_PUBLIC_API_BASE_URL: ${API_URL}
+      # hCaptcha's public test key, as in Bracket's official setup; captcha is
+      # only shown on sign-up, which is closed by default.
+      NEXT_PUBLIC_HCAPTCHA_SITE_KEY: 10000000-ffff-ffff-ffff-000000000001
+    # The image's own healthcheck passes "||" to wget as a second URL and so
+    # never succeeds; this one checks the web app answers.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/login"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  bracket-backend:
+    image: ghcr.io/evroon/bracket-backend:v2.2.5
+    restart: unless-stopped
+    depends_on:
+      bracket-db:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: PRODUCTION
+      PG_DSN: postgresql://bracket:${POSTGRES_PASSWORD}@bracket-db:5432/bracket
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGINS: ${APP_URL}
+      BASE_URL: ${API_URL}
+      # Creates the database tables and this admin account on the first start.
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ALLOW_USER_REGISTRATION: ${ALLOW_USER_REGISTRATION}
+      ALLOW_DEMO_USER_REGISTRATION: "false"
+    volumes:
+      - bracket-static:/app/static
+    # The image's own healthcheck never succeeds (see bracket-frontend).
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8400/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  bracket-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bracket
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: bracket
+    volumes:
+      - bracket-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bracket"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  bracket-static:
+  bracket-db-data:
