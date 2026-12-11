@@ -1,6 +1,6 @@
 name: LibreBooking
 description: "LibreBooking is self-hosted room booking software: your team books meeting rooms, desks and equipment from one calendar, with approvals, quotas and reports."
-version: "7.2.0"
+version: "8.0.0"
 tags: [room booking, meeting room booking, desk booking, resource scheduling, equipment booking, skedda alternative, robin alternative]
 links:
   website: https://github.com/LibreBooking/librebooking
