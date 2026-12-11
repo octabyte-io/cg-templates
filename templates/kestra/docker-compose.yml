@@ -1,0 +1,66 @@
+services:
+  kestra:
+    image: kestra/kestra:v2.1.0
+    restart: unless-stopped
+    # Kestra waits up to 5 minutes for running tasks before it stops.
+    stop_grace_period: 6m
+    command: server standalone
+    depends_on:
+      kestra-db:
+        condition: service_healthy
+      kestra-storage-init:
+        condition: service_completed_successfully
+    # The official compose file also mounts the host's Docker socket and runs as
+    # root for Kestra's Docker task runner. This template leaves both out: Kestra
+    # runs as its own non-root user, and script tasks use the Process runner
+    # (inside the Kestra container) instead of starting Docker containers.
+    environment:
+      KESTRA_CONFIGURATION: |
+        datasources:
+          postgres:
+            url: jdbc:postgresql://kestra-db:5432/kestra
+            driverClassName: org.postgresql.Driver
+            username: kestra
+            password: ${POSTGRES_PASSWORD}
+        kestra:
+          repository:
+            type: postgres
+          queue:
+            type: postgres
+          storage:
+            type: local
+            local:
+              base-path: /app/storage
+          url: ${KESTRA_URL}
+    volumes:
+      - kestra-data:/app/storage
+
+  # Runs once at each start: the storage volume is created owned by root, and
+  # Kestra runs as the "kestra" user (uid 1000), so hand the folder over to it.
+  kestra-storage-init:
+    image: kestra/kestra:v2.1.0
+    restart: "no"
+    user: "0"
+    entrypoint: [chown, "1000:1000", /app/storage]
+    volumes:
+      - kestra-data:/app/storage
+
+  kestra-db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kestra
+      POSTGRES_USER: kestra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      # PostgreSQL 18 images keep their data under /var/lib/postgresql/<major>.
+      - kestra-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kestra -d kestra"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  kestra-data:
+  kestra-db-data:

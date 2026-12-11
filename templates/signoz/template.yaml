@@ -1,0 +1,30 @@
+name: SigNoz
+description: "Self-hosted SigNoz: open-source observability with APM, distributed tracing, log search, metrics, dashboards and alerts in one app, built on OpenTelemetry."
+version: "0.154.0"
+tags: [observability, apm, datadog alternative, opentelemetry, distributed tracing, log management, new relic alternative]
+links:
+  website: https://signoz.io
+  docs: https://signoz.io/docs/
+  source: https://github.com/SigNoz/signoz
+cloudgate: "0.3.11"
+compose: app
+# ClickHouse, the collector and SigNoz together; SigNoz asks for at least 4 GB of memory.
+size: large
+inputs:
+  # The web app's own address (links in alert messages, sign-in redirects).
+  SIGNOZ_URL: { value: "{{domains.signoz.url}}" }
+  # Where your apps send OTLP/HTTP data; shown on SigNoz's onboarding pages.
+  INGESTION_URL: { value: "{{domains.signoz-ingester.url}}" }
+  JWT_SECRET: { generate: hex }
+signIn:
+  firstVisit:
+    path: /signup
+    note: "Create the admin account; the first person to open SigNoz makes it."
+domains:
+  - { service: signoz, port: 8080 }
+  - { service: signoz-ingester, port: 4318 }
+files:
+  - { path: ingester/ingester.yaml }
+  - { path: clickhouse/config.yaml }
+  - { path: clickhouse/functions.yaml }
+  - { path: keeper/keeper.yaml }
