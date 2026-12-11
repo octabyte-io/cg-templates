@@ -1,0 +1,28 @@
+name: CertMate
+description: "Self-hosted CertMate issues, renews and deploys SSL certificates from Let's Encrypt and others, with wildcards, 29 DNS providers and expiry alerts."
+version: "2.64.1"
+tags:
+  - ssl certificate manager
+  - lets encrypt
+  - wildcard certificate
+  - certificate renewal
+  - venafi alternative
+  - certificate lifecycle management
+  - tls certificates
+links:
+  website: https://github.com/fabriziosalmi/certmate
+  docs: https://github.com/fabriziosalmi/certmate/tree/main/docs
+  source: https://github.com/fabriziosalmi/certmate
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  API_BEARER_TOKEN: { generate: hex }
+  SECRET_KEY: { generate: hex }
+  CERTMATE_BACKUP_PASSPHRASE: { generate: hex }
+signIn:
+  firstVisit:
+    path: /
+    note: "Enter the API token API_BEARER_TOKEN from the variables page, then create the admin account."
+domains:
+  - { service: certmate, port: 8000 }

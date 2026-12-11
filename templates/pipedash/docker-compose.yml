@@ -1,0 +1,42 @@
+# From the official SQLite stack (hcavarsan/pipedash v0.16.0,
+# examples/sqlite/docker-compose.yml, and the Docker page of the docs), using
+# the published image instead of a local build. The host port and the sample
+# GitHub providers are left out: providers are added in the web app.
+services:
+  # Runs once before Pipedash, as in the official stack: hands the data volume
+  # to the image's user (65532) and, on the first start only, writes a minimal
+  # config.toml. With a config file present Pipedash skips its setup wizard and
+  # stores everything in SQLite in the volume; the file stays writable, so the
+  # settings the web app saves to it keep working.
+  pipedash-data-init:
+    image: busybox:1.38.0
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - |
+        [ -f /data/config.toml ] || printf '[general]\nmetrics_enabled = true\n\n[server]\nbind_addr = "0.0.0.0:8080"\n\n[storage]\nbackend = "sqlite"\n' > /data/config.toml
+        chown -R 65532:65532 /data
+    volumes:
+      - pipedash-data:/data
+
+  pipedash:
+    image: ghcr.io/hcavarsan/pipedash-web:0.16.0
+    restart: unless-stopped
+    environment:
+      # The binary listens on 127.0.0.1 unless told otherwise.
+      PIPEDASH_BIND_ADDR: 0.0.0.0:8080
+      PIPEDASH_DATA_DIR: /data
+      PIPEDASH_CONFIG_PATH: /data/config.toml
+      PIPEDASH_VAULT_PASSWORD: ${PIPEDASH_VAULT_PASSWORD}
+    volumes:
+      # config.toml, the SQLite database and the encrypted provider tokens.
+      - pipedash-data:/data
+    depends_on:
+      pipedash-data-init:
+        condition: service_completed_successfully
+    # No healthcheck: the image is built from scratch and has no shell, curl
+    # or wget to run one with.
+
+volumes:
+  pipedash-data:
