@@ -1,0 +1,49 @@
+services:
+  multi-scrobbler:
+    image: foxxmd/multi-scrobbler:0.21.7
+    restart: unless-stopped
+    # The image's entrypoint is node; load the small script in files/ first,
+    # then start multi-scrobbler as the image does.
+    command: ["--require", "/cloudgate/clear-empty-env.js", "/app/src/backend/index.ts"]
+    environment:
+      TZ: Etc/UTC
+      # The public address: used for the Spotify and Last.fm callback links
+      # and to recognise the domain the dashboard is opened from.
+      BASE_URL: ${MS_URL}
+      # Built-in sign-in: the "admin" account gets this password on the first
+      # start (it is ignored once a password is set).
+      ADMIN_SETUP_USER: admin
+      ADMIN_SETUP_PW: ${ADMIN_PASSWORD}
+      BETTER_AUTH_SECRET: ${AUTH_SECRET}
+      # Only Cloudgate's proxy reaches the container (no published ports), so
+      # trust the client address it forwards.
+      TRUST_PROXY: "true"
+      # Sources (optional): Spotify, Jellyfin, Plex.
+      SPOTIFY_CLIENT_ID: ${SPOTIFY_CLIENT_ID:-}
+      SPOTIFY_CLIENT_SECRET: ${SPOTIFY_CLIENT_SECRET:-}
+      JELLYFIN_URL: ${JELLYFIN_URL:-}
+      JELLYFIN_APIKEY: ${JELLYFIN_APIKEY:-}
+      JELLYFIN_USER: ${JELLYFIN_USER:-}
+      PLEX_URL: ${PLEX_URL:-}
+      PLEX_TOKEN: ${PLEX_TOKEN:-}
+      # Clients (optional): Last.fm, ListenBrainz, Maloja.
+      LASTFM_API_KEY: ${LASTFM_API_KEY:-}
+      LASTFM_SECRET: ${LASTFM_SECRET:-}
+      LZ_TOKEN: ${LZ_TOKEN:-}
+      LZ_USER: ${LZ_USER:-}
+      MALOJA_URL: ${MALOJA_URL:-}
+      MALOJA_API_KEY: ${MALOJA_API_KEY:-}
+    volumes:
+      # The database, sign-in data, logs and any config files.
+      - multi-scrobbler-config:/config
+      - ../files/clear-empty-env.js:/cloudgate/clear-empty-env.js:ro
+    # The image is distroless (no shell, curl or wget); this is its own check.
+    healthcheck:
+      test: ["CMD", "/nodejs/bin/node", "/app/healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+volumes:
+  multi-scrobbler-config:

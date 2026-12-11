@@ -1,0 +1,163 @@
+# Based on the official docker/docker-compose.yml (github.com/clearml/clearml-server, v2.4.0):
+# the API server, web server, file server, the async_delete worker, MongoDB, Elasticsearch and
+# Redis. Left out: agent-services, which runs privileged and needs the host's Docker socket.
+# The services keep their official names: the web server's nginx proxies /api to apiserver:8008
+# and /files to fileserver:8081, and the file server finds the API at apiserver:8008.
+#
+# Settings are passed as CLEARML__<section>__<key> variables, which ClearML reads as HOCON,
+# so text values are wrapped in double quotes.
+x-clearml-env: &clearml-env
+  CLEARML_ELASTIC_SERVICE_HOST: elasticsearch
+  CLEARML_ELASTIC_SERVICE_PORT: 9200
+  CLEARML_MONGODB_SERVICE_HOST: mongo
+  CLEARML_MONGODB_SERVICE_PORT: 27017
+  CLEARML_REDIS_SERVICE_HOST: redis
+  CLEARML_REDIS_SERVICE_PORT: 6379
+  # The image ships fixed, publicly known secrets and system credentials; replace them.
+  CLEARML__secure__http__session_secret__apiserver: '"${SESSION_SECRET}"'
+  CLEARML__secure__auth__token_secret: '"${TOKEN_SECRET}"'
+  CLEARML__secure__credentials__apiserver__user_key: '"${APISERVER_KEY}"'
+  CLEARML__secure__credentials__apiserver__user_secret: '"${APISERVER_SECRET}"'
+  CLEARML__secure__credentials__fileserver__user_key: '"${FILESERVER_KEY}"'
+  CLEARML__secure__credentials__fileserver__user_secret: '"${FILESERVER_SECRET}"'
+  CLEARML__services__async_urls_delete__fileserver__url_prefixes: '["${CLEARML_URL}/files"]'
+
+services:
+  apiserver:
+    image: clearml/server:2.4.0
+    restart: unless-stopped
+    command: [apiserver]
+    depends_on:
+      mongo:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *clearml-env
+      CLEARML_SERVER_DEPLOYMENT_TYPE: linux
+      CLEARML__apiserver__pre_populate__enabled: "true"
+      CLEARML__apiserver__pre_populate__zip_files: /opt/clearml/db-pre-populate
+      CLEARML__apiserver__pre_populate__artifacts_path: /mnt/fileserver
+      CLEARML__services__async_urls_delete__enabled: "true"
+      # Sign-in with a username and password (fixed users) instead of the default
+      # name-only sign-in, so the public address is not open to anyone.
+      CLEARML__apiserver__auth__fixed_users__enabled: "true"
+      CLEARML__apiserver__auth__fixed_users__pass_hashed: "false"
+      CLEARML__apiserver__auth__fixed_users__users: '[{username: "admin", password: "${ADMIN_PASSWORD}", name: "Admin"}]'
+    volumes:
+      - clearml-logs:/var/log/clearml
+      - clearml-config:/opt/clearml/config
+      - clearml-fileserver:/mnt/fileserver
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8008/debug.ping || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  fileserver:
+    image: clearml/server:2.4.0
+    restart: unless-stopped
+    command: [fileserver]
+    environment:
+      <<: *clearml-env
+      CLEARML__fileserver__delete__allow_batch: "true"
+    volumes:
+      - clearml-logs:/var/log/clearml
+      - clearml-fileserver:/mnt/fileserver
+      - clearml-config:/opt/clearml/config
+
+  webserver:
+    image: clearml/server:2.4.0
+    restart: unless-stopped
+    command: [webserver]
+    environment:
+      # nginx listens on IPv4 only; servers without IPv6 refuse the [::]:80 listener.
+      DISABLE_NGINX_IPV6: "true"
+    depends_on:
+      apiserver:
+        condition: service_healthy
+
+  # Deletes the files of deleted experiments from the file server in the background.
+  async_delete:
+    image: clearml/server:2.4.0
+    restart: unless-stopped
+    depends_on:
+      apiserver:
+        condition: service_healthy
+    environment:
+      <<: *clearml-env
+      PYTHONPATH: /opt/clearml/apiserver
+    entrypoint:
+      - python3
+      - -m
+      - jobs.async_urls_delete
+      - --fileserver-host
+      - http://fileserver:8081
+    volumes:
+      - clearml-logs:/var/log/clearml
+      - clearml-config:/opt/clearml/config
+
+  # Single-node discovery skips Elasticsearch's production bootstrap checks (so the official
+  # file's memlock and nofile ulimits are left out; Docker's default file limit is enough), and
+  # with mmap off it does not need the host's vm.max_map_count raised.
+  elasticsearch:
+    image: elasticsearch:8.19.9
+    restart: unless-stopped
+    environment:
+      cluster.name: clearml
+      cluster.routing.allocation.node_initial_primaries_recoveries: "500"
+      cluster.routing.allocation.disk.watermark.low: 500mb
+      cluster.routing.allocation.disk.watermark.high: 500mb
+      cluster.routing.allocation.disk.watermark.flood_stage: 500mb
+      discovery.type: single-node
+      http.compression_level: "7"
+      node.name: clearml
+      node.store.allow_mmap: "false"
+      reindex.remote.whitelist: "'*.*'"
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms2g -Xmx2g
+    volumes:
+      - clearml-elastic-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+  mongo:
+    image: mongo:8.0.15
+    restart: unless-stopped
+    command: --setParameter internalQueryMaxBlockingSortMemoryUsageBytes=196100200
+    volumes:
+      - clearml-mongo-data:/data/db
+      - clearml-mongo-config:/data/configdb
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:8.2.3
+    restart: unless-stopped
+    volumes:
+      - clearml-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  clearml-logs:
+  clearml-config:
+  clearml-fileserver:
+  clearml-elastic-data:
+  clearml-mongo-data:
+  clearml-mongo-config:
+  clearml-redis-data:

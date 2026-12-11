@@ -1,0 +1,36 @@
+name: Saleor
+description: "Self-hosted Saleor: open-source headless e-commerce with a GraphQL API and a dashboard for products, orders, customers and channels. Bring your own storefront."
+version: "3.23.53"
+tags: [shopify alternative, headless commerce, graphql ecommerce, commercetools alternative, ecommerce platform, online store backend]
+links:
+  website: https://saleor.io
+  docs: https://docs.saleor.io
+  source: https://github.com/saleor/saleor
+cloudgate: "0.3.11"
+compose: app
+# The API (two web workers), the Celery worker and Postgres together need about 2 GB.
+size: medium
+inputs:
+  DASHBOARD_URL: { value: "{{domains.saleor.url}}" }
+  DASHBOARD_HOST: { value: "{{domains.saleor.host}}" }
+  API_URL: { value: "{{domains.saleor-api.url}}" }
+  API_HOST: { value: "{{domains.saleor-api.host}}" }
+  SECRET_KEY: { generate: hex }
+  DB_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: You sign in to the Saleor dashboard with this email. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      format: email
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+domains:
+  # The dashboard, where staff manage products, orders and customers.
+  - { service: saleor, port: 80 }
+  # The GraphQL API (/graphql/) that the dashboard and storefronts call, and the
+  # uploaded product images (/media/).
+  - { service: saleor-api, port: 80 }
+files:
+  - { path: api-nginx.conf }

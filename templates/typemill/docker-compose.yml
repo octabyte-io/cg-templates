@@ -1,0 +1,25 @@
+services:
+  typemill:
+    image: kixote/typemill:v2.29.0
+    restart: unless-stopped
+    environment:
+      # Typemill runs behind Cloudgate's proxy; read the X-Forwarded-* headers so
+      # links and redirects use the site's https address.
+      TYPEMILL_PROXY_DETECTION: "true"
+    volumes:
+      - typemill-settings:/var/www/html/settings
+      - typemill-content:/var/www/html/content
+      - typemill-media:/var/www/html/media
+      - typemill-data:/var/www/html/data
+      - typemill-cache:/var/www/html/cache
+      - typemill-plugins:/var/www/html/plugins
+      - typemill-themes:/var/www/html/themes
+
+volumes:
+  typemill-settings:
+  typemill-content:
+  typemill-media:
+  typemill-data:
+  typemill-cache:
+  typemill-plugins:
+  typemill-themes:

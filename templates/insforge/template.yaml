@@ -1,0 +1,36 @@
+name: InsForge
+description: "Self-hosted InsForge is an open-source backend for apps built by AI coding agents: Postgres database, sign-in, file storage, edge functions and an MCP server."
+version: "v2.3.5"
+tags: [firebase alternative, supabase alternative, self-hosted backend as a service, open source backend, backend for ai coding agents, mcp server, postgres backend]
+links:
+  website: https://insforge.dev
+  docs: https://docs.insforge.dev
+  source: https://github.com/InsForge/InsForge
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # The dashboard's and API's public address; auth emails and storage links use it.
+  APP_URL: { value: "{{domains.insforge.url}}" }
+  ADMIN_USERNAME:
+    ask:
+      label: Admin username
+      description: The name you sign in to the InsForge dashboard with.
+      default: admin
+  ADMIN_PASSWORD: { generate: password }
+  # Signs every API token (and PostgREST checks them with it). Changing it signs everyone out.
+  JWT_SECRET: { generate: hex }
+  # Encrypts stored secrets (function secrets, API keys). Never change it after setup.
+  ENCRYPTION_KEY: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+signIn:
+  username: ADMIN_USERNAME
+  password: ADMIN_PASSWORD
+domains:
+  - { service: insforge, port: 7130 }
+files:
+  - { path: db-init.sql }
+  - { path: jwt.sql }
+  - { path: postgresql.conf }
+  - { path: deno-server.ts.txt }
+  - { path: worker-template.js }

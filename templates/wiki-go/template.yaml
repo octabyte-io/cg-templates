@@ -1,0 +1,17 @@
+name: Wiki-Go
+description: "Wiki-Go is a self-hosted Markdown wiki with no database: nested pages, page history, search, comments, Kanban boards and access rules for your team."
+version: "1.9.7"
+tags: [wiki, flat file wiki, markdown wiki, confluence alternative, notion alternative, knowledge base, team documentation]
+links:
+  website: https://wikigo.leomoon.com
+  docs: https://github.com/leomoon-studios/wiki-go#readme
+  source: https://github.com/leomoon-studios/wiki-go
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+signIn:
+  firstVisit:
+    path: /
+    note: "Sign in as admin with the password admin, then change the password in the admin settings."
+domains:
+  - { service: wiki-go, port: 8080 }

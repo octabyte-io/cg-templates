@@ -36,7 +36,7 @@ faq:
   - q: Is GrowthBook free?
     a: Yes, the self-hosted GrowthBook is free, with unlimited users, feature flags, experiments and traffic, and one project. It is open core, so most of its code is open source under the MIT licence while paid features, such as the visual editor, safe rollouts, scheduled flags and SSO, need an Enterprise licence key. You pay only for your server.
   - q: Is GrowthBook a good alternative to LaunchDarkly?
-    a: Yes, for teams that want feature flags, targeting, percentage rollouts and A/B tests on their own server with no fee per seat. GrowthBook has a LaunchDarkly importer for flags, environments, targeting and rollout rules, though some enterprise workflow features, such as approvals and custom roles, are paid.
+    a: Yes, for teams that want feature flags, targeting, percentage rollouts and A/B tests on their own server with no fee per seat. GrowthBook has a LaunchDarkly importer for flags, environments, targeting and rollout rules, though some enterprise workflow features, such as approvals and custom roles, are paid. If you only need flags, gradual rollouts and kill switches without experiment analysis, [Unleash](/templates/unleash/) is another self-hosted option.
   - q: Can GrowthBook replace Optimizely?
     a: Partly. The free edition runs A/B tests that a developer sets up in your website or app, with results from your own data. Optimizely-style no-code page editing is GrowthBook's visual editor, which is a paid feature.
   - q: Do I need a data warehouse to use GrowthBook?

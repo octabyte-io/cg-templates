@@ -1,0 +1,33 @@
+name: Huly
+description: "Self-hosted Huly: an open-source, all-in-one team workspace with issue tracking, team chat, shared documents and a planner, in place of separate tools."
+version: "v0.7.432"
+tags: [linear alternative, all-in-one workspace, project management, issue tracker, slack alternative, notion alternative, jira alternative]
+links:
+  website: https://huly.io
+  docs: https://github.com/hcengineering/huly-selfhost
+  source: https://github.com/hcengineering/platform
+cloudgate: "0.3.11"
+compose: app
+# Huly's self-hosting guide asks for at least 2 CPUs and 8 GB of memory: the stack
+# runs about a dozen services, CockroachDB, Redpanda, Elasticsearch and MinIO.
+size: xlarge
+inputs:
+  # Signs the tokens every Huly service hands to the others.
+  HULY_SECRET: { generate: hex }
+  CR_PASSWORD: { generate: password }
+  MINIO_PASSWORD: { generate: password }
+  # The browser reaches Huly's services under this address (pages, accounts, files)...
+  HULY_URL: { value: "{{domains.nginx.url}}" }
+  # ...and its live connections (the transactor and the document collaborator) over WebSocket.
+  HULY_WS_URL: { value: "wss://{{domains.nginx.host}}" }
+signIn:
+  firstVisit:
+    path: /login/signUp
+    note: "Sign up with your name, email and a password, then create a workspace. Anyone who can open the address can sign up and make a workspace; there is no separate admin account."
+# Huly's own nginx (as in the official huly-selfhost setup) routes /_accounts,
+# /_transactor, /_collaborator, /_rekoni and /_stats to their services and
+# everything else to the front end, so it is the service that gets the address.
+domains:
+  - { service: nginx, port: 80 }
+files:
+  - { path: nginx.conf }

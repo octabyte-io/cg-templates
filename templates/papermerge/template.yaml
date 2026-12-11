@@ -1,0 +1,31 @@
+name: Papermerge
+description: "Self-hosted Papermerge DMS reads your scanned paperwork with OCR, files it in folders and categories, and finds any page with full-text search."
+version: "3.5.3"
+tags: [document management, dms, ocr, docuware alternative, m-files alternative, scanned documents, paperless office]
+links:
+  website: https://papermerge.com
+  docs: https://docs.papermerge.io
+  source: https://github.com/papermerge/papermerge-core
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  SECRET_KEY: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+  ADMIN_USERNAME:
+    ask:
+      label: Admin username
+      description: The name you sign in with. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      default: admin
+      pattern: "[a-z][a-z0-9_-]{2,31}"
+  ADMIN_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The email address of the admin account.
+      format: email
+signIn:
+  username: ADMIN_USERNAME
+  password: ADMIN_PASSWORD
+domains:
+  - { service: papermerge, port: 80 }

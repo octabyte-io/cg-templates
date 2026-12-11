@@ -1,0 +1,21 @@
+name: Hasura GraphQL Engine
+description: "Self-hosted Hasura GraphQL Engine gives your PostgreSQL database an instant GraphQL API, with row-level permissions, live subscriptions and a web console."
+version: "2.51.9"
+tags: [graphql api, hasura graphql engine, postgres graphql, aws appsync alternative, backend as a service, instant api]
+links:
+  website: https://hasura.io
+  docs: https://hasura.io/docs/2.0/index/
+  source: https://github.com/hasura/graphql-engine
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # Protects the console and the API: the console asks for it, and admin API
+  # calls send it in the x-hasura-admin-secret header.
+  HASURA_ADMIN_SECRET: { generate: password }
+  POSTGRES_PASSWORD: { generate: password }
+signIn:
+  password: HASURA_ADMIN_SECRET
+  path: /console
+domains:
+  - { service: hasura, port: 8080 }
