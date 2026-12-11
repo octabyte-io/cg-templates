@@ -1,0 +1,227 @@
+# From the docker-compose.yml attached to Meelo's v3.13.2 release (the setup its
+# wiki describes), with: images pinned, no "ports:", named volumes for the music
+# library and config, settings.json and nginx.conf.template from files/, and
+# FileBrowser Quantum added to upload music.
+services:
+  # The router (Meelo's own nginx.conf.template, as files/meelo.conf.tmpl): the web address points here.
+  # It sends /api, /scanner and /matcher to those services and everything else
+  # to the web app.
+  meelo:
+    image: nginx:1.31.8-alpine
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_started
+      front:
+        condition: service_started
+    environment:
+      PORT: "5000"
+      FRONT_URL: http://front:3000
+      SERVER_URL: http://server:4000
+      SCANNER_URL: http://scanner:8133
+      MATCHER_URL: http://matcher:6789
+    volumes:
+      - ../files/meelo.conf.tmpl:/etc/nginx/templates/meelo.conf.template:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # The API: the library, users, playlists and metadata.
+  server:
+    image: arthichaud/meelo-server:v3.13.2
+    init: true
+    restart: unless-stopped
+    # The image's own command is "yarn run prisma migrate dev && yarn run
+    # start:prod", and its "yarn" makes Corepack download Yarn from the internet
+    # on every start. This runs the same two steps with the Prisma and Node the
+    # image already holds, applying migrations with "migrate deploy" (the
+    # production form, which never resets the database).
+    command: ["/bin/sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node dist/src/main"]
+    depends_on:
+      db:
+        condition: service_healthy
+      meilisearch:
+        condition: service_healthy
+      mq:
+        condition: service_healthy
+    environment:
+      TRANSCODER_URL: http://transcoder:7666
+      MEILI_HOST: http://meilisearch:7700
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      RABBITMQ_URL: amqp://meelo:${RABBITMQ_PASSWORD}@mq:5672
+      DATABASE_URL: postgresql://meelo:${DB_PASSWORD}@db:5432/meelo?schema=public
+      JWT_SIGNATURE: ${JWT_SIGNATURE}
+      API_KEYS: ${API_KEYS}
+      INTERNAL_DATA_DIR: /data
+      INTERNAL_CONFIG_DIR: /config
+      # The first account created is the admin; later ones wait for the admin
+      # to enable them.
+      ENABLE_USER_REGISTRATION: "1"
+      ALLOW_ANONYMOUS: "0"
+    volumes:
+      - meelo-music:/data
+      # Artwork Meelo downloads or extracts, next to settings.json.
+      - meelo-config:/config
+      - ../files/settings.json:/config/settings.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- localhost:4000"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # Reads the music files and their tags into the library.
+  scanner:
+    image: arthichaud/meelo-scanner:v3.13.2
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+    environment:
+      API_URL: http://server:4000
+      INTERNAL_CONFIG_DIR: /config
+      INTERNAL_DATA_DIR: /data
+      API_KEYS: ${API_KEYS}
+    volumes:
+      - meelo-music:/data:ro
+      - meelo-config:/config:ro
+      - ../files/settings.json:/config/settings.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- localhost:8133"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # Looks up genres, descriptions, ratings and lyrics (MusicBrainz and others).
+  matcher:
+    image: arthichaud/meelo-matcher:v3.13.2
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+      mq:
+        condition: service_healthy
+    environment:
+      API_URL: http://server:4000
+      INTERNAL_CONFIG_DIR: /config
+      API_KEYS: ${API_KEYS}
+      RABBITMQ_URL: amqp://meelo:${RABBITMQ_PASSWORD}@mq:5672
+    volumes:
+      - meelo-config:/config:ro
+      - ../files/settings.json:/config/settings.json:ro
+
+  # The web app.
+  front:
+    image: arthichaud/meelo-front:v3.13.2
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+      scanner:
+        condition: service_healthy
+    environment:
+      PUBLIC_SERVER_URL: ${PUBLIC_URL}/api
+      SSR_SERVER_URL: http://server:4000
+      PUBLIC_SCANNER_URL: ${PUBLIC_URL}/scanner
+      SSR_SCANNER_URL: http://scanner:8133
+      PUBLIC_MATCHER_URL: ${PUBLIC_URL}/matcher
+      SSR_MATCHER_URL: http://matcher:6789
+
+  # Converts files the browser can't play (Kyoo's transcoder, as Meelo ships it).
+  transcoder:
+    image: ghcr.io/zoriya/kyoo_transcoder:5.2.1
+    restart: unless-stopped
+    cpus: 1
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GOCODER_SAFE_PATH: /data
+      PGUSER: meelo
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: meelo
+      PGHOST: db
+      PGPORT: "5432"
+    volumes:
+      - meelo-music:/data:ro
+      - meelo-transcoder-cache:/cache
+
+  db:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: meelo
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: meelo
+    volumes:
+      - meelo-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meelo -d meelo"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.5.1
+    restart: unless-stopped
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_LOG_LEVEL: WARN
+    volumes:
+      - meelo-search:/meili_data
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--spider", "http://0.0.0.0:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mq:
+    image: rabbitmq:4.3.7-alpine
+    restart: unless-stopped
+    # RabbitMQ keeps its data per host name, so it stays fixed.
+    hostname: meelo-mq
+    environment:
+      RABBITMQ_DEFAULT_USER: meelo
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - meelo-mq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  # FileBrowser Quantum: upload music from the browser at its own address,
+  # into the same volume Meelo reads. Its default settings serve /srv
+  # with password sign-in and sign-ups off. FILEBROWSER_ADMIN_PASSWORD sets the
+  # password of the user "admin" (created on first start, and set back to this
+  # value on every start). Runs as root so it can write to the shared volume,
+  # which the images create owned by root.
+  filebrowser:
+    image: gtstef/filebrowser:2.0.2-stable-slim
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      FILEBROWSER_ADMIN_PASSWORD: ${FILEBROWSER_ADMIN_PASSWORD}
+    volumes:
+      - meelo-music:/srv
+      # Its database and settings.
+      - filebrowser-data:/home/filebrowser/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  meelo-music:
+  meelo-config:
+  meelo-db:
+  meelo-search:
+  meelo-mq:
+  meelo-transcoder-cache:
+  filebrowser-data:

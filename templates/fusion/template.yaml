@@ -1,0 +1,19 @@
+name: Fusion
+description: "Fusion is a lightweight, self-hosted RSS reader for one person: news sites and blogs in groups, with search, stars and phone-app sync, in place of Feedly."
+version: "1.3.2"
+tags: [self-hosted rss reader, lightweight rss reader, fusion rss reader, feedly alternative, inoreader alternative, fever api rss reader]
+links:
+  website: https://github.com/0x2E/fusion
+  docs: https://github.com/0x2E/fusion#readme
+  source: https://github.com/0x2E/fusion
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  # Fusion has a single login: one password, no user name. Cloudgate creates
+  # it; it is shown afterwards on the app's variables page.
+  FUSION_PASSWORD: { generate: password }
+signIn:
+  password: FUSION_PASSWORD
+domains:
+  - { service: fusion, port: 8080 }

@@ -1,0 +1,20 @@
+name: Swagger UI
+description: "Self-hosted Swagger UI turns your OpenAPI file into interactive API docs on your own address, with Try it out, instead of SwaggerHub or ReadMe."
+version: "5.36.0"
+tags: [swagger ui, swaggerhub alternative, readme alternative, openapi documentation, interactive api docs, api documentation, swagger ui docker]
+links:
+  website: https://swagger.io/tools/swagger-ui/
+  docs: https://swagger.io/docs/open-source-tools/swagger-ui/usage/installation/
+  source: https://github.com/swagger-api/swagger-ui
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  SWAGGER_JSON_URL:
+    ask:
+      label: OpenAPI document address
+      description: The public address of the OpenAPI (Swagger) JSON or YAML file to show, for example https://api.example.com/openapi.json. Leave the sample to start with the Petstore demo API.
+      format: url
+      default: https://petstore3.swagger.io/api/v3/openapi.json
+domains:
+  - { service: swagger-ui, port: 8080 }

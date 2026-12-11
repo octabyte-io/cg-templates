@@ -1,0 +1,17 @@
+name: Typemill
+description: "Typemill is a self-hosted Markdown CMS for manuals, docs and handbooks: publish a website and export PDF or ePUB ebooks, with no database."
+version: "2.29.0"
+tags: [gitbook alternative, documentation cms, flat file cms, markdown cms, knowledge base, ebook publishing, helpjuice alternative]
+links:
+  website: https://typemill.net
+  docs: https://docs.typemill.net
+  source: https://github.com/typemill/typemill
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+signIn:
+  firstVisit:
+    path: /tm/setup
+    note: "Create the admin account; the first person to open Typemill makes it."
+domains:
+  - { service: typemill, port: 80 }

@@ -1,0 +1,19 @@
+services:
+  swagger-ui:
+    # The official image, built by the Swagger UI project from each release:
+    # the static Swagger UI app served by nginx on port 8080.
+    image: swaggerapi/swagger-ui:v5.36.0
+    restart: unless-stopped
+    environment:
+      # The OpenAPI document Swagger UI loads on open. The visitor's browser
+      # fetches it, so the address must be reachable from the browser and the
+      # API must allow cross-origin requests from this site.
+      SWAGGER_JSON_URL: ${SWAGGER_JSON_URL}
+      # Don't send the document's address to swagger.io's online validator.
+      VALIDATOR_URL: none
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    # No volumes: Swagger UI keeps no data on the server.

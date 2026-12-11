@@ -1,0 +1,24 @@
+services:
+  scalar:
+    # The official image (scalarapi/api-reference), built from
+    # integrations/docker in the scalar/scalar repo: Caddy serving the Scalar
+    # API Reference page on port 8080, with no database and no sign-in.
+    image: scalarapi/api-reference:0.6.38
+    restart: unless-stopped
+    environment:
+      # The Scalar configuration, as JSON. "sources" lists the API documents
+      # the page shows; any other Scalar option (theme, layout, ...) can be
+      # added here.
+      API_REFERENCE_CONFIG: '{"sources":[{"url":"${OPENAPI_URL}"}]}'
+    volumes:
+      # OpenAPI or AsyncAPI files (.json, .yaml, .yml) put here are found at
+      # start-up and shown instead of the address above, one per document.
+      - scalar-docs:/docs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  scalar-docs:
