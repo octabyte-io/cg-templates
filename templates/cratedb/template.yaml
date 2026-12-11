@@ -1,0 +1,19 @@
+name: CrateDB
+description: "Self-hosted CrateDB is an open-source distributed SQL database for real-time analytics on time series, JSON, log and sensor data."
+version: "6.5.2"
+tags: [elasticsearch alternative, distributed sql database, time series database, real-time analytics database, postgresql compatible, iot database]
+links:
+  website: https://cratedb.com
+  docs: https://cratedb.com/docs/
+  source: https://github.com/crate/crate
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # Password of the "admin" superuser for the Admin UI, the HTTP API and the PostgreSQL wire protocol.
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: cratedb, port: 4200 }

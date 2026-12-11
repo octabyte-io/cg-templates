@@ -1,0 +1,22 @@
+name: RSSMonster
+description: "RSSMonster is a self-hosted RSS reader for the news sites and blogs you follow, with smart folders, reading rules and OPML import from Feedly or Inoreader."
+version: "2.3.0"
+tags: [rss reader, self-hosted rss reader, feed reader, news aggregator, feedly alternative, inoreader alternative, fever api]
+links:
+  website: https://pietheinstrengholt.github.io/rssmonster/
+  docs: https://pietheinstrengholt.github.io/rssmonster/
+  source: https://github.com/pietheinstrengholt/rssmonster
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # Signs sign-in tokens; keep it stable so people stay signed in.
+  JWT_SECRET: { generate: hex }
+  # Protects Fever API credentials; changing it invalidates them.
+  FEVER_CREDENTIAL_SECRET: { generate: hex }
+signIn:
+  firstVisit:
+    path: /
+    note: "Select Create an account; the first account becomes the admin. There is no default password."
+domains:
+  - { service: rssmonster, port: 3000 }

@@ -1,0 +1,47 @@
+services:
+  supersecret:
+    image: algolia/supersecretmessage:0.6.0
+    restart: unless-stopped
+    depends_on:
+      openbao:
+        condition: service_healthy
+    environment:
+      VAULT_ADDR: http://openbao:8200
+      VAULT_TOKEN: ${VAULT_TOKEN}
+      SUPERSECRETMESSAGE_HTTP_BINDING_ADDRESS: ":8082"
+      # Cloudgate serves the app over HTTPS in front of this container.
+      SUPERSECRETMESSAGE_HTTPS_REDIRECT_ENABLED: "false"
+      SUPERSECRETMESSAGE_ALLOWED_ORIGINS: ${APP_URL}
+      # Rate limiting is per visitor: believe X-Forwarded-For only from the
+      # proxy on the private network in front of the app.
+      SUPERSECRETMESSAGE_TRUSTED_PROXIES: "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Secrets live in OpenBao (the MPL-2.0 fork of HashiCorp Vault), run in
+  # memory as in the project's own compose file: an unread message is gone
+  # when this container restarts, and nothing is ever written to disk.
+  openbao:
+    image: openbao/openbao:2.7.3
+    restart: unless-stopped
+    command: ["server", "-dev", "-dev-no-store-token"]
+    environment:
+      BAO_DEV_ROOT_TOKEN_ID: ${VAULT_TOKEN}
+      BAO_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"
+      # The app only accepts one-time links whose token starts with "hvs."
+      # or "hvb.". OpenBao issues those (server side consistent tokens) only
+      # with disable_ssct_tokens set to false; its default gives "s." tokens.
+      BAO_LOCAL_CONFIG: '{"disable_ssct_tokens": false}'
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "bao", "status", "-address=http://127.0.0.1:8200"]
+      interval: 10s
+      timeout: 5s
+      retries: 10

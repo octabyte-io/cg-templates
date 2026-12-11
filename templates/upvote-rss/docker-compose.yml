@@ -1,0 +1,17 @@
+services:
+  upvote-rss:
+    image: ghcr.io/johnwarne/upvote-rss:v1.8.2
+    restart: unless-stopped
+    environment:
+      # Optional: only needed for Reddit feeds. Other platforms need no keys.
+      REDDIT_USER: ${REDDIT_USER}
+      REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID}
+      REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET}
+      TZ: UTC
+    volumes:
+      # Cached API responses, feeds, parsed webpages and AI summaries; kept
+      # across updates so summaries are not generated (and paid for) twice.
+      - upvote-rss-cache:/app/cache
+
+volumes:
+  upvote-rss-cache:
