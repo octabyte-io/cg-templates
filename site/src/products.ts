@@ -940,6 +940,13 @@ export const PRODUCTS: Product[] = [
     pick: 'gathio',
   },
   {
+    id: 'skribbl-io',
+    name: 'skribbl.io',
+    job: 'drawing and guessing games',
+    lede: 'Scribble.rs is a free, open-source skribbl.io alternative: the same draw-and-guess game in the browser, with private lobbies you share by link, your own word lists and no accounts, on your own server. skribbl.io is free to play but shows ads and runs every game on its servers; self-hosted Scribble.rs has no ads and keeps private games on your server, though its public lobbies fill only with people who use your server.',
+    pick: 'scribble-rs',
+  },
+  {
     id: 'facebook-events',
     name: 'Facebook Events',
     icon: 'facebook',
@@ -1102,6 +1109,14 @@ export const PRODUCTS: Product[] = [
     job: 'publishing team documentation',
     lede: 'Wiki.js is a free, open-source GitBook alternative for documentation written in Markdown, with two-way Git sync, a visual editor and pages readers can open without an account. GitBook charges for each published site and for every user after the first; self-hosted Wiki.js has no paid edition and no user limit, though it has no GitBook importer.',
     pick: 'wikijs',
+  },
+  {
+    id: 'read-the-docs',
+    name: 'Read the Docs',
+    icon: 'readthedocs',
+    job: 'hosting versioned documentation',
+    lede: 'DOCAT is a free, open-source Read the Docs alternative for hosting docs you already build: upload the HTML from MkDocs, Sphinx, mdBook or any other tool, and readers switch between every version from a menu, with one version tagged latest. Read the Docs is free only for open-source projects, with adverts, and private docs start on its paid Business plans; self-hosted DOCAT has no adverts or plan, though it does not build your docs from Git or search across them.',
+    pick: 'docat',
   },
   {
     id: 'google-sheets',
@@ -2027,6 +2042,20 @@ export const PRODUCTS: Product[] = [
     job: 'streaming your own films and series',
     lede: 'Jellyfin is the free, open-source Emby alternative: it began as a fork of Emby and streams your own films, series and music to browsers, phones and TVs. Emby keeps offline downloads, DVR and hardware transcoding for its paid Premiere plan; Jellyfin includes them all free.',
     pick: 'jellyfin',
+  },
+  {
+    id: 'put-io',
+    name: 'Put.io',
+    job: 'fetching torrents and streaming them from the cloud',
+    lede: 'Webtor is a free, open-source Put.io alternative that fetches torrents on your own server and streams them in your browser: paste a magnet link and play a video straight away, or download one file or the whole torrent as a ZIP. Put.io is a paid subscription with more storage on each higher plan; self-hosted Webtor has no plan and no storage limit beyond your disk, though it has no phone or TV apps of its own, only the browser and a Stremio add-on, and a new torrent plays only as fast as the people sharing it.',
+    pick: 'webtor',
+  },
+  {
+    id: 'seedr',
+    name: 'Seedr',
+    job: 'downloading and streaming torrents in the cloud',
+    lede: 'Webtor is a free, open-source Seedr alternative that downloads torrents on your own server and streams them in your browser, with no torrent client on your device: play a video before it finishes, or download one file or the whole torrent as a ZIP. Seedr’s free plan gives you a small amount of storage and its paid plans add more; self-hosted Webtor has no storage plan beyond your server’s disk, though a new torrent plays only as fast as the people sharing it.',
+    pick: 'webtor',
   },
   {
     id: 'gamma',
@@ -3618,6 +3647,13 @@ export const PRODUCTS: Product[] = [
     pick: 'kokoro-fastapi',
   },
   {
+    id: 'speechify',
+    name: 'Speechify',
+    job: 'reading documents aloud',
+    lede: 'OpenReader is a free, open-source Speechify alternative that reads your EPUB, PDF, Word, Markdown and text files aloud while highlighting each word, and exports them as M4B or MP3 audiobooks. Speechify keeps its premium voices and features for a paid subscription; self-hosted OpenReader has no subscription and keeps your documents on your own server, though its free built-in voice covers five languages, premium cloud voices bill your own API key, and it has no Android app.',
+    pick: 'openreader',
+  },
+  {
     id: 'openai-tts',
     name: 'OpenAI Text to Speech',
     icon: 'openai',
@@ -3872,6 +3908,13 @@ export const PRODUCTS: Product[] = [
     job: 'shared online whiteboards',
     lede: 'AFFiNE is the self-hosted Miro alternative we recommend: an endless whiteboard with sticky notes, shapes, connectors, frames and live editing together, where every board is also a page you can write in. Miro keeps only three boards editable on its free plan and charges per member after that; AFFiNE is free on your own server for up to 10 members per workspace, though it has far fewer templates and integrations than Miro.',
     pick: 'affine',
+  },
+  {
+    id: 'heptabase',
+    name: 'Heptabase',
+    job: 'visual notes on whiteboards',
+    lede: 'Ideon is a free, open-source Heptabase alternative for laying out notes on a canvas: Markdown notes, checklists, kanban boards, diagrams and sketches become blocks you connect on an endless board, edited by several people at once on your own server. Heptabase is a paid subscription with desktop and phone apps and PDF highlighting; self-hosted Ideon has no fee per person, but it runs in the browser only and is built for team projects more than personal study.',
+    pick: 'ideon',
   },
   {
     id: 'onetimesecret',
@@ -4651,6 +4694,13 @@ export const PRODUCTS: Product[] = [
     pick: 'shadowbroker',
   },
   {
+    id: 'ham-radio-deluxe',
+    name: 'Ham Radio Deluxe',
+    job: 'amateur radio logging',
+    lede: 'Wavelog is a free, open-source Ham Radio Deluxe alternative for your logbook: log contacts in any browser on a computer or phone, sync with LoTW, eQSL, QRZ.com and Club Log, track DXCC and other awards, and share one log with a club station. Ham Radio Deluxe is a paid Windows program, with yearly renewals for updates and support, that also covers rig control and digital modes; Wavelog runs on your own server instead, with rig control through its free WLGate helper and no digital-mode software of its own.',
+    pick: 'wavelog',
+  },
+  {
     id: 'marinetraffic',
     name: 'MarineTraffic',
     job: 'tracking ships live on a map',
@@ -4792,6 +4842,14 @@ export const PRODUCTS: Product[] = [
     job: 'site and app search',
     lede: 'Typesense is a free, open-source Algolia alternative: a fast search engine with typo tolerance, filters, facets, synonyms and vector search that you call over an API, and it works with Algolia’s InstantSearch widgets through an adapter. Algolia charges by search requests and records; self-hosted Typesense has no per-search or per-record fee, though it has no admin dashboard and keeps its whole index in memory.',
     pick: 'typesense',
+  },
+  {
+    id: 'meilisearch-cloud',
+    name: 'Meilisearch Cloud',
+    icon: 'meilisearch',
+    job: 'site and app search with Meilisearch',
+    lede: 'Meilisearch-UI with Meilisearch is the free, open-source Meilisearch Cloud alternative: the same Meilisearch search engine on your own server, with a browser dashboard to manage indexes, documents, settings, tasks and API keys. Meilisearch Cloud is the paid hosting from Meilisearch’s makers, billed monthly by instance size plus disk and bandwidth; self-hosting has no subscription, though you run, update and back up the server yourself, and the dashboard has no search analytics.',
+    pick: 'meilisearch-ui',
   },
   {
     id: 'commercetools',

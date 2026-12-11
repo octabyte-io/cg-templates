@@ -1,0 +1,32 @@
+name: OpenReader
+description: "Self-hosted OpenReader reads your PDF, EPUB, Word and text files aloud with each word highlighted, and turns them into M4B or MP3 audiobooks."
+version: "5.7.0"
+tags: [speechify alternative, text to speech reader, read pdf aloud, epub to audiobook, read along, kokoro tts, self-hosted text to speech]
+links:
+  website: https://openreader.richardr.dev
+  docs: https://docs.openreader.richardr.dev
+  source: https://github.com/richardr1126/openreader
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  BASE_URL: { value: "{{domains.openreader.url}}" }
+  # The address browsers load playback audio from.
+  WORKER_URL: { value: "{{domains.openreader-worker.url}}" }
+  # Signs sessions and encrypts saved provider keys; keep it for good.
+  AUTH_SECRET: { generate: base64 }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The email address the first administrator signs in with.
+      format: email
+  # The first administrator's password (OpenReader needs at least 16 characters).
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+domains:
+  # The reader itself.
+  - { service: openreader, port: 3003 }
+  # The compute worker's playback address; browsers stream the spoken audio from it.
+  - { service: openreader-worker, port: 8081 }

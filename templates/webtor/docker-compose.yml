@@ -1,0 +1,27 @@
+# From Webtor's official all-in-one image and its documented docker run
+# command, with the image pinned, the port left out (Cloudgate routes the web
+# address) and the three documented volumes kept as named volumes.
+services:
+  webtor:
+    image: ghcr.io/webtor-io/self-hosted:2.2.3
+    restart: unless-stopped
+    environment:
+      # The address people open; links and the session cookie follow it.
+      DOMAIN: ${DOMAIN}
+      # Locks the whole interface behind a login with this password.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # Pinned so private-tracker records survive container upgrades.
+      PRIVATE_TRACKERS_KEY: ${PRIVATE_TRACKERS_KEY}
+    volumes:
+      # Torrent download cache (disposable; cleaned automatically when space runs low).
+      - webtor-data:/data
+      # The embedded PostgreSQL database: accounts, library, settings.
+      - webtor-pgdata:/pgdata
+      # The embedded S3 store: posters, uploaded subtitles, .torrent files, Vault.
+      # Must be a named volume (it keeps metadata in extended attributes).
+      - webtor-storage:/storage
+
+volumes:
+  webtor-data:
+  webtor-pgdata:
+  webtor-storage:
