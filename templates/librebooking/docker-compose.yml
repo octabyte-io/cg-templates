@@ -1,5 +1,5 @@
 # From the official example (github.com/LibreBooking/docker, .examples/docker/docker-compose-local.yml,
-# tag 3.5.2, written for 7.2.0; the image is now pinned to 8.0.0 because the 7.2.0 tag was removed from Docker Hub). Settings are LB_* variables, each one
+# tag 3.5.2, the image build 7.2.0 shipped with; the template now pins 8.0.0 because Docker Hub no longer has 7.2.0). Settings are LB_* variables, each one
 # overriding a key of config.php (LB_ + the key in capitals, dots as underscores).
 x-librebooking-env: &librebooking-env
   LB_DATABASE_HOSTSPEC: librebooking-db
