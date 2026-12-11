@@ -748,3 +748,9 @@ user guide's [back up a whole Compose stack](https://cloudgate.octabyte.io/docs/
 | 675 | Tinyauth | `tinyauth` | Alternatives or compare page | 1 | todo |
 | 676 | Tracearr | `tracearr` | Alternatives or compare page | 1 | todo |
 | 677 | Warracker | `warracker` | Alternatives or compare page | 1 | todo |
+| 678 | Harness Open Source | `harness` | Alternatives or compare page | 5 | todo |
+| 679 | InfluxDB | `influxdb` | Alternatives or compare page | 3 | todo |
+| 680 | Swagger UI | `swagger-ui` | Alternatives or compare page | 3 | todo |
+| 681 | Temporal | `temporal` | Alternatives or compare page | 3 | todo |
+| 682 | marimo | `marimo` | Alternatives or compare page | 2 | todo |
+| 683 | Supabase | `supabase` | Alternatives or compare page | 2 | todo |
