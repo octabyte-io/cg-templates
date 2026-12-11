@@ -1,0 +1,22 @@
+name: Harness Open Source
+description: "Self-hosted Harness Open Source (formerly Gitness): Git hosting, pull-request reviews and a private package registry on your own server."
+version: "3.3.0"
+tags: [harness open source, gitness, github alternative, git hosting, code review, docker registry, artifactory alternative]
+links:
+  website: https://www.harness.io/open-source
+  docs: https://developer.harness.io/docs/open-source
+  source: https://github.com/harness/harness
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  GITNESS_URL_BASE: { value: "{{domains.harness.url}}" }
+  GITNESS_ENCRYPTER_SECRET: { generate: password }
+  GITNESS_REGISTRY_HTTP_SECRET: { generate: hex }
+  USER_SIGNUP_ENABLED: { value: "true" }
+signIn:
+  firstVisit:
+    path: /register
+    note: "Sign up to create your account; the first account made is the admin. Then set USER_SIGNUP_ENABLED to false on the variables page once your team has joined."
+domains:
+  - { service: harness, port: 3000 }
