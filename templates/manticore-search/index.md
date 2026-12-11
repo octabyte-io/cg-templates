@@ -39,8 +39,6 @@ faq:
     a: Yes, for full-text, vector and log search when you want something lighter, queried with SQL. Manticore accepts Elasticsearch-style bulk writes, so tools like Logstash, Filebeat and Fluent Bit can send data to it. It does not run the rest of the Elastic stack, Kibana 8 does not work with it, and OpenSearch Dashboards works only with limits.
   - q: How do I sign in to Manticore Search the first time?
     a: "Manticore Search has no sign-in page, because it is a search database without a web screen. Cloudgate turns on its authentication and creates the user admin with a generated password, which you copy from the stack's [Variables tab](https://cloudgate.octabyte.io/docs/guide/compose-stacks#set-variables-for-the-compose-file). Send that user and password with every request to the web address, or create a token for your app; opening the address in a browser asks for them and then shows a short JSON reply."
-  - q: Does self-hosted Manticore Search have a dashboard?
-    a: No, Manticore Search has no web interface of its own. You work with it from a MySQL client, the HTTP JSON API or an official client library. For charts, it can be used with Grafana, Apache Superset, OpenSearch Dashboards (with limits) or Kibana 7.6.
   - q: How do I move from Elasticsearch to Manticore Search?
     a: There is no migration tool; you create your tables in Manticore and send your records again. Manticore accepts Elasticsearch's bulk and insert format, so a script or log shipper that writes to Elasticsearch can often point at Manticore with small changes. Searches have to be rewritten in SQL or Manticore's JSON format.
   - q: What server size do I need for Manticore Search?

@@ -45,8 +45,6 @@ faq:
     a: Instrument your app with OpenTelemetry and point it at HyperDX's second web address over HTTPS (OTLP over HTTP), with the ingestion key from HyperDX's settings in the Authorization header. Data sent without the key is refused. Cloudgate gives HyperDX this second address next to the address of its screens.
   - q: What server size do I need for HyperDX?
     a: HyperDX's makers recommend at least 4 GB of memory and 2 CPU cores, so Cloudgate gives it a large server. Its ClickHouse database keeps every log, trace and replay you send, so plan the disk for your data volume and how long you keep it.
-  - q: Does HyperDX send data to its makers?
-    a: Yes, HyperDX sends anonymous usage statistics to its makers by default. Your logs, traces and replays stay on your server.
   - q: How do I back up self-hosted HyperDX?
     a: "Back up the ClickHouse volume (hyperdx-clickhouse-data), which holds your logs, traces, metrics and replays, and the MongoDB volume (hyperdx-mongo-data), which holds users, saved searches, dashboards and alerts, and keep a copy of the EXPRESS_SESSION_SECRET, TOKEN_ENCRYPTION_KEY, INGESTION_API_KEY and CLICKHOUSE_PASSWORD variables. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([how it works](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back together."
 screenshots:

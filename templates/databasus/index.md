@@ -48,7 +48,7 @@ faq:
   - q: Where does Databasus keep backups, and are they encrypted?
     a: Databasus keeps backups on the server's own disk or in storage you add, such as Amazon S3, Cloudflare R2, Azure Blob Storage, a NAS, FTP or SFTP. Every backup is encrypted with AES-256-GCM using the master key, and Databasus also backs up its own settings to the same storage.
   - q: How do I back up self-hosted Databasus?
-    a: "Back up its one volume, databasus-data, which holds its settings, any backups kept on local disk and the master key file, secret.key; keep a separate copy of the master key too. In Cloudgate, a whole-stack backup on the stack's Volume backups tab copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back together."
+    a: "Back up its one volume, databasus-data, which holds its settings, any backups kept on local disk and the master key file, secret.key; keep a separate copy of the master key too. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([how it works](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back together."
 screenshots:
   - src: screenshots/dashboard.webp
     alt: "The Databasus dashboard in light mode, with a list of three databases stored on local disk and S3, a grid of health checks with a few failures, a Make backup right now button and a table of daily backups with their status, size of about 5 GB and duration of about 2 minutes"
