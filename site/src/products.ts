@@ -4699,6 +4699,8 @@ export const PRODUCTS: Product[] = [
     job: 'headless commerce',
     lede: 'Saleor is a free, open-source commercetools alternative: a headless commerce engine with a GraphQL API for products, stock, checkout, orders and promotions across several channels, currencies and languages, run on your own server. commercetools is a proprietary cloud platform sold on enterprise contracts; self-hosted Saleor has no licence fee and no fee tied to sales, though you build and host the storefront yourself.',
     pick: 'saleor',
+  },
+  {
     id: 'back4app',
     name: 'Back4App',
     job: 'running a Parse app backend',
