@@ -4008,6 +4008,14 @@ export const PRODUCTS: Product[] = [
     pick: 'privatebin',
   },
   {
+    id: 'github-gist',
+    name: 'GitHub Gist',
+    icon: 'github',
+    job: 'sharing code snippets',
+    lede: 'Opengist is a free, open-source GitHub Gist alternative for keeping and sharing code snippets, notes and config files on your own server: every snippet is a Git repository you can clone and push, with public, unlisted and private snippets, search, revisions, forks and embeds. GitHub Gist is free, but its secret gists are only unlisted, so anyone with the link can read them; Opengist keeps private snippets behind your own sign-in, though it has none of GitHub’s community or integrations.',
+    pick: 'opengist',
+  },
+  {
     id: 'slido',
     name: 'Slido',
     job: 'live audience Q&A and polls',
@@ -4858,6 +4866,14 @@ export const PRODUCTS: Product[] = [
     pick: 'pipedash',
   },
   {
+    id: 'datadog-continuous-profiler',
+    name: 'Datadog Continuous Profiler',
+    icon: 'datadog',
+    job: 'continuous profiling',
+    lede: 'Grafana Pyroscope is a free, open-source Datadog Continuous Profiler alternative: your services send it profiles all the time, and it shows which functions use the most CPU, memory and other resources over time, as flame graphs and tables, on your own server. Datadog charges for Continuous Profiler per profiled host, standalone or as part of APM Enterprise; self-hosted Pyroscope has no per-host fee, though it has no automated insights, and comparison and diff flame graphs need Grafana alongside it.',
+    pick: 'pyroscope',
+  },
+  {
     id: 'aws-appsync',
     name: 'AWS AppSync',
     job: 'managed GraphQL APIs',
@@ -4982,6 +4998,14 @@ export const PRODUCTS: Product[] = [
     job: 'log search and analysis',
     lede: 'OpenObserve is a free, open-source Splunk alternative for searching and alerting on logs: it collects logs, metrics and traces on your own server, lets you search them in SQL and turns any search into a chart, a dashboard or an alert. Splunk is priced by how much data you bring in or the computing your searches use, so costs climb as log volumes grow; self-hosted OpenObserve has no fee per gigabyte and accepts Splunk’s HTTP Event Collector format, though it uses SQL instead of SPL and has no Splunk apps or add-ons.',
     pick: 'openobserve',
+  },
+  {
+    id: 'elastic-cloud',
+    name: 'Elastic Cloud',
+    icon: 'elasticcloud',
+    job: 'log search and analytics',
+    lede: 'Quickwit is the free, open-source Elastic Cloud alternative we recommend for searching logs and traces: it accepts Elasticsearch’s bulk uploads and its most-used search requests, so many existing log senders and clients only need a new address, and it keeps its indexes on your own server. Elastic Cloud is billed by the resources you run or, on Serverless, by each gigabyte you send and keep; self-hosted Quickwit has no fee per gigabyte, though it has no Kibana, alerts or dashboards of its own, and CrateDB is there for teams who want SQL analytics with full-text search.',
+    pick: 'quickwit',
   },
   {
     id: 'liquibase',
