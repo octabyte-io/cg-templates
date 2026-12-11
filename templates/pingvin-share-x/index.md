@@ -47,6 +47,8 @@ faq:
     a: The first account you create becomes the admin, and there is no default password. Open the app's address, choose Sign up and create your account, then open the admin settings and set App URL to the app's web address, and turn off open sign-up if only your team should have accounts.
   - q: How big can files be in Pingvin Share X?
     a: Up to 1 GB per share by default, and the admin can raise that in the settings. Beyond that, the only limit is your server's disk.
+  - q: Can I move my transfers from WeTransfer to Pingvin Share X?
+    a: No, and there is rarely a need, because WeTransfer transfers expire. Upload the files you still need to send in Pingvin Share X and send a new link.
   - q: How do I back up self-hosted Pingvin Share X?
     a: "Back up its two volumes: pingvin-share-x-data, which holds the database of accounts, shares and settings and the uploaded files, and pingvin-share-x-images, which holds the logo you set. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([how it works](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies both from the same moment to S3-compatible storage on a schedule, and Restore puts them back."
 screenshots:

@@ -45,6 +45,8 @@ faq:
     a: Open the PDF, click "Share to sign with multiple people", choose how long to keep it and start sharing, then send the link to each signer by email or chat. Everyone who opens the link adds their signature to the same PDF.
   - q: Are my PDFs stored on the server?
     a: No, not unless you share them for signing. PDFs you sign alone, organize or compress are processed by your server and not kept. A PDF shared for several signers is stored, encrypted with a key only the signers have if you leave that option on, and deleted after the period you pick, from one hour to one year after the last signature.
+  - q: Can I move my files from iLovePDF or Smallpdf to Signature PDF?
+    a: There is nothing to move. iLovePDF and Smallpdf work on files you upload and download, and Signature PDF opens the same PDFs. Download anything you kept in their cloud storage first, then open each PDF in Signature PDF when you need to sign or tidy it.
   - q: How do I back up self-hosted Signature PDF?
     a: "Back up Signature PDF's one volume (signaturepdf-data), which holds the PDFs shared for signing by several people; PDFs you sign alone are never stored. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([how it works](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back."
 screenshots:

@@ -41,8 +41,8 @@ faq:
     a: Partly. Ideon gives a whole team the same kind of visual canvas of notes and links on its own server, with no paid team plan. Heptabase is a more polished personal note tool with desktop and phone apps, while Ideon runs in the browser only and cannot import from Heptabase.
   - q: How do I sign in to Ideon the first time?
     a: The first person to open Ideon's web address creates the admin account on its setup page, with an email, username, name and password; there is no default password. New sign-ups are then off, and the admin invites the rest of the team; email invitations need an email (SMTP) server connected first.
-  - q: Can I bring my notes from Obsidian into Ideon?
-    a: Yes, Ideon imports an Obsidian vault uploaded as a ZIP file into a new project. You can also drop files and folders onto a canvas, and export any Ideon project as an .ideon file to import elsewhere.
+  - q: Can I import my Miro boards or Obsidian notes into Ideon?
+    a: Ideon cannot import Miro or Heptabase boards, so you rebuild the ones you still use as blocks on a canvas. It does import an Obsidian vault uploaded as a ZIP file into a new project, you can drop files and folders onto a canvas, and any Ideon project exports as an .ideon file you can import again.
   - q: Does Ideon have a phone app?
     a: No, Ideon has no phone or desktop app. It runs in the web browser, and its layout is built to work on phone screens too.
   - q: How do I back up self-hosted Ideon?

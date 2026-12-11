@@ -42,6 +42,8 @@ faq:
     a: Yes, anyone with the link or QR code of a shared folder can open it and download its files without signing in. Only folders can be shared, and a share stays open until you stop it on the Sharings tab, so share only what is meant to be passed on.
   - q: How much space does each Quickshare user get?
     a: Each user starts with 100 MB of space and a speed limit for uploads and downloads. The admin can raise both for each user in Settings, up to what your server's disk holds.
+  - q: Can I move my files from WeTransfer or Dropbox to Quickshare?
+    a: There is nothing to move from WeTransfer, because its transfers expire. From Dropbox, download your files and upload them to Quickshare in the browser; hundreds of files go in one upload, and if one stops, uploading the same file again carries on where it left off. Raise the 100 MB space limit first, and share the folders again, because Dropbox links do not carry over.
   - q: How do I back up self-hosted Quickshare?
     a: "Back up Quickshare's one volume (quickshare-data), which holds every user's files, the database with users and shares, and the log. In Cloudgate, a whole-stack backup on the stack's Volume backups tab ([how it works](https://cloudgate.octabyte.io/docs/guide/backups#back-up-a-whole-compose-stack)) copies every volume from the same moment to S3-compatible storage on a schedule, and Restore puts them back."
 screenshots:
