@@ -1,0 +1,42 @@
+# Meilisearch-UI's "lite" image (https://github.com/eyeix/meilisearch-ui#lightweight-mirror-image):
+# the built dashboard served by nginx on port 24900. It keeps the instances you
+# add, and their API keys, in your browser, and calls Meilisearch from there.
+# Singleton mode is left out on purpose: it builds the API key into the page
+# for anyone who opens it.
+# Meilisearch runs next to it, as in its Docker guide
+# (https://www.meilisearch.com/docs/guides/docker), and answers CORS requests
+# from any origin, so the dashboard can reach it at its own address.
+services:
+  meilisearch-ui:
+    image: eyeix/meilisearch-ui:v0.15.3-lite
+    restart: unless-stopped
+    # The image's nginx also listens on [::]:24900 and refuses to start on a
+    # server without IPv6. Drop that line only there, then start as the image does.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - "[ -e /proc/net/if_inet6 ] || sed -i '/listen \\[::\\]/d' /etc/nginx/templates-available/*.template; exec /docker-entrypoint.sh nginx -g 'daemon off;'"
+    depends_on:
+      meilisearch:
+        condition: service_healthy
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.60.1
+    restart: unless-stopped
+    environment:
+      # Production mode: every request needs a key, and the built-in search
+      # preview page is turned off.
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meilisearch-data:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  meilisearch-data:

@@ -1,0 +1,20 @@
+name: DOCAT
+description: "DOCAT is self-hosted documentation hosting: upload MkDocs, Sphinx or any HTML docs and keep every version online, one click apart."
+version: "1.6.2"
+tags: [read the docs alternative, self-hosted documentation hosting, versioned docs, mkdocs hosting, sphinx docs hosting, docs hosting]
+links:
+  website: https://github.com/docat-org/docat
+  docs: https://github.com/docat-org/docat/blob/main/doc/getting-started.md
+  source: https://github.com/docat-org/docat
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: docat, port: 80 }
+files:
+  - { path: docat-nginx.conf }
