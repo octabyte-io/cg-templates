@@ -9,12 +9,17 @@ apps:
   semaphore-ui:
     fit: "Covers the job for teams whose runbooks are Ansible playbooks, Terraform or OpenTofu code, or Bash, PowerShell and Python scripts: each becomes a task template anyone on the team can run from the browser or on a cron schedule, with a full log of every run, workflows that branch on success or failure, and failure messages to Slack, Microsoft Teams, email and other apps. It reaches servers over SSH through Ansible rather than from a node list with job steps, keeps keys encrypted in its Key Store, and has no approvals or PagerDuty incident integration; single sign-on and LDAP are in its paid Pro edition."
     import: no
+  dagu:
+    fit: "Runs scripts and commands as workflows on a schedule or on demand, with steps that reach other servers over SSH, typed forms so people start a workflow with the right inputs, approval steps, per-step logs and run history, from one program with no database. The free edition has one admin login, and more users, roles, single sign-on, audit logs and PagerDuty or Slack incident routing need its paid licences."
+    import: no
 moving: |
   There is no import from Rundeck or Runbook Automation, so recreate your jobs in xyOps. Sign in as admin with the password Cloudgate shows, then add your servers under Servers, Add Server, which installs the xySat agent on each one; where Rundeck reached a server over SSH, xyOps needs that agent instead. Add each job as an event with its script, the servers it runs on and its schedule, then rebuild multi-step jobs as workflows. Recreate notifications as email or web hook actions, set up single sign-on if your team uses it, and run both tools side by side until the jobs match.
 
   OliveTin has no import either. Sign in as admin with the ADMIN_PASSWORD Cloudgate generated, then add an action to its config.yaml file for each job people start by hand, with its command, any input it should ask for and who may run it, and restart the app. Commands run inside the app, so jobs for other servers connect over SSH with a key kept in the app's data volume. Give scheduled jobs a cron schedule on the same action.
 
   Semaphore UI has no import from Rundeck either. Sign in as the admin you chose with the password Cloudgate shows, create a project, then add an SSH key to the Key Store, the Git repository holding your playbooks or scripts, and an inventory of the servers they run on. Turn each Rundeck job into a task template, give scheduled jobs a cron schedule, chain multi-step jobs into a workflow, and set up chat or email messages for failed runs. Run both side by side until the jobs match.
+
+  Dagu has no import from Rundeck either. Sign in as admin with the password Cloudgate shows you, then rewrite each job as a YAML workflow in the web editor, with SSH steps for the servers it runs on, parameters for the inputs people choose and a schedule where it had one. With one login in the free edition, it suits jobs a small team runs rather than self-service for many people.
 faq:
   - q: "Is Rundeck free?"
     a: "Rundeck's community edition is free and open source, but single sign-on, high availability, workflow visualisation, advanced scheduling, job queuing and node health checks are in its commercial edition, PagerDuty Runbook Automation. xyOps includes all of those in its free, open-source version."
@@ -28,6 +33,8 @@ faq:
     a: "Choose xyOps to replace Runbook Automation as a whole: scheduled jobs across many servers, multi-step workflows with approvals and alerts when a job fails. Choose Semaphore UI if your runbooks are Ansible playbooks or Terraform code: it runs them from Git, on demand or on a schedule, with a log of every run, over SSH with no agent to install. Choose OliveTin if what you mainly need is self-service: a page of buttons that run set commands, with checked input, access rules and a log, for people who shouldn't have a terminal."
   - q: "Can Semaphore UI run jobs over SSH without an agent, like Rundeck?"
     a: "Yes. Semaphore UI runs Ansible, which reaches your servers over SSH with a key from its Key Store, so nothing is installed on them. Plain scripts run on the Semaphore server itself, so a script that works on other servers connects to them itself."
+  - q: "When should I choose Dagu?"
+    a: "Choose Dagu if one person or a small team runs the jobs and wants scripts, SSH commands and approvals as YAML workflows with a web UI, from one program with no database. Choose xyOps, Semaphore UI or OliveTin when several people need their own logins."
 ---
 
 PagerDuty Runbook Automation is the commercial edition of Rundeck, the runbook automation tool PagerDuty maintains: teams use it to schedule jobs, run scripts across many servers and let others start approved tasks themselves. PagerDuty prices the hosted version per user each month plus a platform fee, and the self-hosted version on request.

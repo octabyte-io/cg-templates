@@ -6,10 +6,15 @@ apps:
   hermes-agent:
     fit: "Finishes tasks with tools, like ChatGPT agent: it browses the web, reads and writes files, runs code and commands, with a safety check on risky commands. It adds memory of you and your projects, skills it learns from finished work, scheduled jobs, and access from Telegram, WhatsApp, Slack and other chat apps. It needs an AI model you connect, more setup, and care over who can reach it."
     import: no
+  open-terminal:
+    fit: "Gives the AI in your self-hosted Open WebUI a computer of its own, as ChatGPT agent has: it runs commands and code, reads and writes files, and uses a Chromium browser and a Linux desktop in a sandbox on your server, with the files, terminal, browser and desktop shown next to the chat. It is an add-on rather than an agent on its own: it needs Open WebUI and a model that is good at using tools, and it is less polished than ChatGPT."
+    import: no
 moving: |
   Your ChatGPT chats do not move across. Sign in to Agent Zero as admin with the password Cloudgate shows you, then connect a model: sign in with your ChatGPT account to use Codex models, add an API key from a provider such as OpenAI or Anthropic, or point it at a model server you run. Set up a project for each kind of task with its own instructions and files, and keep passwords the agent needs in project secrets. Try it first on tasks that do not touch accounts or money.
 
   With Hermes Agent, sign in as admin with the password Cloudgate shows you, add an API key for OpenAI or another provider on the Keys page and pick a model. Connect the chat apps you want on the Channels page, approve who may message it, and set up recurring tasks as scheduled jobs.
+
+  Open Terminal works through [Open WebUI](../../templates/open-webui/), so set that up first. Copy the API key Cloudgate shows you into Open WebUI's Open Terminal settings together with Open Terminal's address, choose a model that handles tools well, and ask it in a chat to run code or work on files.
 faq:
   - q: "Can Agent Zero use my ChatGPT account?"
     a: "Yes, for Codex models. You can sign in with a ChatGPT account instead of an API key, or use another AI provider or a local model."
@@ -19,7 +24,9 @@ faq:
     a: "It runs code inside its own container, separate from the rest of your server, but it can use whatever you give it, such as API keys, passwords and files. Keep secrets in project secrets, and check its work before it acts on accounts, money or production systems."
   - q: "Should I choose Agent Zero or Hermes Agent?"
     a: "Choose Agent Zero for ChatGPT agent-style tasks you watch on its own Linux desktop, such as research, code and documents. Choose Hermes Agent for an assistant you message from Telegram, WhatsApp, Slack and other chat apps, which remembers your work, learns skills and runs scheduled jobs."
-cost: "Agent Zero and Hermes Agent are both free and open source under the MIT licence, with no paid edition. Neither brings AI of its own, so the AI provider you connect bills you for what the agent uses, and long tasks can use a lot; a local model has no usage fee. To run either you need Cloudgate and a server: use hosted Cloudgate, which can also provide the server, or install Cloudgate on a server of your own for free. Cloudgate's plans and prices are at cloudgate.octabyte.io/pricing."
+  - q: "Where does Open Terminal fit?"
+    a: "Choose Open Terminal if you already use Open WebUI and want its AI to run code, work on files and use a browser on a machine on your server. It has no chat of its own, so it is not a standalone agent like Agent Zero or Hermes Agent."
+cost: "Agent Zero, Hermes Agent and Open Terminal are all free and open source under the MIT licence, with no paid edition, though Open Terminal also needs Open WebUI. None brings AI of its own, so the AI provider you connect bills you for what the agent uses, and long tasks can use a lot; a local model has no usage fee. To run any of them you need Cloudgate and a server: use hosted Cloudgate, which can also provide the server, or install Cloudgate on a server of your own for free. Cloudgate's plans and prices are at cloudgate.octabyte.io/pricing."
 ---
 
 ChatGPT agent is the agent mode in OpenAI's ChatGPT: you give it a task, and it uses a virtual computer on OpenAI's servers to browse the web, run code and create files, asking before important actions. It comes with paid ChatGPT plans.

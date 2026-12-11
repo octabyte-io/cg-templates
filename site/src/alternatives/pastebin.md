@@ -6,8 +6,13 @@ apps:
   microbin:
     fit: "Shares text and code with syntax highlighting, and also files, short links and a QR code for each upload, from your own address with no adverts. Uploads expire after 24 hours by default, can delete themselves after a set number of reads and can carry a password; encryption in the browser is a choice for each upload, not always on as in PrivateBin. It has no user accounts and no public archive or search like Pastebin's."
     import: no
+  bytestash:
+    fit: "Keeps snippets rather than quick pastes: each person has an account with a searchable library of code snippets with tags and syntax highlighting, and any snippet can be shared by a link that expires or requires sign-in, or made public. Snippets are stored readable on your server rather than encrypted in the browser as in PrivateBin, and it has no public archive of pastes."
+    import: no
 moving: |
   There is nothing to import. Pastes are short-lived and PrivateBin cannot read Pastebin's, so copy any paste you still need into a new PrivateBin paste and share the new link. Choose a default expiry that suits your team, such as one week, and turn on burn after reading for anything sensitive. Keep the delete link that PrivateBin shows after you create a paste, since there is no account to find it again. MicroBin works the same way: paste the text, choose its syntax, expiry and whether it burns after reading, choose encryption for anything private, and share the link or its QR code. Its admin page, behind the admin password Cloudgate generated, lists and removes every upload.
+
+  ByteStash has no Pastebin import either. Create the first account at /register, save the pastes you want to keep as snippets with tags, and share them with a link that can expire.
 faq:
   - q: "Can the person who runs the server read my pastes?"
     a: "Not in PrivateBin. The text is encrypted in your browser and the key stays in the part of the link after the # sign, which browsers never send to the server. You do trust whoever runs it not to change the app's code. Anyone with the full link can read it, so add a password and send it another way for anything sensitive. In MicroBin the server can read a paste unless you choose encryption in the browser for that upload."
@@ -17,6 +22,8 @@ faq:
     a: "Not in PrivateBin: it has no accounts, so it keeps no list. Save each link, and the delete link if you might want to remove a paste early. MicroBin has no accounts either, but its admin page lists every upload on your server."
   - q: "Should I choose PrivateBin or MicroBin?"
     a: "Choose PrivateBin if every paste must be encrypted so your server can never read it. Choose MicroBin if you also want to share files, up to 2 GB per upload, turn long addresses into short links and show a QR code for each upload, with encryption as a choice for each upload."
+  - q: "Should I choose ByteStash instead?"
+    a: "Choose ByteStash if you want to keep your snippets in a searchable library with accounts, rather than share short-lived pastes. Its snippets are not encrypted in the browser, so PrivateBin stays the choice for sensitive text."
 ---
 
 Pastebin.com is the best-known site for sharing text and code by link. Developers use it for logs, snippets and configuration files, and it has a public archive of pastes anyone can browse.

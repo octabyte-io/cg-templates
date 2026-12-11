@@ -697,6 +697,14 @@ export const PRODUCTS: Product[] = [
     pick: 'open-design',
   },
   {
+    id: 'claude-cowork',
+    name: 'Claude Cowork',
+    icon: 'claude',
+    job: 'AI agents that do knowledge work for a team',
+    lede: 'Agenta is the free, open-source Claude Cowork alternative we recommend: a shared workspace where your team builds AI agents by describing the job, gives each one a browser and files, and uses them from the web app, Slack, Telegram or WhatsApp Business, with the AI model you choose. Claude Cowork comes with paid Claude plans and works only with Anthropic’s models; self-hosted Agenta has no seat fee and keeps agents and their files on your server, though it is less polished and you look after the server.',
+    pick: 'agenta',
+  },
+  {
     id: 'v0',
     name: 'v0',
     icon: 'vercel',
@@ -4354,6 +4362,14 @@ export const PRODUCTS: Product[] = [
     pick: 'code-server',
   },
   {
+    id: 'github-gist',
+    name: 'GitHub Gist',
+    icon: 'github',
+    job: 'keeping and sharing code snippets',
+    lede: 'ByteStash is a free, open-source GitHub Gist alternative: a private, searchable home for your code snippets on your own server, with tags, several files per snippet, syntax highlighting and share links that can expire. Secret gists on GitHub are unlisted rather than private, so anyone with the link can read them, and every gist sits in a GitHub account; ByteStash keeps snippets behind your own sign-in, with accounts for your team, though it has no forks, comments or Git history.',
+    pick: 'bytestash',
+  },
+  {
     id: 'gitpod',
     name: 'Gitpod',
     icon: 'gitpod',
@@ -4447,6 +4463,13 @@ export const PRODUCTS: Product[] = [
     job: 'managing app secrets',
     lede: 'Infisical is a free, open-core Doppler alternative: one place for your team’s API keys, passwords and app settings, kept per project and environment, which apps fetch through its CLI, API or SDKs, and it can copy in your Doppler secrets one config at a time. Doppler is hosted and charges per user after the first 3 on its free plan; self-hosted Infisical keeps your secrets on your own server with no per-user fee, though secret rotation, single sign-on and audit logs need a paid licence.',
     pick: 'infisical',
+  },
+  {
+    id: 'composio',
+    name: 'Composio',
+    job: 'connecting AI agents to apps and their logins',
+    lede: 'OneCLI is a free, open-source Composio alternative for one job Composio does: keeping the API keys and app logins your AI agents use in a vault on your own server, adding them to each request on the way out so the agent never holds them, and asking you before risky actions. Composio is a hosted service that connects agents to over 2,000 apps, with self-hosting only on its Enterprise plan; OneCLI connects about 75 apps by OAuth and any HTTP API by key, has no catalogue of ready-made agent tools, and a self-hosted install is for one person.',
+    pick: 'onecli',
   },
   {
     id: 'hashicorp-vault',

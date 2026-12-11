@@ -1,0 +1,22 @@
+name: OneCLI
+description: "Self-hosted OneCLI is a vault for your AI agents' API keys: agents call services through it and never hold the keys, with approvals for risky actions."
+version: "3.2.0"
+tags: [ai agent secrets, api key vault, composio alternative, claude code api keys, credential gateway, ai agent security]
+links:
+  website: https://onecli.sh
+  docs: https://onecli.sh/docs
+  source: https://github.com/onecli/onecli
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  APP_URL: { value: "{{domains.proxy.url}}" }
+  POSTGRES_PASSWORD: { generate: password }
+  BETTER_AUTH_SECRET: { generate: base64 }
+  SECRET_ENCRYPTION_KEY: { generate: base64 }
+  GATEWAY_INTERNAL_SECRET: { generate: base64 }
+  CREDENTIAL_PEPPER_SECRET: { generate: base64 }
+domains:
+  - { service: proxy, port: 80 }
+files:
+  - { path: Caddyfile.txt }
