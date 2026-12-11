@@ -1,0 +1,15 @@
+name: OTS
+description: "Self-hosted OTS sends passwords, notes and files as one-time secret links, encrypted in your browser, in place of Onetime Secret or Privnote."
+version: "1.24.0"
+tags: [one-time secret, onetimesecret alternative, privnote alternative, share passwords securely, self-destructing messages, encrypted links]
+links:
+  website: https://ots.fyi
+  docs: https://github.com/Luzifer/ots/wiki
+  source: https://github.com/Luzifer/ots
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  VALKEY_PASSWORD: { generate: password }
+domains:
+  - { service: ots, port: 3000 }

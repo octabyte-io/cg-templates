@@ -1,0 +1,86 @@
+# From upstream's docker-compose.yml.example at v3.8.0: the API server, the
+# deriver (the background worker that turns messages into memory), PostgreSQL
+# with pgvector and Redis. The published image replaces the local build; the
+# optional MCP server and monitoring stack are left out.
+
+# The settings the API, the deriver and the token printer share.
+x-honcho-env: &honcho-env
+  DB_CONNECTION_URI: postgresql+psycopg://honcho:${DB_PASSWORD}@honcho-db:5432/honcho
+  CACHE_URL: redis://honcho-redis:6379/0?suppress=true
+  CACHE_ENABLED: "true"
+  VECTOR_STORE_TYPE: pgvector
+  # The API is on a public address, so every request needs a token.
+  AUTH_USE_AUTH: "true"
+  AUTH_JWT_SECRET: ${AUTH_JWT_SECRET}
+  LLM_OPENAI_API_KEY: ${LLM_OPENAI_API_KEY}
+  LOG_LEVEL: INFO
+
+services:
+  honcho:
+    image: ghcr.io/plastic-labs/honcho:v3.8.0
+    restart: unless-stopped
+    # Applies the database migrations, then starts the API.
+    entrypoint: ["sh", "docker/entrypoint.sh"]
+    depends_on:
+      honcho-db:
+        condition: service_healthy
+      honcho-redis:
+        condition: service_healthy
+    environment: *honcho-env
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  honcho-deriver:
+    image: ghcr.io/plastic-labs/honcho:v3.8.0
+    restart: unless-stopped
+    entrypoint: ["/app/.venv/bin/python", "-m", "src.deriver"]
+    depends_on:
+      honcho:
+        condition: service_healthy
+    environment: *honcho-env
+
+  # Prints an admin API token (no expiry) to its logs at each start. Open
+  # this container's logs from Cloudgate to copy it.
+  honcho-admin-token:
+    image: ghcr.io/plastic-labs/honcho:v3.8.0
+    restart: "no"
+    entrypoint: ["/app/.venv/bin/python", "scripts/generate_jwt.py", "--admin"]
+    depends_on:
+      honcho:
+        condition: service_healthy
+    environment: *honcho-env
+
+  honcho-db:
+    image: pgvector/pgvector:0.8.7-pg15
+    restart: unless-stopped
+    command: ["postgres", "-c", "max_connections=200"]
+    environment:
+      POSTGRES_USER: honcho
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: honcho
+    volumes:
+      - honcho-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U honcho -d honcho"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  honcho-redis:
+    image: redis:8.2.13-alpine
+    restart: unless-stopped
+    volumes:
+      - honcho-redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  honcho-db-data:
+  honcho-redis-data:
