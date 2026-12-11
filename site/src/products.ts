@@ -1112,6 +1112,14 @@ export const PRODUCTS: Product[] = [
     pick: 'wikijs',
   },
   {
+    id: 'read-the-docs',
+    name: 'Read the Docs',
+    icon: 'readthedocs',
+    job: 'hosting versioned documentation',
+    lede: 'DOCAT is a free, open-source Read the Docs alternative for hosting docs you already build: upload the HTML from MkDocs, Sphinx, mdBook or any other tool, and readers switch between every version from a menu, with one version tagged latest. Read the Docs is free only for open-source projects, with adverts, and private docs start on its paid Business plans; self-hosted DOCAT has no adverts or plan, though it does not build your docs from Git or search across them.',
+    pick: 'docat',
+  },
+  {
     id: 'google-sheets',
     name: 'Google Sheets',
     icon: 'googlesheets',
@@ -3882,6 +3890,13 @@ export const PRODUCTS: Product[] = [
     pick: 'affine',
   },
   {
+    id: 'heptabase',
+    name: 'Heptabase',
+    job: 'visual notes on whiteboards',
+    lede: 'Ideon is a free, open-source Heptabase alternative for laying out notes on a canvas: Markdown notes, checklists, kanban boards, diagrams and sketches become blocks you connect on an endless board, edited by several people at once on your own server. Heptabase is a paid subscription with desktop and phone apps and PDF highlighting; self-hosted Ideon has no fee per person, but it runs in the browser only and is built for team projects more than personal study.',
+    pick: 'ideon',
+  },
+  {
     id: 'onetimesecret',
     name: 'Onetime Secret',
     job: 'sharing one-time secret links',
@@ -4667,6 +4682,13 @@ export const PRODUCTS: Product[] = [
     pick: 'shadowbroker',
   },
   {
+    id: 'ham-radio-deluxe',
+    name: 'Ham Radio Deluxe',
+    job: 'amateur radio logging',
+    lede: 'Wavelog is a free, open-source Ham Radio Deluxe alternative for your logbook: log contacts in any browser on a computer or phone, sync with LoTW, eQSL, QRZ.com and Club Log, track DXCC and other awards, and share one log with a club station. Ham Radio Deluxe is a paid Windows program, with yearly renewals for updates and support, that also covers rig control and digital modes; Wavelog runs on your own server instead, with rig control through its free WLGate helper and no digital-mode software of its own.',
+    pick: 'wavelog',
+  },
+  {
     id: 'marinetraffic',
     name: 'MarineTraffic',
     job: 'tracking ships live on a map',
@@ -4808,6 +4830,14 @@ export const PRODUCTS: Product[] = [
     job: 'site and app search',
     lede: 'Typesense is a free, open-source Algolia alternative: a fast search engine with typo tolerance, filters, facets, synonyms and vector search that you call over an API, and it works with Algolia’s InstantSearch widgets through an adapter. Algolia charges by search requests and records; self-hosted Typesense has no per-search or per-record fee, though it has no admin dashboard and keeps its whole index in memory.',
     pick: 'typesense',
+  },
+  {
+    id: 'meilisearch-cloud',
+    name: 'Meilisearch Cloud',
+    icon: 'meilisearch',
+    job: 'site and app search with Meilisearch',
+    lede: 'Meilisearch-UI with Meilisearch is the free, open-source Meilisearch Cloud alternative: the same Meilisearch search engine on your own server, with a browser dashboard to manage indexes, documents, settings, tasks and API keys. Meilisearch Cloud is the paid hosting from Meilisearch’s makers, billed monthly by instance size plus disk and bandwidth; self-hosting has no subscription, though you run, update and back up the server yourself, and the dashboard has no search analytics.',
+    pick: 'meilisearch-ui',
   },
   {
     id: 'commercetools',
