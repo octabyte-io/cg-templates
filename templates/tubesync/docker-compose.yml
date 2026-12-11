@@ -1,0 +1,35 @@
+services:
+  tubesync:
+    # The official image (github.com/meeb/tubesync/pkgs/container/tubesync), built
+    # from each TubeSync release: the Django web UI behind nginx on port 4848, the
+    # background download workers, yt-dlp and ffmpeg, with SQLite in /config.
+    # The image has its own healthcheck (/app/healthcheck.py).
+    image: ghcr.io/meeb/tubesync:v0.19.4
+    restart: unless-stopped
+    # From the official compose file: lets running downloads finish on stop.
+    stop_grace_period: 30m
+    # The image's nginx servers (web UI, and the YouTube cipher and token
+    # helpers) also listen on IPv6 and fail to start on a server whose kernel
+    # has IPv6 turned off. Only on such a server, drop those IPv6 listen lines,
+    # then start the image's own init as usual.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - "[ -e /proc/net/if_inet6 ] || sed -i '/^ *listen \\[::\\]:/d' /etc/nginx/nginx.conf /etc/nginx/cipher_server.conf /etc/nginx/token_server.conf; exec /init"
+    environment:
+      TZ: UTC
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      # TubeSync has no accounts of its own: anyone with the address could add
+      # channels and fill the disk. Its built-in HTTP basic sign-in asks for
+      # this username and the generated password on every page.
+      HTTP_USER: admin
+      HTTP_PASS: ${HTTP_PASS}
+    volumes:
+      # SQLite database, thumbnails and cache.
+      - tubesync-config:/config
+      # Downloaded videos and audio, one folder per source.
+      - tubesync-downloads:/downloads
+
+volumes:
+  tubesync-config:
+  tubesync-downloads:

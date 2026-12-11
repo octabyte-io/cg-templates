@@ -1,0 +1,46 @@
+services:
+  xyops:
+    # The official image (the conductor: web UI, API and scheduler on port 5522),
+    # as in xyOps' self-hosting guide. The Docker socket mount from that guide is
+    # left out: it is only for the optional Docker Plugin.
+    image: ghcr.io/pixlcore/xyops:v1.1.21
+    restart: unless-stopped
+    init: true
+    # The conductor's stable name; XYOPS_masters must list it.
+    hostname: xyops
+    environment:
+      XYOPS_masters: xyops
+      XYOPS_base_app_url: ${XYOPS_URL}
+      XYOPS_secret_key: ${SECRET_KEY}
+      # Runs the bundled xySat agent in this container, so jobs have a server to run on.
+      XYOPS_xysat_local: "true"
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    # xyOps creates its "admin" account on the first start from internal/setup.json,
+    # with the public password "admin". Before starting, put the generated password's
+    # hash there instead (and drop the forced change), so the account is never open.
+    # The file is read only when the data volume is empty, so a password changed in
+    # xyOps later stays changed.
+    command:
+      - bash
+      - -c
+      - |
+        set -e
+        node -e '
+          const fs = require("fs"), bcrypt = require("bcryptjs");
+          const file = "/opt/xyops/internal/setup.json";
+          const setup = JSON.parse(fs.readFileSync(file, "utf8"));
+          const admin = setup.storage.find((s) => s[0] === "put" && s[1] === "users/admin")[2];
+          admin.password = bcrypt.hashSync(process.env.ADMIN_PASSWORD + admin.salt);
+          delete admin.force_password_change;
+          fs.writeFileSync(file, JSON.stringify(setup, null, "\t"));
+        '
+        exec bash bin/container-start.sh
+    volumes:
+      - xyops-data:/opt/xyops/data
+      - xyops-conf:/opt/xyops/conf
+      - xyops-logs:/opt/xyops/logs
+
+volumes:
+  xyops-data:
+  xyops-conf:
+  xyops-logs:

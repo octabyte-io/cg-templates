@@ -1,8 +1,14 @@
 ---
+import { marked } from 'marked';
+import { withSiteLinks } from '../lib/catalogue';
+import { href } from '../lib/site';
+
 interface Props {
   items: { q: string; a: string }[];
 }
 const { items } = Astro.props;
+// Answers may hold inline Markdown (links, emphasis); site links are written from the root and get the base path.
+const answer = (text: string) => marked.parseInline(withSiteLinks(text, href()), { async: false }) as string;
 ---
 
 <div class="faq">
@@ -10,7 +16,7 @@ const { items } = Astro.props;
     items.map((item, index) => (
       <details open={index === 0}>
         <summary>{item.q}<span class="pm" aria-hidden="true" /></summary>
-        <p>{item.a}</p>
+        <p set:html={answer(item.a)} />
       </details>
     ))
   }

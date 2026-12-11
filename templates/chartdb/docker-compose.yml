@@ -1,0 +1,27 @@
+services:
+  chartdb:
+    # The official image (github.com/chartdb/chartdb, ghcr.io/chartdb/chartdb):
+    # nginx serving the built ChartDB web app on port 80.
+    image: ghcr.io/chartdb/chartdb:1.21.0
+    restart: unless-stopped
+    # The image's nginx config also listens on IPv6 ([::]:80) and refuses to
+    # start on hosts without IPv6. Drop that line, then run the official
+    # entrypoint; Cloudgate reaches the container over IPv4.
+    entrypoint: ["/bin/sh", "-c", "sed -i '/listen *\\[::\\]/d' /etc/nginx/conf.d/default.conf.template && exec /entrypoint.sh"]
+    environment:
+      # Optional: an OpenAI key for the AI features. To use another
+      # OpenAI-compatible server instead, leave the key empty and set
+      # OPENAI_API_ENDPOINT and LLM_MODEL_NAME (don't mix the two).
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_API_ENDPOINT: ${OPENAI_API_ENDPOINT:-}
+      LLM_MODEL_NAME: ${LLM_MODEL_NAME:-}
+      # Keep visitors' usage private: turn off the built-in Fathom analytics.
+      DISABLE_ANALYTICS: "true"
+    # No sign-in and no volumes: ChartDB is a static web app. Diagrams are kept
+    # in each visitor's own browser storage, not on the server.
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --spider http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3

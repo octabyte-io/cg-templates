@@ -1,0 +1,29 @@
+# ErsatzTV has no sign-in of its own, so this small proxy asks for a username
+# and password before anyone reaches its web pages. The IPTV and HDHomeRun
+# addresses (the channel list, the guide and the streams) stay open, because
+# TV apps such as Plex, Jellyfin, VLC or TiviMate can't answer a password
+# prompt; ErsatzTV doesn't protect them either. Cloudgate's own proxy in front
+# handles the domain and TLS. BASIC_AUTH_HASH is the bcrypt hash of
+# ADMIN_PASSWORD, made when the container starts (see docker-compose.yml).
+# Trusting the forwarded headers from Cloudgate's proxy keeps https:// and the
+# app's own address in the channel list and guide links ErsatzTV writes.
+{
+	admin off
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	@tv path /iptv /iptv/* /discover.json /device.xml /lineup.json /lineup_status.json
+	handle @tv {
+		reverse_proxy ersatztv:8409
+	}
+
+	handle {
+		basic_auth {
+			admin {$BASIC_AUTH_HASH}
+		}
+		reverse_proxy ersatztv:8409
+	}
+}
