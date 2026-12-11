@@ -1,5 +1,5 @@
 ---
-tagline: A minimal self-hosted pastebin for code, logs and notes.
+tagline: A minimal self-hosted pastebin with code highlighting and expiry.
 category: developer-tools
 alternativeTo: [pastebin]
 ease: easy

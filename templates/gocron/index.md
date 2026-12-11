@@ -1,4 +1,5 @@
 ---
+title: "GoCron: self-hosted cron job scheduler with logs"
 tagline: Run scheduled scripts and backups, and see every run's log.
 category: automation
 ease: some-setup

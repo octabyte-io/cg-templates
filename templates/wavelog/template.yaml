@@ -1,5 +1,5 @@
 name: Wavelog
-description: "Self-hosted Wavelog is a web logbook for ham radio: log QSOs from any browser, chase awards and sync with LoTW, eQSL, QRZ.com and Club Log."
+description: "Wavelog is a self-hosted web logbook for ham radio: log QSOs from any browser, chase awards and sync with LoTW, eQSL, QRZ.com and Club Log."
 version: "3.2.6"
 tags: [ham radio deluxe alternative, ham radio logbook, amateur radio logging, cloudlog alternative, lotw sync, qso log]
 links:
