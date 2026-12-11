@@ -3874,6 +3874,13 @@ export const PRODUCTS: Product[] = [
     pick: 'affine',
   },
   {
+    id: 'heptabase',
+    name: 'Heptabase',
+    job: 'visual notes on whiteboards',
+    lede: 'Ideon is a free, open-source Heptabase alternative for laying out notes on a canvas: Markdown notes, checklists, kanban boards, diagrams and sketches become blocks you connect on an endless board, edited by several people at once on your own server. Heptabase is a paid subscription with desktop and phone apps and PDF highlighting; self-hosted Ideon has no fee per person, but it runs in the browser only and is built for team projects more than personal study.',
+    pick: 'ideon',
+  },
+  {
     id: 'onetimesecret',
     name: 'Onetime Secret',
     job: 'sharing one-time secret links',
