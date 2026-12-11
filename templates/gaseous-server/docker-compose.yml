@@ -1,0 +1,36 @@
+services:
+  gaseous-server:
+    image: gaseousgames/gaseousserver:v1.7.14
+    restart: unless-stopped
+    depends_on:
+      gaseous-db:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-Etc/UTC}
+      dbhost: gaseous-db
+      dbuser: root
+      dbpass: ${DB_ROOT_PASSWORD}
+      # Game titles, cover art and details come from IGDB. Without these the
+      # library still works, but new ROMs are not matched to a game.
+      igdbclientid: ${IGDB_CLIENT_ID:-}
+      igdbclientsecret: ${IGDB_CLIENT_SECRET:-}
+    volumes:
+      # Settings, the ROM library, uploads and save states.
+      - gaseous-data:/root/.gaseous-server
+
+  gaseous-db:
+    image: mariadb:11.4.14
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - gaseous-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  gaseous-data:
+  gaseous-db-data:

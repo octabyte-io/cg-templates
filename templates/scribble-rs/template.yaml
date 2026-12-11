@@ -1,0 +1,15 @@
+name: Scribble.rs
+description: "Scribble.rs is a self-hosted pictionary game: draw a word, friends guess it in the chat. Like skribbl.io, with no ads, no accounts and your own words."
+version: "0.9.14"
+tags: [skribbl.io alternative, self-hosted pictionary, online pictionary game, drawing and guessing game, multiplayer drawing game, skribbl.io without ads, drawing game for team meetings]
+links:
+  website: https://github.com/scribble-rs/scribble.rs
+  docs: https://github.com/scribble-rs/scribble.rs/wiki
+  source: https://github.com/scribble-rs/scribble.rs
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  ROOT_URL: { value: "{{domains.scribble-rs.url}}" }
+domains:
+  - { service: scribble-rs, port: 8080 }
