@@ -1,0 +1,30 @@
+# sist2 has no sign-in of its own: anyone who reached sist2-admin could run
+# scans and user scripts, and anyone who reached the search page could read
+# every indexed file. So this small proxy asks for a username and password
+# before both. Cloudgate's own proxy in front handles the domains and TLS.
+# BASIC_AUTH_HASH is the bcrypt hash of ADMIN_PASSWORD, made when the
+# container starts (see docker-compose.yml).
+{
+	admin off
+}
+
+# sist2-admin
+:80 {
+	basic_auth {
+		admin {$BASIC_AUTH_HASH}
+	}
+
+	reverse_proxy sist2-admin:8080 {
+		# Job logs stream in as they are written.
+		flush_interval -1
+	}
+}
+
+# The search page, served by the frontend sist2-admin starts on port 4090
+:4090 {
+	basic_auth {
+		admin {$BASIC_AUTH_HASH}
+	}
+
+	reverse_proxy sist2-admin:4090
+}

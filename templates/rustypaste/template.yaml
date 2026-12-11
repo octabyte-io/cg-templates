@@ -1,0 +1,23 @@
+name: rustypaste
+description: "rustypaste is a self-hosted pastebin and file upload server: share files, text and short links that expire from the command line with curl."
+version: "0.18.2"
+tags: [self-hosted pastebin, pastebin alternative, command line pastebin, file upload server, url shortener, curl file sharing]
+links:
+  website: https://github.com/orhun/rustypaste
+  docs: https://github.com/orhun/rustypaste#usage
+  source: https://github.com/orhun/rustypaste
+cloudgate: "0.3.11"
+compose: app
+# A single small Rust binary; it uses a few MB of memory.
+size: xsmall
+inputs:
+  APP_URL: { value: "{{domains.rustypaste.url}}" }
+  # The token uploads send in the Authorization header. Shown afterwards on
+  # the app's variables page as AUTH_TOKEN.
+  AUTH_TOKEN: { generate: hex }
+  # The token for deleting files (curl -X DELETE). Shown as DELETE_TOKEN.
+  DELETE_TOKEN: { generate: hex }
+domains:
+  - { service: rustypaste, port: 8000 }
+files:
+  - { path: config.toml }
