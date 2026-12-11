@@ -1,0 +1,134 @@
+services:
+  # The Temporal Web UI has no sign-in of its own: anyone with the address
+  # could read every workflow's inputs and results, and start, signal, reset
+  # or terminate workflows. This proxy asks for the username "admin" and the
+  # generated password first.
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    # Caddy needs a bcrypt hash of the password; make it at each start.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - export BASIC_AUTH_HASH="$$(caddy hash-password --plaintext "$$ADMIN_PASSWORD")" && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ../files/Caddyfile.txt:/etc/caddy/Caddyfile:ro
+    depends_on:
+      temporal-ui:
+        condition: service_healthy
+
+  temporal-db:
+    image: postgres:16.16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: temporal
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - temporal-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U temporal"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Creates the temporal and temporal_visibility databases and brings their
+  # schemas up to the version this server needs, as Temporal's official
+  # compose files do (the old auto-setup image is no longer published).
+  # Safe to run on every start: it skips what already exists.
+  temporal-schema:
+    image: temporalio/admin-tools:1.32.3
+    restart: "no"
+    depends_on:
+      temporal-db:
+        condition: service_healthy
+    environment:
+      SQL_PASSWORD: ${DB_PASSWORD}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        for DB in temporal temporal_visibility; do
+          DIR=temporal
+          [ "$$DB" = temporal_visibility ] && DIR=visibility
+          T="temporal-sql-tool --plugin postgres12 --ep temporal-db -u temporal -p 5432 --db $$DB"
+          $$T create
+          $$T setup-schema -v 0.0
+          $$T update-schema -d /etc/temporal/schema/postgresql/v12/$$DIR/versioned
+        done
+        echo "Temporal schemas are ready."
+
+  # The Temporal Server. Its gRPC frontend listens on 7233 inside this
+  # project's network only; workers and clients reach it as temporal:7233.
+  temporal:
+    image: temporalio/server:1.32.3
+    restart: unless-stopped
+    depends_on:
+      temporal-schema:
+        condition: service_completed_successfully
+    environment:
+      DB: postgres12
+      DB_PORT: "5432"
+      POSTGRES_USER: temporal
+      POSTGRES_PWD: ${DB_PASSWORD}
+      POSTGRES_SEEDS: temporal-db
+      BIND_ON_IP: 0.0.0.0
+    volumes:
+      - ../files/dynamicconfig.yaml:/etc/temporal/config/dynamicconfig/docker.yaml:ro
+    healthcheck:
+      # nc is in the Alpine-based image, as in Temporal's own compose files.
+      test: ["CMD", "nc", "-z", "localhost", "7233"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 30
+
+  # Creates the "default" namespace on the first start; does nothing after.
+  temporal-namespace:
+    image: temporalio/admin-tools:1.32.3
+    restart: "no"
+    depends_on:
+      temporal:
+        condition: service_healthy
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -u
+        for i in $$(seq 1 30); do
+          temporal operator cluster health && break
+          echo "Waiting for the Temporal Server ($$i/30)..."
+          sleep 5
+        done
+        if temporal operator namespace describe -n default >/dev/null 2>&1; then
+          echo "Namespace default exists."
+          exit 0
+        fi
+        for i in $$(seq 1 30); do
+          temporal operator namespace create -n default --retention 7d && exit 0
+          sleep 5
+        done
+        exit 1
+
+  temporal-ui:
+    image: temporalio/ui:2.60.1
+    restart: unless-stopped
+    depends_on:
+      # The UI opens the "default" namespace, so wait until it exists.
+      temporal-namespace:
+        condition: service_completed_successfully
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      TEMPORAL_CORS_ORIGINS: ${APP_URL}
+    healthcheck:
+      # busybox wget is in the Alpine-based image.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 8
+
+volumes:
+  temporal-db-data:

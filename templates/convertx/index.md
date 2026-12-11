@@ -38,7 +38,7 @@ faq:
   - q: Is ConvertX free?
     a: Yes, ConvertX is free and open source under the AGPL-3.0 licence, with no paid edition and no limit on conversions. You pay only for your server.
   - q: Is ConvertX a good alternative to CloudConvert or Convertio?
-    a: Yes, for converting files by hand in the browser while keeping them on your own server. ConvertX has no API, no cloud-storage links and fewer options for each conversion than CloudConvert or Convertio, and you look after the server.
+    a: Yes, for converting files by hand in the browser while keeping them on your own server. ConvertX has no API, no cloud-storage links and fewer options for each conversion than CloudConvert or Convertio, and you look after the server. If you need an API or a compress mode, [Transmute](/templates/transmute/) has both.
   - q: How do I sign in to ConvertX the first time?
     a: ConvertX has no default login; the first person to open its web address creates the account, so do it right after setup. After that, nobody else can sign up unless you turn sign-ups on.
   - q: Can more than one person use ConvertX?

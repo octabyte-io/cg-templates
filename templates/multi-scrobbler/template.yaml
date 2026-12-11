@@ -1,0 +1,104 @@
+name: multi-scrobbler
+description: "multi-scrobbler is a self-hosted scrobbler that records what you play on Spotify, Plex, Jellyfin and more and sends it to Last.fm or ListenBrainz."
+version: "0.21.7"
+tags: [self-hosted scrobbler, spotify scrobbler, plex scrobbler, jellyfin scrobbler, listenbrainz, last.fm scrobbler, music listening history]
+links:
+  website: https://docs.multi-scrobbler.app
+  docs: https://docs.multi-scrobbler.app/quickstart/
+  source: https://github.com/FoxxMD/multi-scrobbler
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  MS_URL: { value: "{{domains.multi-scrobbler.url}}" }
+  # The password of the "admin" account, set on the first start. Change it
+  # later under Settings > Account.
+  ADMIN_PASSWORD: { generate: password }
+  # Signs login sessions.
+  AUTH_SECRET: { generate: hex }
+
+  # Optional: where your plays come from (sources). Fill in the ones you use;
+  # leave the rest empty. More players can be added later from the docs.
+  SPOTIFY_CLIENT_ID:
+    ask:
+      label: Spotify client ID (optional)
+      description: From an app you create at developer.spotify.com. Set its redirect URI to this app's address followed by /callback.
+      required: false
+  SPOTIFY_CLIENT_SECRET:
+    ask:
+      label: Spotify client secret (optional)
+      description: The client secret of the same Spotify app.
+      secret: true
+      required: false
+  JELLYFIN_URL:
+    ask:
+      label: Jellyfin address (optional)
+      description: The web address of your Jellyfin server, for example https://jellyfin.example.com.
+      format: url
+      required: false
+  JELLYFIN_APIKEY:
+    ask:
+      label: Jellyfin API key (optional)
+      description: In Jellyfin, open Dashboard > API Keys and create one.
+      secret: true
+      required: false
+  JELLYFIN_USER:
+    ask:
+      label: Jellyfin username (optional)
+      description: The Jellyfin user whose plays are recorded.
+      required: false
+  PLEX_URL:
+    ask:
+      label: Plex address (optional)
+      description: The web address of your Plex Media Server, for example https://plex.example.com:32400.
+      format: url
+      required: false
+  PLEX_TOKEN:
+    ask:
+      label: Plex token (optional)
+      description: Your Plex token (X-Plex-Token); Plex's support article "Finding an authentication token" shows where it is.
+      secret: true
+      required: false
+
+  # Optional: where your plays are sent (clients).
+  LASTFM_API_KEY:
+    ask:
+      label: Last.fm API key (optional)
+      description: From an API account you create at last.fm/api/account/create. Set its callback URL to this app's address followed by /lastfm/callback, then authorize it from the dashboard.
+      required: false
+  LASTFM_SECRET:
+    ask:
+      label: Last.fm shared secret (optional)
+      description: The shared secret of the same Last.fm API account.
+      secret: true
+      required: false
+  LZ_TOKEN:
+    ask:
+      label: ListenBrainz user token (optional)
+      description: From listenbrainz.org/settings.
+      secret: true
+      required: false
+  LZ_USER:
+    ask:
+      label: ListenBrainz username (optional)
+      description: Your ListenBrainz username.
+      required: false
+  MALOJA_URL:
+    ask:
+      label: Maloja address (optional)
+      description: The web address of your Maloja server, for example https://maloja.example.com.
+      format: url
+      required: false
+  MALOJA_API_KEY:
+    ask:
+      label: Maloja API key (optional)
+      description: An API key from Maloja's admin panel.
+      secret: true
+      required: false
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: multi-scrobbler, port: 9078 }
+files:
+  - { path: clear-empty-env.js }

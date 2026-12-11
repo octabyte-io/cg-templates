@@ -1,7 +1,7 @@
 ---
 tagline: A fast time-series database you query with plain SQL.
 category: analytics
-alternativeTo: [influxdb-cloud, timescale-cloud, kdb-plus]
+alternativeTo: [influxdb-cloud, timescale-cloud, kdb-plus, amazon-timestream]
 ease: some-setup
 easeNote: You sign in as admin with the password Cloudgate made, then import a CSV file or point your data source at your QuestDB address.
 license: Apache-2.0
@@ -62,7 +62,7 @@ screenshots:
     credit: { text: "QuestDB · Apache-2.0", url: https://github.com/questdb/documentation/blob/main/static/images/docs/console/metrics-view.webp }
 ---
 
-Self-hosted QuestDB is an open-source time-series database that stores large streams of timestamped data, such as trades, sensor readings and machine metrics, and answers questions about them in plain SQL. It is a free alternative to InfluxDB Cloud, Timescale Cloud and kdb+ that runs on your own server, with a Web Console in the browser for writing queries, charting results and importing CSV files.
+Self-hosted QuestDB is an open-source time-series database that stores large streams of timestamped data, such as trades, sensor readings and machine metrics, and answers questions about them in plain SQL. It is a free alternative to InfluxDB Cloud, Timescale Cloud, Amazon Timestream and kdb+ that runs on your own server, with a Web Console in the browser for writing queries, charting results and importing CSV files.
 
 QuestDB adds time-series tools to standard SQL: grouping readings into time buckets, finding the latest value for each device or symbol, and matching each event to the nearest reading in another table. A small food producer, for example, could record the temperature of every cold room each second and see hourly averages and any reading out of range on one notebook chart.
 

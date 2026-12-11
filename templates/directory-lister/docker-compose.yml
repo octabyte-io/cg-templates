@@ -1,0 +1,40 @@
+services:
+  # Directory Lister from the project's own Directory Lister Compose setup
+  # (github.com/DirectoryLister/directory-lister-compose), without its
+  # watchtower updater. It lists the files in /data, read-only to visitors:
+  # anyone with the address can browse and download them.
+  directory-lister:
+    image: directorylister/directorylister:5.8.3
+    restart: unless-stopped
+    depends_on:
+      cache:
+        condition: service_healthy
+    environment:
+      CACHE_DRIVER: valkey
+      REDIS_HOST: cache
+      REDIS_PORT: 6379
+    volumes:
+      # The files Directory Lister shows. Put files here to share them.
+      - directory-lister-files:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Valkey keeps Directory Lister's cache (listings, file hashes).
+  cache:
+    image: valkey/valkey:9.2.2-alpine
+    restart: unless-stopped
+    volumes:
+      - directory-lister-cache:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  directory-lister-files:
+  directory-lister-cache:

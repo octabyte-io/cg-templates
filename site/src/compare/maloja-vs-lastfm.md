@@ -72,6 +72,8 @@ sources:
     url: https://github.com/krateng/maloja/blob/v3.2.12/README.md
   - title: Maloja settings
     url: https://github.com/krateng/maloja/blob/v3.2.12/settings.md
+  - title: multi-scrobbler repository
+    url: https://github.com/FoxxMD/multi-scrobbler
   - title: Maloja scrobbling API
     url: https://github.com/krateng/maloja/blob/v3.2.12/API.md
 ---
@@ -100,7 +102,7 @@ Last.fm shows charts on your profile and adds the social side: friends, recommen
 
 Last.fm is built into many players and services, and has a Windows scrobbler, Android and iPhone apps and the Web Scrobbler browser extension. Spotify needs only a one-time link in your Last.fm settings, then every device you play Spotify on scrobbles.
 
-Maloja accepts plays over the ListenBrainz and Audioscrobbler (Last.fm-compatible) APIs, so it works with any player or scrobbler that lets you enter your own server address, such as [Navidrome](../../templates/navidrome/). It cannot link to Spotify itself, so Spotify plays need a separate scrobbler. You can also add a play by hand on Maloja's web page, and Maloja can forward every play to Last.fm so you keep both.
+Maloja accepts plays over the ListenBrainz and Audioscrobbler (Last.fm-compatible) APIs, so it works with any player or scrobbler that lets you enter your own server address, such as [Navidrome](../../templates/navidrome/). It cannot link to Spotify itself, so Spotify plays need a separate scrobbler, such as [multi-scrobbler](../../templates/multi-scrobbler/), which watches Spotify, Plex, Jellyfin and other players and sends each play to Maloja. You can also add a play by hand on Maloja's web page, and Maloja can forward every play to Last.fm so you keep both.
 
 ### Is Maloja still maintained?
 
