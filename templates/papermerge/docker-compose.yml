@@ -1,0 +1,126 @@
+# From the official Papermerge DMS 3.5 compose setup (docs.papermerge.io,
+# Setup > Docker Compose) with the versions from its version matrix: the web
+# app, the OCR worker and the path templates worker, sharing PostgreSQL, Redis
+# and the media folder, plus Solr and its indexing worker for full-text search
+# (search is off unless PAPERMERGE__SEARCH__URL is set). The optional S3 part
+# is left out.
+services:
+  papermerge:
+    image: papermerge/papermerge:3.5.3
+    restart: unless-stopped
+    depends_on:
+      papermerge-db:
+        condition: service_healthy
+      papermerge-redis:
+        condition: service_healthy
+      papermerge-solr:
+        condition: service_started
+    environment:
+      PAPERMERGE__SECURITY__SECRET_KEY: ${SECRET_KEY}
+      PAPERMERGE__AUTH__USERNAME: ${ADMIN_USERNAME}
+      PAPERMERGE__AUTH__PASSWORD: ${ADMIN_PASSWORD}
+      PAPERMERGE__AUTH__EMAIL: ${ADMIN_EMAIL}
+      PAPERMERGE__DATABASE__URL: postgresql://papermerge:${POSTGRES_PASSWORD}@papermerge-db:5432/papermerge
+      PAPERMERGE__MAIN__MEDIA_ROOT: /var/media/pmg
+      PAPERMERGE__REDIS__URL: redis://papermerge-redis:6379/0
+      PAPERMERGE__OCR__LANG_CODES: "eng,deu"
+      PAPERMERGE__OCR__DEFAULT_LANG_CODE: "eng"
+      PAPERMERGE__SEARCH__URL: solr://papermerge-solr:8983/pmg-index
+    volumes:
+      - papermerge-media:/var/media/pmg
+
+  # Reads the text in uploaded scans and PDFs, so documents can be searched.
+  papermerge-ocr-worker:
+    image: papermerge/ocrworker:0.3.1
+    restart: unless-stopped
+    command: worker
+    depends_on:
+      papermerge-db:
+        condition: service_healthy
+      papermerge-redis:
+        condition: service_healthy
+    environment:
+      PAPERMERGE__DATABASE__URL: postgresql://papermerge:${POSTGRES_PASSWORD}@papermerge-db:5432/papermerge
+      PAPERMERGE__REDIS__URL: redis://papermerge-redis:6379/0
+      PAPERMERGE__MAIN__MEDIA_ROOT: /var/media/pmg
+      OCR_WORKER_ARGS: "-Q ocr -c 2"
+    volumes:
+      - papermerge-media:/var/media/pmg
+
+  # Moves documents into folders by their path template (by document type).
+  papermerge-path-worker:
+    image: papermerge/path-tmpl-worker:0.4.1
+    restart: unless-stopped
+    command: worker
+    depends_on:
+      papermerge-db:
+        condition: service_healthy
+      papermerge-redis:
+        condition: service_healthy
+    environment:
+      PAPERMERGE__DATABASE__URL: postgresql://papermerge:${POSTGRES_PASSWORD}@papermerge-db:5432/papermerge
+      PAPERMERGE__REDIS__URL: redis://papermerge-redis:6379/0
+      PATH_TMPL_WORKER_ARGS: "-Q path_tmpl -c 2"
+
+  # Adds new and changed documents to the search index.
+  papermerge-i3-worker:
+    image: papermerge/i3worker:0.3
+    restart: unless-stopped
+    command: worker
+    depends_on:
+      papermerge-db:
+        condition: service_healthy
+      papermerge-redis:
+        condition: service_healthy
+      papermerge-solr:
+        condition: service_started
+    environment:
+      PAPERMERGE__DATABASE__URL: postgresql://papermerge:${POSTGRES_PASSWORD}@papermerge-db:5432/papermerge
+      PAPERMERGE__REDIS__URL: redis://papermerge-redis:6379/0
+      PAPERMERGE__SEARCH__URL: solr://papermerge-solr:8983/pmg-index
+      PAPERMERGE__MAIN__MEDIA_ROOT: /var/media/pmg
+      I3_WORKER_ARGS: "-Q i3 -c 2"
+    volumes:
+      - papermerge-media:/var/media/pmg
+
+  # The full-text search engine.
+  papermerge-solr:
+    image: solr:9.7.0
+    restart: unless-stopped
+    command: solr-precreate pmg-index
+    environment:
+      SOLR_HEAP: 512m
+    volumes:
+      - papermerge-solr-data:/var/solr
+
+  papermerge-db:
+    image: postgres:16.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: papermerge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: papermerge
+    volumes:
+      - papermerge-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U papermerge -d papermerge"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  papermerge-redis:
+    image: redis:7.2.12-alpine
+    restart: unless-stopped
+    volumes:
+      - papermerge-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  papermerge-media:
+  papermerge-db-data:
+  papermerge-redis-data:
+  papermerge-solr-data:
