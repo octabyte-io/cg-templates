@@ -1,0 +1,118 @@
+# From Probo's official compose.prod.yaml (probod/v0.372.0). Changes: images
+# pinned to versions, no ports, Postgres and SeaweedFS credentials generated,
+# and the OAuth2 signing key (an RSA key, which Cloudgate can't generate as a
+# value) made once with the image's own openssl and kept in a volume.
+services:
+  probo:
+    image: artifact.probo.inc/probo/probo:v0.372.0
+    restart: unless-stopped
+    depends_on:
+      probo-db:
+        condition: service_healthy
+      probo-s3:
+        condition: service_started
+      probo-chrome:
+        condition: service_started
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        key=/home/probo/keys/oauth2_signing_key.pem
+        if [ ! -s "$$key" ]; then
+          mkdir -p /home/probo/keys
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$$key"
+          chmod 600 "$$key"
+        fi
+        export PROBOD_OAUTH2_SERVER_SIGNING_KEY="$$(cat "$$key")"
+        exec /usr/local/bin/entrypoint.sh
+    environment:
+      PROBOD_ENCRYPTION_KEY: ${PROBOD_ENCRYPTION_KEY}
+      PROBOD_AUTH_COOKIE_SECRET: ${PROBOD_AUTH_COOKIE_SECRET}
+      PROBOD_AUTH_PASSWORD_PEPPER: ${PROBOD_AUTH_PASSWORD_PEPPER}
+      PROBOD_AUTH_DISABLE_SIGNUP: ${PROBOD_AUTH_DISABLE_SIGNUP}
+      PROBOD_BASE_URL: ${PROBOD_BASE_URL}
+      PROBOD_API_ADDR: ":8080"
+      PROBOD_API_CORS_ALLOWED_ORIGINS: ${PROBOD_BASE_URL}
+      PROBOD_PG_ADDR: "probo-db:5432"
+      PROBOD_PG_USERNAME: probod
+      PROBOD_PG_PASSWORD: ${POSTGRES_PASSWORD}
+      PROBOD_PG_DATABASE: probod
+      PROBOD_PG_POOL_SIZE: "20"
+      PROBOD_PG_MIN_POOL_SIZE: "2"
+      PROBOD_AWS_REGION: us-east-1
+      PROBOD_AWS_BUCKET: probod
+      PROBOD_AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      PROBOD_AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+      PROBOD_AWS_ENDPOINT: "http://probo-s3:8333"
+      PROBOD_AWS_USE_PATH_STYLE: "true"
+      PROBOD_TRACING_ENABLED: "false"
+      # Cloudgate serves HTTPS in front of Probo, so Probo's own ACME
+      # certificates for trust-center custom domains stay off.
+      PROBOD_TRUST_CENTER_TLS_MODE: external
+      PROBOD_SMTP_ADDR: ${SMTP_ADDR}
+      PROBOD_SMTP_USER: ${SMTP_USER}
+      PROBOD_SMTP_PASSWORD: ${SMTP_PASSWORD}
+      PROBOD_SMTP_TLS_REQUIRED: "false"
+      PROBOD_MAILER_SENDER_NAME: Probo
+      PROBOD_MAILER_SENDER_EMAIL: ${MAILER_SENDER_EMAIL}
+      PROBOD_CHROME_DP_ADDR: "probo-chrome:9222"
+      # Probo refuses to start without an AI provider for its agents.
+      PROBOD_OPENAI_API_KEY: ${OPENAI_API_KEY}
+    volumes:
+      - probo-keys:/home/probo
+
+  probo-db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    shm_size: 256mb
+    environment:
+      POSTGRES_USER: probod
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: probod
+    volumes:
+      # Postgres 18 keeps its cluster under /var/lib/postgresql/18/docker.
+      - probo-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U probod -d probod"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # S3-compatible storage for uploaded evidence and documents. The access key
+  # pair from the environment becomes its only (admin) identity.
+  probo-s3:
+    image: chrislusf/seaweedfs:4.57
+    restart: unless-stopped
+    command: >
+      server
+      -s3
+      -s3.port=8333
+      -volume.max=100
+      -master.volumeSizeLimitMB=1024
+      -dir=/data
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+    volumes:
+      - probo-s3-data:/data
+
+  # Headless Chrome that Probo uses to render PDF exports.
+  probo-chrome:
+    image: chromedp/headless-shell:160.0.8195.19
+    restart: unless-stopped
+    command:
+      - "--headless"
+      - "--disable-gpu"
+      - "--disable-dev-shm-usage"
+      - "--hide-scrollbars"
+      - "--mute-audio"
+      - "--no-default-browser-check"
+      - "--no-first-run"
+      - "--disable-background-networking"
+      - "--disable-background-timer-throttling"
+      - "--disable-extensions"
+
+volumes:
+  probo-keys:
+  probo-db-data:
+  probo-s3-data:

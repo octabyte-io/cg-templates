@@ -1,0 +1,35 @@
+services:
+  certmate:
+    image: fabriziosalmi/certmate:2.64.1
+    restart: unless-stopped
+    environment:
+      # The first-run page asks for this token to create the admin account;
+      # API clients use it too.
+      API_BEARER_TOKEN: ${API_BEARER_TOKEN}
+      SECRET_KEY: ${SECRET_KEY}
+      # Makes automatic backups complete and encrypted, so they can restore.
+      CERTMATE_BACKUP_PASSPHRASE: ${CERTMATE_BACKUP_PASSPHRASE}
+      # Cloudgate's proxy sits in front and sets X-Forwarded-* headers.
+      BEHIND_PROXY: "true"
+      FLASK_ENV: production
+    volumes:
+      - certmate-certificates:/app/certificates
+      - certmate-data:/app/data
+      - certmate-logs:/app/logs
+      - certmate-backups:/app/backups
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  certmate-certificates:
+  certmate-data:
+  certmate-logs:
+  certmate-backups:
