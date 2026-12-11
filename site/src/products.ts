@@ -378,6 +378,14 @@ export const PRODUCTS: Product[] = [
     pick: 'metabase',
   },
   {
+    id: 'looker-studio',
+    name: 'Looker Studio',
+    icon: 'googledatastudio',
+    job: 'dashboards and reports',
+    lede: 'Shaper is a free, open-source Looker Studio alternative for dashboards and PDF reports on your own server: you write each chart in SQL over CSV or Excel files, S3 storage, PostgreSQL or MySQL, then share it by a link with a password or embed it in your own app. Looker Studio, which Google renamed Data Studio in April 2026, costs nothing but runs only in Google’s cloud and is edited by drag and drop; self-hosted Shaper keeps your data on your server, though every chart is written in SQL.',
+    pick: 'shaper',
+  },
+  {
     id: 'tableau',
     name: 'Tableau',
     icon: 'tableau',
@@ -3714,6 +3722,14 @@ export const PRODUCTS: Product[] = [
     pick: 'endurain',
   },
   {
+    id: 'garmin-connect',
+    name: 'Garmin Connect',
+    icon: 'garmin',
+    job: 'keeping a log of the workouts your watch records',
+    lede: 'Endurain is a free, open-source Garmin Connect alternative that keeps your runs, rides and swims on your own server: it syncs new activities, gear and body measurements from Garmin Connect on its own, reads .fit files from any watch, and shows each activity on a map with its stats. Garmin Connect is free with a Garmin device, keeps your history on Garmin’s servers and puts newer features such as AI insights in its paid Connect+ subscription; self-hosted Endurain keeps a private copy you control, though syncing from the watch still goes through your Garmin account.',
+    pick: 'endurain',
+  },
+  {
     id: 'planta',
     name: 'Planta',
     job: 'looking after house and garden plants',
@@ -4468,6 +4484,13 @@ export const PRODUCTS: Product[] = [
     job: 'cloud development environments',
     lede: 'code-server is a free, open-source GitHub Codespaces alternative: the VS Code editor in your browser, with its terminal, extensions, Git and debugger running on your own server instead of in GitHub’s cloud. Codespaces bills each hour a codespace runs and each GB it stores, and organisations get no free allowance; code-server runs for one fixed server cost, though it is one long-running environment rather than a fresh container built from each repository’s devcontainer.json, and it installs extensions from Open VSX instead of Microsoft’s marketplace.',
     pick: 'code-server',
+  },
+  {
+    id: 'codspeed',
+    name: 'CodSpeed',
+    job: 'catching performance regressions in CI',
+    lede: 'Bencher is a self-hosted CodSpeed alternative for continuous benchmarking, with its core open source under MIT or Apache-2.0: it stores every benchmark result from your CI, graphs each one over time and flags a slowdown on the pull request before it merges. CodSpeed is a hosted service whose free plan covers up to 5 active contributors with 3 months of history and whose Team plan is priced per month; self-hosted Bencher keeps your whole history on your own server with no plan priced by contributors, though on its free licence every project is public, and it has no CPU simulation mode.',
+    pick: 'bencher',
   },
   {
     id: 'gitpod',

@@ -1,0 +1,73 @@
+# Gerrit from its official image (docker-gerrit), with its data folders on
+# volumes as the image's README shows, plus LLDAP. The image's own setup is a
+# demo in which anyone can sign in as any account; the README's production
+# example signs people in through LDAP instead, so LLDAP provides the
+# directory, with a web page (the second address) for adding people and
+# setting their passwords.
+services:
+  gerrit:
+    image: gerritcodereview/gerrit:3.15.0-3-ubuntu26
+    restart: unless-stopped
+    depends_on:
+      gerrit-ldap:
+        condition: service_healthy
+    # files/gerrit-start.sh.txt sets sign-in, address and email in
+    # gerrit.config, then runs the image's entrypoint.
+    entrypoint: ["/bin/bash", "/gerrit-start.sh"]
+    environment:
+      CANONICAL_WEB_URL: ${GERRIT_URL}
+      LDAP_BASE_DN: dc=gerrit,dc=local
+      LDAP_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_ENCRYPTION: ${SMTP_ENCRYPTION:-tls}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    # The web interface and Git over HTTPS listen on 8080. SSH (29418) is not
+    # published.
+    volumes:
+      - ../files/gerrit-start.sh.txt:/gerrit-start.sh:ro
+      - gerrit-etc:/var/gerrit/etc
+      - gerrit-git:/var/gerrit/git
+      - gerrit-index:/var/gerrit/index
+      - gerrit-cache:/var/gerrit/cache
+      - gerrit-db:/var/gerrit/db
+      - gerrit-data:/var/gerrit/data
+    healthcheck:
+      # The image has neither curl nor wget; bash checks that the port answers.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 2m
+
+  # LLDAP: the directory Gerrit checks passwords against. Its account "admin"
+  # has ADMIN_PASSWORD; Gerrit also uses that account to look people up.
+  gerrit-ldap:
+    image: lldap/lldap:v0.6.4-alpine
+    restart: unless-stopped
+    environment:
+      UID: "1000"
+      GID: "1000"
+      LLDAP_JWT_SECRET: ${LLDAP_JWT_SECRET}
+      LLDAP_KEY_SEED: ${LLDAP_KEY_SEED}
+      LLDAP_LDAP_BASE_DN: dc=gerrit,dc=local
+      LLDAP_LDAP_USER_DN: admin
+      LLDAP_LDAP_USER_EMAIL: ${ADMIN_EMAIL}
+      LLDAP_LDAP_USER_PASS: ${ADMIN_PASSWORD}
+      LLDAP_HTTP_URL: ${LLDAP_URL}
+      # Listen on IPv4, so it also starts on servers without IPv6.
+      LLDAP_LDAP_HOST: 0.0.0.0
+      LLDAP_HTTP_HOST: 0.0.0.0
+    volumes:
+      - gerrit-ldap-data:/data
+
+volumes:
+  gerrit-etc:
+  gerrit-git:
+  gerrit-index:
+  gerrit-cache:
+  gerrit-db:
+  gerrit-data:
+  gerrit-ldap-data:

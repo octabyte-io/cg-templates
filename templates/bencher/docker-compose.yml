@@ -1,0 +1,33 @@
+services:
+  bencher-api:
+    image: ghcr.io/bencherdev/bencher-api:v0.6.19
+    restart: unless-stopped
+    environment:
+      # The API server's whole configuration, as JSON (the documented
+      # BENCHER_CONFIG variable). A fixed secret_key keeps sign-ins and API
+      # tokens valid across restarts; console.url is used in the links the
+      # API server sends.
+      BENCHER_CONFIG: >-
+        {"console":{"url":"${CONSOLE_URL}"},
+        "security":{"issuer":"${CONSOLE_URL}","secret_key":"${SECRET_KEY}","relay_secret":"${RELAY_SECRET}"},
+        "server":{"bind_address":"0.0.0.0:6610","request_body_max_bytes":1048576},
+        "logging":{"name":"Bencher API","log":{"stderr_terminal":{"level":"info"}}},
+        "database":{"file":"/var/lib/bencher/data/bencher.db"}}
+    volumes:
+      - bencher-data:/var/lib/bencher/data
+
+  bencher-console:
+    image: ghcr.io/bencherdev/bencher-console:v0.6.19
+    restart: unless-stopped
+    depends_on:
+      - bencher-api
+    environment:
+      # The API server's public address, shown in the console and used by the
+      # bencher CLI. The console relays the browser's requests to the API
+      # container directly, over the network the two share.
+      BENCHER_API_URL: ${API_URL}
+      INTERNAL_API_URL: http://bencher-api:6610
+      BENCHER_RELAY_SECRET: ${RELAY_SECRET}
+
+volumes:
+  bencher-data:
