@@ -2417,6 +2417,14 @@ export const PRODUCTS: Product[] = [
     pick: 'dawarich',
   },
   {
+    id: 'google-my-maps',
+    name: 'Google My Maps',
+    icon: 'googlemaps',
+    job: 'mapping your places',
+    lede: 'TRIP is a free, open-source Google My Maps alternative: a map of your own places, sorted into coloured categories and marked visited or favourite, with day-by-day trip plans built from them. Google My Maps keeps your maps in your Google account; self-hosted TRIP keeps your places on your own server with no tracking or ads, and imports My Maps files, though that import needs your own Google API key.',
+    pick: 'trip',
+  },
+  {
     id: 'okta',
     name: 'Okta',
     icon: 'okta',
