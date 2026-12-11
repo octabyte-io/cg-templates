@@ -1,4 +1,5 @@
 ---
+title: "Pyroscope: self-hosted continuous profiling"
 tagline: "Continuous profiling: see which code uses your CPU and memory."
 category: monitoring
 alternativeTo: [datadog-continuous-profiler, datadog]
