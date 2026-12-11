@@ -1,0 +1,43 @@
+name: Octobox
+description: "Octobox is a self-hosted inbox for GitHub notifications: archive, star, mute and filter them so the ones you still need to answer never get lost."
+version: "december-2026"
+tags: [github notifications, github notification manager, github notifications inbox, octobox self-hosted, developer tools, open source maintainers]
+links:
+  website: https://octobox.io
+  docs: https://github.com/octobox/octobox/blob/main/docs/INSTALLATION.md
+  source: https://github.com/octobox/octobox
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # Signs Rails sessions and cookies. Changing it signs everyone out.
+  SECRET_KEY_BASE: { generate: hex }
+  # Encrypts the GitHub tokens Octobox stores; Octobox requires exactly 32
+  # characters, which is the length of a generated password. Never change it
+  # afterwards, or stored tokens can no longer be read.
+  OCTOBOX_ATTRIBUTE_ENCRYPTION_KEY: { generate: password }
+  DB_PASSWORD: { generate: password }
+  # People sign in with GitHub, so Octobox needs a GitHub OAuth app: create one
+  # at https://github.com/settings/applications/new with the app's address as
+  # the homepage and <address>/auth/github/callback as the callback URL.
+  GITHUB_CLIENT_ID:
+    ask:
+      label: GitHub OAuth client ID
+      description: From a GitHub OAuth app whose callback URL is this app's address followed by /auth/github/callback. You can change it later on the app's variables page.
+  GITHUB_CLIENT_SECRET:
+    ask:
+      label: GitHub OAuth client secret
+      description: The client secret of the same GitHub OAuth app.
+      secret: true
+  # Comma-separated numeric GitHub user ids that get Octobox's admin pages.
+  ADMIN_GITHUB_IDS:
+    ask:
+      label: Admin GitHub user ids
+      description: Optional. Numeric GitHub user ids, separated by commas, that may open Octobox's admin pages. Find yours at https://api.github.com/users/<your-username>.
+      required: false
+signIn:
+  firstVisit:
+    path: /
+    note: "Sign in with GitHub. Anyone with a GitHub account can sign in unless you limit access to an organization or team on the variables page."
+domains:
+  - { service: octobox, port: 3000 }

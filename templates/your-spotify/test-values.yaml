@@ -1,0 +1,4 @@
+# Sample Spotify app credentials so template try can start the server; they
+# only matter when someone logs in with Spotify.
+SPOTIFY_PUBLIC: 0123456789abcdef0123456789abcdef
+SPOTIFY_SECRET: fedcba9876543210fedcba9876543210
