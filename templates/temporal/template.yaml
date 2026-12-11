@@ -1,0 +1,25 @@
+name: Temporal
+description: "Self-hosted Temporal, an open-source AWS Step Functions alternative: workflows written as code that survive crashes and retry failed steps."
+version: "1.32.3"
+tags: [aws step functions alternative, temporal cloud alternative, durable execution, workflow orchestration, workflow engine, self-hosted temporal, cadence alternative]
+links:
+  website: https://temporal.io
+  docs: https://docs.temporal.io/self-hosted-guide
+  source: https://github.com/temporalio/temporal
+cloudgate: "0.3.11"
+compose: app
+# The server, PostgreSQL, the Web UI and the proxy together want about 2 GB.
+size: medium
+inputs:
+  DB_PASSWORD: { generate: password }
+  # The password the sign-in prompt in front of the Web UI asks for (username: admin).
+  ADMIN_PASSWORD: { generate: password }
+  APP_URL: { value: "{{domains.proxy.url}}" }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: proxy, port: 80 }
+files:
+  - { path: Caddyfile.txt }
+  - { path: dynamicconfig.yaml }
