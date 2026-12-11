@@ -1,0 +1,22 @@
+name: Polaris
+description: "Polaris is a fast, self-hosted music server: upload the music files you own and stream them in your browser or the official Polaris Android app."
+version: "0.16.1"
+tags: [self-hosted music server, spotify alternative, music streaming server, polaris music server, personal music streaming, apple music alternative]
+links:
+  website: https://github.com/agersant/polaris
+  docs: https://github.com/agersant/polaris/blob/master/docs/SETUP.md
+  source: https://github.com/agersant/polaris
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The password of FileBrowser Quantum's user "admin", used to upload
+  # music at the second address.
+  FILEBROWSER_ADMIN_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /
+    note: "Create the admin account by choosing a username and password."
+domains:
+  - { service: polaris, port: 5050 }
+  - { service: filebrowser, port: 80 }

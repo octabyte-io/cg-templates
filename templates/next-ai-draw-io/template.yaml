@@ -1,0 +1,20 @@
+name: Next AI Draw.io
+description: "Self-hosted Next AI Draw.io is an open-source AI diagram generator: describe a flowchart or cloud architecture and edit the draw.io diagram by chat or by hand."
+version: "0.5.2"
+tags: [ai diagram generator, draw.io ai, eraser alternative, lucidchart ai alternative, ai flowchart maker, architecture diagram generator, text to diagram]
+links:
+  website: https://next-ai-drawio.jiang.jp
+  docs: https://next-ai-drawio.jiang.jp/en/docs
+  source: https://github.com/DayuanJiang/next-ai-draw-io
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # Turns on the admin panel at /admin, where you add AI providers, their API
+  # keys and models for everyone, and set access codes and usage limits.
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  password: ADMIN_PASSWORD
+  path: /admin
+domains:
+  - { service: next-ai-draw-io, port: 3000 }

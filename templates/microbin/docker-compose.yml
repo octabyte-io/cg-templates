@@ -1,0 +1,26 @@
+services:
+  microbin:
+    image: danielszabo99/microbin:2.1.4
+    restart: unless-stopped
+    environment:
+      MICROBIN_PORT: "8080"
+      MICROBIN_BIND: 0.0.0.0
+      MICROBIN_PUBLIC_PATH: ${MICROBIN_PUBLIC_PATH}
+      # The admin screen lives at /admin; it lists, removes and edits every upload.
+      MICROBIN_ADMIN_USERNAME: admin
+      MICROBIN_ADMIN_PASSWORD: ${MICROBIN_ADMIN_PASSWORD}
+      MICROBIN_HIGHLIGHTSYNTAX: "true"
+      MICROBIN_PRIVATE: "true"
+      MICROBIN_ENABLE_BURN_AFTER: "true"
+      MICROBIN_ENCRYPTION_CLIENT_SIDE: "true"
+      MICROBIN_ENCRYPTION_SERVER_SIDE: "true"
+      # Needs the public address above; adds a QR code to each upload.
+      MICROBIN_QR: "true"
+      MICROBIN_DISABLE_TELEMETRY: "true"
+      MICROBIN_LIST_SERVER: "false"
+    volumes:
+      # The SQLite database and uploaded files.
+      - microbin-data:/app/microbin_data
+
+volumes:
+  microbin-data:

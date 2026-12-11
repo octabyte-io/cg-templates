@@ -1,0 +1,63 @@
+# From the project's compose files (codelibs/docker-fess, compose/compose.yaml
+# and compose/compose-opensearch3.yaml), with the published ports removed and
+# the Fess 15.10.0 / fess-opensearch 3.10.1 pair its version matrix lists.
+# OpenSearch runs as a single node with memory locking off, so it needs no host
+# sysctl (vm.max_map_count) or ulimit changes: in single-node mode OpenSearch
+# only warns about them. The admin account's first password and the key that
+# encrypts saved crawl passwords are generated instead of Fess's defaults.
+services:
+  fess:
+    image: ghcr.io/codelibs/fess:15.10.0
+    restart: unless-stopped
+    environment:
+      SEARCH_ENGINE_HTTP_URL: http://fess-search:9200
+      # Must match configsync.config_path of the fess-opensearch image.
+      FESS_DICTIONARY_PATH: /usr/share/opensearch/config/dictionary/
+      # Fess 15.10 reads any fess_config.properties key from FESS_CONFIG_<KEY>.
+      FESS_CONFIG_INDEX_USER_INITIAL_PASSWORD: ${ADMIN_PASSWORD}
+      # Encrypts the passwords saved in crawl settings (AES; 32 characters is a
+      # 256-bit key). Replaces the default key Fess warns about.
+      FESS_CONFIG_APP_CIPHER_KEY: ${CIPHER_KEY}
+    volumes:
+      # Thumbnails and other files Fess writes at run time.
+      - fess-var:/var/lib/fess
+    depends_on:
+      fess-search:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/api/v2/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  # OpenSearch with the Fess plugins (analyzers, dictionaries, near-duplicate
+  # detection). Every index, setting and user of Fess is stored here.
+  fess-search:
+    image: ghcr.io/codelibs/fess-opensearch:3.10.1
+    restart: unless-stopped
+    environment:
+      node.name: fess-search
+      cluster.name: fess-search
+      discovery.type: single-node
+      bootstrap.memory_lock: "false"
+      node.roles: cluster_manager,data,ingest,ml
+      OPENSEARCH_JAVA_OPTS: "-Xms1g -Xmx1g"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+      FESS_DICTIONARY_PATH: /usr/share/opensearch/config/dictionary
+    volumes:
+      - fess-search-data:/usr/share/opensearch/data
+      - fess-search-dictionary:/usr/share/opensearch/config/dictionary
+    stop_grace_period: 1m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health?wait_for_status=yellow\\&timeout=5s >/dev/null"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  fess-var:
+  fess-search-data:
+  fess-search-dictionary:

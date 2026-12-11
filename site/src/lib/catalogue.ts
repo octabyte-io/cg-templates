@@ -642,6 +642,10 @@ export function licenceKind(license: string): { label: string; openSource: boole
   if (/\b(NCUL|Enonic|AFFiNE-EE|Infisical-EE)/i.test(license)) {
     return { label: 'Partly open source', openSource: false, note: 'Most of the code is open source; one part has extra conditions.' };
   }
+  // Freeware: free to run, but the maker does not publish the code for this version (Sun-Panel since v1.4).
+  if (/^Freeware/i.test(license)) {
+    return { label: 'Free, closed source', openSource: false, note: 'Free to use; the maker does not publish the code for this version.' };
+  }
   if (/^(BUSL|SUL|FSL|MSCL|Elastic|SSPL|Commons-Clause|Open-WebUI|LobeHub|NPL|WPL|Proprietary|FIT2CLOUD|erxes|Evolution-API|Reloop|Countly|PolyForm)/i.test(license)) {
     return license.startsWith('SUL')
       ? { label: 'Fair-code', openSource: false, note: 'Free to use and change for your own business; reselling it needs the maker’s permission.' }

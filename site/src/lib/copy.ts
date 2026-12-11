@@ -48,26 +48,30 @@ export function costAnswer(appName?: string): string {
   return `${app} you need Cloudgate and a server. Use hosted Cloudgate, which can also provide the server, or install Cloudgate on a server of your own for free. Cloudgate's plans and prices are at cloudgate.octabyte.io/pricing.`;
 }
 
+function sameName(a: string, b: string): boolean {
+  const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return key(a) === key(b);
+}
+
 /** A template's own questions, then the general ones it does not already answer. */
 export function appFaq(template: Template): { q: string; a: string }[] {
   const first = template.alternativeTo[0];
   const general = [
     {
       q: `Do I need technical skills to run ${template.name}?`,
-      a: `No. Click Deploy, create your Cloudgate account and choose a server, and Cloudgate sets up ${template.name} and gives it a web address. You use it in your browser like any other online tool.`,
+      a: `No. Click Deploy, create your Cloudgate account and choose a server, and Cloudgate sets up ${template.name} and gives it its own web address. There is nothing to install on your computer.`,
     },
     { q: `What does ${template.name} cost?`, a: costAnswer(template.name) },
     {
       q: `Do I need my own server for ${template.name}?`,
       a: `No. When you deploy ${template.name}, hosted Cloudgate can provide a server. If you already rent one, you can connect it instead.`,
     },
-    ...(first
+    // An app listed against its own hosted service (Firecrawl against Firecrawl's cloud) would ask "from X to X".
+    ...(first && !sameName(first.name, template.name)
       ? [
           {
             q: `Can I move my data from ${first.name} to ${template.name}?`,
-            a: `Most people export from ${first.name} and import into ${template.name}.${
-              template.links.docs ? ` The official guides at ${new URL(template.links.docs).hostname} walk through it.` : ''
-            }`,
+            a: `It depends on what ${first.name} can export and what ${template.name} can import, which differs from app to app. Check both before you switch, starting with ${template.name}'s documentation.`,
           },
         ]
       : []),

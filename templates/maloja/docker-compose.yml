@@ -1,0 +1,26 @@
+services:
+  maloja:
+    image: krateng/maloja:3.2.12
+    restart: unless-stopped
+    environment:
+      # Keep the settings, the scrobble database, images and logs together in
+      # the data volume below.
+      MALOJA_DATA_DIRECTORY: /data
+      # Start without the interactive setup prompts (the image sets this too).
+      MALOJA_SKIP_SETUP: "yes"
+      # The admin password, set again on every start, so it always matches
+      # the one Cloudgate shows.
+      MALOJA_FORCE_PASSWORD: ${ADMIN_PASSWORD}
+      # Listen on IPv4 inside the container.
+      MALOJA_HOST: 0.0.0.0
+    volumes:
+      - maloja-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:42010/apis/mlj_1/serverinfo"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+volumes:
+  maloja-data:

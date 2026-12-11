@@ -1,0 +1,17 @@
+services:
+  yarr:
+    # The official image, built and published by the yarr project on GHCR.
+    image: ghcr.io/nkanaev/yarr:v2.9
+    restart: unless-stopped
+    environment:
+      # yarr has one account, set here. Without it anyone with the address
+      # could read and change the feeds.
+      YARR_AUTH: ${ADMIN_USERNAME}:${ADMIN_PASSWORD}
+    # The image's default command: listen on all interfaces, SQLite database
+    # in the data volume.
+    command: ["-addr", "0.0.0.0:7070", "-db", "/data/yarr.db"]
+    volumes:
+      - yarr-data:/data
+
+volumes:
+  yarr-data:

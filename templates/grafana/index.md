@@ -63,6 +63,6 @@ Self-hosted Grafana is free, open-source dashboard software that turns your serv
 
 You connect a data source, such as a monitoring database like Prometheus or your own PostgreSQL or MySQL database, then build a dashboard or import a ready-made one. A coffee roaster, for example, could show orders per hour from its online shop, stock levels and website uptime on a screen in the roastery, and get a Slack message when stock of its house blend runs low.
 
-Alerts can go to email, Slack, Microsoft Teams, Telegram and other services. Dashboards also work in a phone's browser. Some connectors, PDF reports and fine-grained permissions are part of the paid Grafana Enterprise edition and are not included.
+Alerts can go to email, Slack, Microsoft Teams, Telegram and other services. Dashboards also work in a phone's browser. For alert rules, routing and on-call notifications over the metrics you already collect, see [Nightingale](/templates/nightingale/). Some connectors, PDF reports and fine-grained permissions are part of the paid Grafana Enterprise edition and are not included.
 
 Cloudgate installs Grafana on a server Cloudgate provides or one you connect, and gives it a secure web address. Sign in as admin with the password Cloudgate generated, then add your first data source.

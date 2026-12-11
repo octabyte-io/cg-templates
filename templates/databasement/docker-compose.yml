@@ -1,0 +1,67 @@
+# From Databasement's Docker Compose guide (PostgreSQL variant):
+# https://david-crty.github.io/databasement/self-hosting/docker-compose
+x-databasement-env: &databasement-env
+  APP_URL: ${APP_URL}
+  # Laravel's application key: 32 random bytes, written as base64:<key>.
+  APP_KEY: base64:${APP_KEY}
+  DB_CONNECTION: pgsql
+  DB_HOST: databasement-db
+  DB_PORT: 5432
+  DB_DATABASE: databasement
+  DB_USERNAME: databasement
+  DB_PASSWORD: ${DB_PASSWORD}
+
+services:
+  databasement:
+    image: davidcrty/databasement:1.12.0
+    restart: unless-stopped
+    environment:
+      <<: *databasement-env
+    volumes:
+      # Local backup snapshots and app files.
+      - databasement-data:/data
+    depends_on:
+      databasement-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:2226/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # Runs the backup and restore jobs from the queue.
+  databasement-worker:
+    image: davidcrty/databasement:1.12.0
+    restart: unless-stopped
+    environment:
+      <<: *databasement-env
+      ENABLE_QUEUE_WORKER: "true"
+      ENABLE_WEB_SERVER: "false"
+      ENABLE_SCHEDULER: "false"
+    volumes:
+      - databasement-data:/data
+    depends_on:
+      databasement:
+        condition: service_healthy
+      databasement-db:
+        condition: service_healthy
+
+  databasement-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: databasement
+      POSTGRES_USER: databasement
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - databasement-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U databasement -d databasement"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  databasement-data:
+  databasement-db-data:

@@ -1,0 +1,30 @@
+name: OliveTin
+description: "OliveTin is a self-hosted page of web buttons for set shell commands, so colleagues can run routine server tasks without a terminal or shell access."
+version: "3000.24.1"
+tags:
+  - web buttons for shell commands
+  - run scripts from browser
+  - server control panel
+  - pagerduty runbook automation alternative
+  - rundeck alternative
+  - self-hosted automation
+links:
+  website: https://www.olivetin.app
+  docs: https://docs.olivetin.app
+  source: https://github.com/OliveTin/OliveTin
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  # The password of the "admin" user. OliveTin keeps only its Argon2id hash,
+  # made at every start by files/olivetin-start.sh.txt.
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /login
+    note: "Sign in as admin with the ADMIN_PASSWORD from the variables page. Edit files/config.yaml to add your own actions."
+domains:
+  - { service: olivetin, port: 1337 }
+files:
+  - { path: config.yaml }
+  - { path: olivetin-start.sh.txt }

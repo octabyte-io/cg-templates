@@ -84,7 +84,7 @@ AudioMuse-AI has no licence fee and no paid edition. Your costs are the server, 
 
 Spotify is one service that holds the music, plays it and recommends more of it.
 
-AudioMuse-AI does only the last part. It reads your library from Navidrome, Jellyfin, Emby, Plex, Lyrion or LMS, analyses how each song sounds, and sends its playlists back to that server. You keep listening in the apps you already use. One install can serve several music servers at once, and there are plugins for Navidrome and Jellyfin.
+AudioMuse-AI does only the last part. It reads your library from Navidrome, Jellyfin, Emby, Plex, [Lyrion](../../templates/lyrion-music-server/) or LMS, analyses how each song sounds, and sends its playlists back to that server. You keep listening in the apps you already use. One install can serve several music servers at once, and there are plugins for Navidrome and Jellyfin.
 
 ### Discovery: your library or Spotify's catalogue
 

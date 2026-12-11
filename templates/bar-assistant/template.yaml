@@ -1,0 +1,36 @@
+name: Bar Assistant
+description: "Self-hosted Bar Assistant, a cocktail recipe manager: see every drink you can make with the bottles on your shelf."
+version: "6.16.0"
+tags: [cocktail recipes, home bar inventory, cocktail recipe manager, mixel alternative, bar menu, recipe manager]
+links:
+  website: https://barassistant.app
+  docs: https://bar-assistant.github.io/docs/
+  source: https://github.com/karlomikus/bar-assistant
+cloudgate: "0.3.11"
+compose: app
+# A PHP API with SQLite, the Salt Rim web app, Meilisearch, Redis and nginx.
+size: small
+inputs:
+  # Salt Rim reaches the API at /bar and Meilisearch at /search on the app's
+  # own address (see files/nginx.conf).
+  API_URL: { value: "{{domains.bar-assistant.url}}/bar" }
+  MEILISEARCH_URL: { value: "{{domains.bar-assistant.url}}/search" }
+  # Meilisearch's master key; the API makes the browser's search keys from it.
+  MEILI_MASTER_KEY: { generate: hex }
+  ALLOW_REGISTRATION:
+    ask:
+      label: Allow sign-ups
+      description: "Leave true until your own account exists, then set it to false on the app's variables page and redeploy, so nobody else who finds the address can sign up."
+      default: "true"
+      pattern: "true|false"
+      required: false
+signIn:
+  firstVisit:
+    path: /register
+    note: "Create the first account on the sign-up page; you choose the password. Then create a bar and pick whether to start with the included cocktail recipes."
+domains:
+  # nginx in front of Salt Rim (/), the API (/bar/) and Meilisearch (/search/).
+  - { service: bar-assistant, port: 80 }
+files:
+  - { path: nginx.conf }
+  - { path: salt-rim.conf }

@@ -1,0 +1,79 @@
+# From the LMS Community's official image and its Docker instructions
+# (github.com/LMS-Community/slimserver-platforms, Docker/README.md).
+#
+# No raw ports are published. The web interface, the JSON-RPC API that
+# controller apps (Material Skin, Squeezer, iPeng) use, and music streaming
+# over HTTP all go through the web address on port 9000. The player port
+# 3483 (SlimProto, TCP and UDP) and the telnet CLI on 9090 are not reachable
+# from outside, and there is no host networking, so Squeezebox hardware and
+# Squeezelite players on another network can't connect to this server, and
+# players on a home network won't discover it on their own.
+services:
+  lyrion:
+    image: lmscommunity/lyrionmusicserver:9.1.1
+    restart: unless-stopped
+    # The image's own start script (start-container), with a first start added:
+    # while there are no server prefs yet, write them with password protection
+    # on (user "admin", Lyrion stores the password as a SHA-1 hash in base64),
+    # the music folder set to /music and the playlist folder to /playlist.
+    # The first-run wizard only asks for those folders, so it is marked done.
+    # Lyrion has no automatic rescan on Linux: after uploading music, start a
+    # rescan in Settings (or turn on the bundled "Rescan Music Library" plugin
+    # for a daily one).
+    entrypoint:
+      - bash
+      - -c
+      - |
+        set -e
+        if [ ! -f /config/prefs/server.prefs ]; then
+          mkdir -p /config/prefs
+          hash="$$(perl -MDigest::SHA=sha1_base64 -e 'print sha1_base64($$ENV{LMS_ADMIN_PASSWORD})')"
+          printf '%s\n' '---' 'authorize: 1' 'username: admin' "password: $$hash" \
+            'mediadirs:' '  - /music' 'playlistdir: /playlist' \
+            'wizardDone: 1' > /config/prefs/server.prefs
+        fi
+        exec start-container
+    environment:
+      HTTP_PORT: "9000"
+      LMS_ADMIN_PASSWORD: ${LMS_ADMIN_PASSWORD}
+    volumes:
+      # Settings, the library database, plugins, cache and logs.
+      - lyrion-config:/config
+      # The music library, shared with File Browser below; Lyrion only reads it.
+      - lyrion-music:/music:ro
+      - lyrion-playlists:/playlist
+    healthcheck:
+      # Any HTTP answer counts: with password protection on, Lyrion answers 401
+      # to every page without the password, and the password can be changed.
+      test: ["CMD", "curl", "-sS", "-o", "/dev/null", "http://127.0.0.1:9000/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # FileBrowser Quantum: upload music from the browser at its own address,
+  # into the same volume Lyrion plays from. Its default settings serve /srv
+  # with password sign-in and sign-ups off. FILEBROWSER_ADMIN_PASSWORD sets the
+  # password of the user "admin" (created on first start, and set back to this
+  # value on every start). Runs as root so it can write to the shared volume.
+  filebrowser:
+    image: gtstef/filebrowser:2.0.2-stable-slim
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      FILEBROWSER_ADMIN_PASSWORD: ${FILEBROWSER_ADMIN_PASSWORD}
+    volumes:
+      - lyrion-music:/srv
+      - filebrowser-data:/home/filebrowser/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:80/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  lyrion-config:
+  lyrion-music:
+  lyrion-playlists:
+  filebrowser-data:
