@@ -820,6 +820,14 @@ export const PRODUCTS: Product[] = [
     pick: 'kimai',
   },
   {
+    id: 'wakatime',
+    name: 'WakaTime',
+    icon: 'wakatime',
+    job: 'tracking coding time from your editor',
+    lede: 'Wakapi is the free, open-source WakaTime alternative we recommend: a self-hosted server that works with WakaTime’s own editor plugins and shows your coding time per project, language, editor and machine, with no limit on history. WakaTime’s free plan shows only the last week of your dashboard and paid plans are charged per month or per developer; Wakapi keeps all your stats on your server for free, though it does fewer things than WakaTime, with no goals or team dashboards.',
+    pick: 'wakapi',
+  },
+  {
     id: 'chatgpt',
     name: 'ChatGPT Business',
     icon: 'openai',
@@ -2664,6 +2672,13 @@ export const PRODUCTS: Product[] = [
     job: 'real-time messaging',
     lede: 'Centrifugo is the free, open-source Ably alternative we recommend: a real-time messaging server with channels, presence, message history and recovery of missed messages after a reconnect, on your own server. Ably is a managed platform with a global edge network and service guarantees; Centrifugo has no per-connection fee and runs where you put it, but you run and scale it yourself, adding Redis, PostgreSQL or NATS to run more than one node.',
     pick: 'centrifugo',
+  },
+  {
+    id: 'svix-cloud',
+    name: 'Svix Cloud',
+    job: 'sending webhooks to your customers',
+    lede: 'Self-hosted Svix is the open-source Svix Cloud alternative we recommend: the same MIT-licensed webhook server and API that Svix Cloud is built on, sending signed webhooks to your customers’ endpoints with retries and delivery logs, on your own server. Svix Cloud’s paid plans are priced by messages and features; the self-hosted server has no fee per message and your SDK code keeps working, but it has no dashboard and no App Portal for your customers, so you work through the API, SDKs and CLI.',
+    pick: 'svix',
   },
   {
     id: 'pubnub',
