@@ -1,0 +1,53 @@
+# OpenReader, from the project's slim Docker Compose example
+# (examples/docker/compose.yml at v5.7.0): one container runs the web app with its
+# embedded compute worker, NATS JetStream, SeaweedFS storage and SQLite, all kept in
+# the docstore volume.
+#
+# Changes from the example:
+#   - The Kokoro-FastAPI container is left out. The seed below turns on OpenReader's
+#     built-in Kokoro voice instead, which the compute worker runs itself and
+#     downloads on first use. Other providers (OpenAI, any OpenAI-compatible
+#     server, Replicate, ...) are added later in Settings > Admin > Providers.
+#   - Browsers load playback audio from the worker on port 8081, so a small Caddy
+#     proxy gives that port its own web address (COMPUTE_WORKER_PUBLIC_URL).
+services:
+  openreader:
+    image: ghcr.io/richardr1126/openreader:v5.7.0
+    restart: unless-stopped
+    environment:
+      BASE_URL: ${BASE_URL}
+      # Signs sessions and encrypts saved provider keys; never change it.
+      AUTH_SECRET: ${AUTH_SECRET}
+      # The first administrator, created on the first start only.
+      BOOTSTRAP_ADMIN_EMAIL: ${ADMIN_EMAIL}
+      BOOTSTRAP_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      USE_ANONYMOUS_AUTH_SESSIONS: "false"
+      COMPUTE_WORKER_HOST: 0.0.0.0
+      COMPUTE_WORKER_PUBLIC_URL: ${WORKER_URL}
+      RUNTIME_SEED_JSON: |-
+        {
+          "version": 1,
+          "runtimeConfig": {
+            "defaultTtsProvider": "kokoro"
+          },
+          "providers": [
+            {
+              "slug": "kokoro",
+              "displayName": "Kokoro",
+              "providerType": "kokoro-local"
+            }
+          ]
+        }
+    volumes:
+      - openreader-docstore:/app/docstore
+
+  # The worker's playback address: forwards to the embedded worker on port 8081.
+  openreader-worker:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", ":8081", "--to", "openreader:8081"]
+    depends_on:
+      - openreader
+
+volumes:
+  openreader-docstore:

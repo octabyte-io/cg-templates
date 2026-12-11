@@ -1,0 +1,24 @@
+name: Lidify
+description: "Self-hosted Lidify finds new artists similar to the ones in your Lidarr music library and adds the ones you pick to Lidarr in one click."
+version: "0.2.13"
+tags: [lidarr music discovery, lidarr similar artists, music recommendations, listenbrainz, self-hosted music discovery, lidarr]
+links:
+  website: https://github.com/TheWicklowWolf/Lidify
+  docs: https://github.com/TheWicklowWolf/Lidify#readme
+  source: https://github.com/TheWicklowWolf/Lidify
+cloudgate: "0.3.11"
+compose: app
+# One small Python process and a Caddy proxy; recommendations come from
+# ListenBrainz over the internet, nothing heavy runs locally.
+size: xsmall
+inputs:
+  # The password the sign-in prompt in front of Lidify asks for
+  # (username: admin). Lidify has no sign-in of its own.
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: proxy, port: 80 }
+files:
+  - { path: Caddyfile.txt }

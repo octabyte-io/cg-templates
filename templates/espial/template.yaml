@@ -1,0 +1,24 @@
+name: Espial
+description: "Espial is a self-hosted bookmark manager in the style of Pinboard: save links with tags and notes, keep them private or public, and import your Pinboard export."
+version: "0.0.42"
+tags: [bookmark manager, self-hosted bookmarks, pinboard alternative, bookmarklet, read later, social bookmarking]
+links:
+  website: https://github.com/jonschoning/espial
+  docs: https://github.com/jonschoning/espial#readme
+  source: https://github.com/jonschoning/espial
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  APP_URL: { value: "{{domains.espial.url}}" }
+  # Password of the "admin" account the first start creates.
+  ADMIN_PASSWORD: { generate: password }
+  # Together they make Espial's session key (see docker-compose.yml).
+  SESSION_KEY_A: { generate: hex }
+  SESSION_KEY_B: { generate: hex }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+  path: /auth/login
+domains:
+  - { service: espial, port: 3000 }

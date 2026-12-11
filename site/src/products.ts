@@ -940,6 +940,13 @@ export const PRODUCTS: Product[] = [
     pick: 'gathio',
   },
   {
+    id: 'skribbl-io',
+    name: 'skribbl.io',
+    job: 'drawing and guessing games',
+    lede: 'Scribble.rs is a free, open-source skribbl.io alternative: the same draw-and-guess game in the browser, with private lobbies you share by link, your own word lists and no accounts, on your own server. skribbl.io is free to play but shows ads and runs every game on its servers; self-hosted Scribble.rs has no ads and keeps private games on your server, though its public lobbies fill only with people who use your server.',
+    pick: 'scribble-rs',
+  },
+  {
     id: 'facebook-events',
     name: 'Facebook Events',
     icon: 'facebook',
@@ -2037,6 +2044,20 @@ export const PRODUCTS: Product[] = [
     pick: 'jellyfin',
   },
   {
+    id: 'put-io',
+    name: 'Put.io',
+    job: 'fetching torrents and streaming them from the cloud',
+    lede: 'Webtor is a free, open-source Put.io alternative that fetches torrents on your own server and streams them in your browser: paste a magnet link and play a video straight away, or download one file or the whole torrent as a ZIP. Put.io is a paid subscription with more storage on each higher plan; self-hosted Webtor has no plan and no storage limit beyond your disk, though it has no phone or TV apps of its own, only the browser and a Stremio add-on, and a new torrent plays only as fast as the people sharing it.',
+    pick: 'webtor',
+  },
+  {
+    id: 'seedr',
+    name: 'Seedr',
+    job: 'downloading and streaming torrents in the cloud',
+    lede: 'Webtor is a free, open-source Seedr alternative that downloads torrents on your own server and streams them in your browser, with no torrent client on your device: play a video before it finishes, or download one file or the whole torrent as a ZIP. Seedr’s free plan gives you a small amount of storage and its paid plans add more; self-hosted Webtor has no storage plan beyond your server’s disk, though a new torrent plays only as fast as the people sharing it.',
+    pick: 'webtor',
+  },
+  {
     id: 'gamma',
     name: 'Gamma',
     job: 'making presentations with AI',
@@ -2800,6 +2821,13 @@ export const PRODUCTS: Product[] = [
     icon: 'goodreads',
     job: 'tracking what you read',
     lede: 'Ryot is the free, open-source Goodreads alternative we recommend for tracking what you read: log books and audiobooks with dates, ratings and reviews, see statistics, and import your Goodreads export. Goodreads is a social network owned by Amazon; a self-hosted tracker keeps your reading history on your own server, though it has no friends, community reviews or reading groups.',
+    pick: 'ryot',
+  },
+  {
+    id: 'storygraph',
+    name: 'StoryGraph',
+    job: 'tracking your reading and reading statistics',
+    lede: 'Ryot is the free, open-source StoryGraph alternative we recommend for tracking what you read: log books and audiobooks with dates, ratings and reviews, see statistics, and import your StoryGraph export. StoryGraph is free to use, with a paid Plus subscription for advanced statistics and more recommendations; a self-hosted tracker keeps your reading history on your own server, though it has no community or mood charts, and Ryot’s recommendations need its paid Pro key.',
     pick: 'ryot',
   },
   {
@@ -3626,6 +3654,13 @@ export const PRODUCTS: Product[] = [
     pick: 'kokoro-fastapi',
   },
   {
+    id: 'speechify',
+    name: 'Speechify',
+    job: 'reading documents aloud',
+    lede: 'OpenReader is a free, open-source Speechify alternative that reads your EPUB, PDF, Word, Markdown and text files aloud while highlighting each word, and exports them as M4B or MP3 audiobooks. Speechify keeps its premium voices and features for a paid subscription; self-hosted OpenReader has no subscription and keeps your documents on your own server, though its free built-in voice covers five languages, premium cloud voices bill your own API key, and it has no Android app.',
+    pick: 'openreader',
+  },
+  {
     id: 'openai-tts',
     name: 'OpenAI Text to Speech',
     icon: 'openai',
@@ -3880,6 +3915,13 @@ export const PRODUCTS: Product[] = [
     job: 'shared online whiteboards',
     lede: 'AFFiNE is the self-hosted Miro alternative we recommend: an endless whiteboard with sticky notes, shapes, connectors, frames and live editing together, where every board is also a page you can write in. Miro keeps only three boards editable on its free plan and charges per member after that; AFFiNE is free on your own server for up to 10 members per workspace, though it has far fewer templates and integrations than Miro.',
     pick: 'affine',
+  },
+  {
+    id: 'heptabase',
+    name: 'Heptabase',
+    job: 'visual notes on whiteboards',
+    lede: 'Ideon is a free, open-source Heptabase alternative for laying out notes on a canvas: Markdown notes, checklists, kanban boards, diagrams and sketches become blocks you connect on an endless board, edited by several people at once on your own server. Heptabase is a paid subscription with desktop and phone apps and PDF highlighting; self-hosted Ideon has no fee per person, but it runs in the browser only and is built for team projects more than personal study.',
+    pick: 'ideon',
   },
   {
     id: 'onetimesecret',
