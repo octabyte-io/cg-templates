@@ -1,4 +1,5 @@
 ---
+title: "Lidify: self-hosted music discovery for Lidarr"
 tagline: Self-hosted music discovery that adds new artists to your Lidarr.
 category: music-audio
 ease: some-setup

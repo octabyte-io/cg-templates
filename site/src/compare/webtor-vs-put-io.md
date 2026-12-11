@@ -80,7 +80,7 @@ sources:
 
 As of December 2026, Put.io has no permanent free tier. You start with a one-day trial for $0.99, then choose a plan from $9.99 a month. Plans come as subscriptions, renewed monthly or yearly by card, or as prepaid plans that you extend yourself and can pay with cards, Apple Pay, Google Pay, iDEAL or cryptocurrency. Each plan sets your storage and transfer limits, and the seeder plan includes family invites. Put.io refunds in full in the first week.
 
-Self-hosted Webtor has no price and no tiers. Its README says self-hosted instances have no subscription tiers, so Vault saves are unlimited. Your cost is the server, its disk and its bandwidth. Optional extras such as AI subtitle translation are billed by the AI provider whose key you add.
+Self-hosted Webtor has no price and no tiers. Webtor's own documentation says self-hosted instances have no subscription tiers, so Vault saves are unlimited. Your cost is the server, its disk and its bandwidth. Optional extras such as AI subtitle translation are billed by the AI provider whose key you add.
 
 ### Hosting: your own server or Put.io's cloud
 
