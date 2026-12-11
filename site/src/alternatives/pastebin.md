@@ -3,17 +3,22 @@ apps:
   privatebin:
     fit: "Shares text, code with syntax highlighting, or Markdown by link, with an expiry from five minutes to never, an optional password and burn after reading. Everything is encrypted in your browser, so your server cannot read the pastes. By design it has no accounts, no list of your pastes, no public archive or search, and no API for browsing pastes."
     import: no
+  microbin:
+    fit: "Shares text and code with syntax highlighting, and also files, short links and a QR code for each upload, from your own address with no adverts. Uploads expire after 24 hours by default, can delete themselves after a set number of reads and can carry a password; encryption in the browser is a choice for each upload, not always on as in PrivateBin. It has no user accounts and no public archive or search like Pastebin's."
+    import: no
 moving: |
-  There is nothing to import. Pastes are short-lived and PrivateBin cannot read Pastebin's, so copy any paste you still need into a new PrivateBin paste and share the new link. Choose a default expiry that suits your team, such as one week, and turn on burn after reading for anything sensitive. Keep the delete link that PrivateBin shows after you create a paste, since there is no account to find it again.
+  There is nothing to import. Pastes are short-lived and PrivateBin cannot read Pastebin's, so copy any paste you still need into a new PrivateBin paste and share the new link. Choose a default expiry that suits your team, such as one week, and turn on burn after reading for anything sensitive. Keep the delete link that PrivateBin shows after you create a paste, since there is no account to find it again. MicroBin works the same way: paste the text, choose its syntax, expiry and whether it burns after reading, choose encryption for anything private, and share the link or its QR code. Its admin page, behind the admin password Cloudgate generated, lists and removes every upload.
 faq:
   - q: "Can the person who runs the server read my pastes?"
-    a: "No. The text is encrypted in your browser and the key stays in the part of the link after the # sign, which browsers never send to the server. You do trust whoever runs it not to change the app's code. Anyone with the full link can read it, so add a password and send it another way for anything sensitive."
+    a: "Not in PrivateBin. The text is encrypted in your browser and the key stays in the part of the link after the # sign, which browsers never send to the server. You do trust whoever runs it not to change the app's code. Anyone with the full link can read it, so add a password and send it another way for anything sensitive. In MicroBin the server can read a paste unless you choose encryption in the browser for that upload."
   - q: "Does PrivateBin have syntax highlighting?"
     a: "Yes. Choose source code for highlighting and line numbers, Markdown for a formatted preview, or plain text."
   - q: "Can I see a list of my pastes?"
-    a: "No. PrivateBin has no accounts, so it keeps no list. Save each link, and the delete link if you might want to remove a paste early."
+    a: "Not in PrivateBin: it has no accounts, so it keeps no list. Save each link, and the delete link if you might want to remove a paste early. MicroBin has no accounts either, but its admin page lists every upload on your server."
+  - q: "Should I choose PrivateBin or MicroBin?"
+    a: "Choose PrivateBin if every paste must be encrypted so your server can never read it. Choose MicroBin if you also want to share files, up to 2 GB per upload, turn long addresses into short links and show a QR code for each upload, with encryption as a choice for each upload."
 ---
 
 Pastebin.com is the best-known site for sharing text and code by link. Developers use it for logs, snippets and configuration files, and it has a public archive of pastes anyone can browse.
 
-People look for an alternative because the free service shows adverts and limits free accounts to 10 private and 10 unlisted pastes, 500 KB per paste and 20 pastes a day, and pastes sit readable on Pastebin's servers. A self-hosted PrivateBin shares text by link from your own address, with no adverts or accounts, and encrypts every paste in the browser so even your server cannot read it.
+People look for an alternative because the free service shows adverts and limits free accounts to 10 private and 10 unlisted pastes, 500 KB per paste and 20 pastes a day, and pastes sit readable on Pastebin's servers. A self-hosted PrivateBin shares text by link from your own address, with no adverts or accounts, and encrypts every paste in the browser so even your server cannot read it. MicroBin does the same job and adds files, short links and QR codes, with encryption as a choice for each upload.
