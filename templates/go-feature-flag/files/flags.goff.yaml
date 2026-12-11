@@ -1,0 +1,31 @@
+# Your feature flags. The relay proxy reads this file again every 10 seconds, so a saved change
+# is live without a restart. Each flag has its possible values ("variations"), optional
+# targeting rules, and a default rule. Format and examples:
+# gofeatureflag.org/docs/configure_flag/create-flags
+
+# An example flag, off for everyone. Your apps ask for it by its name, "new-checkout".
+new-checkout:
+  variations:
+    enabled: true
+    disabled: false
+  defaultRule:
+    variation: disabled
+  metadata:
+    description: Example flag. Rename it, change it or delete it.
+
+# An example progressive rollout: 10% of users get the new banner, everyone else the old one,
+# and users whose "beta" attribute is true always get it.
+new-banner:
+  variations:
+    new: true
+    old: false
+  targeting:
+    - name: Beta testers
+      query: beta eq true
+      variation: new
+  defaultRule:
+    percentage:
+      new: 10
+      old: 90
+  metadata:
+    description: Example percentage rollout. Rename it, change it or delete it.

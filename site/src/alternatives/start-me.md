@@ -24,6 +24,9 @@ apps:
   sun-panel:
     fit: "A start page set up entirely by clicking: cards for your apps and links with icons, in groups you drag between, CPU, memory and disk use on the same page, a home-network and an internet address on each card, and a separate panel for each account. Unlike the other apps here it is closed source since version 1.4: free to use, with some extras kept for a paid PRO licence whose contents are not clearly documented. It cannot import from start.me, and much of its documentation is in Chinese."
     import: no
+  starbase-80:
+    fit: "The plainest start page here: Starbase 80 is one fast page of app and link icons in categories, with icons found by app name, your own title and logo, and light and dark mode that follow the visitor's system. You set it up in one JSON settings file and restart; it has no editor in the browser, search, widgets, live status, sign-in or browser extension, and everyone sees the same page."
+    import: no
 moving: |
   There is no import from start.me, so list the bookmarks you want to keep, section by section. In Dashy, sign in, turn on edit mode and add a section for each start.me page or widget group, then an item for each link; the icon is fetched for you. In Glance, add a bookmarks widget with your links, and an RSS widget for each feed you followed on start.me, in its glance.yml settings file. In Homer, replace the example groups and links in its settings file, config.yml, with yours, then reload the page. Set the new address as your browser's home page or new-tab page.
 
@@ -36,11 +39,13 @@ moving: |
   Homarr cannot import start.me pages either, so rebuild them by hand. Open each start.me page and list the links your team uses most, then create a board in Homarr and add a tile for each app or a bookmarks widget for groups of links. Add users and groups, or connect your single sign-on, and decide which boards each group can see; anything placed on a public board can be read without signing in. Finally, set the Homarr address as the home page or new tab page in each browser.
 
   Sun-Panel has no import either. Sign in with its default admin account, email admin@sun.cc and password 12345678, and change both in your account settings before you share the address. Then add a group for each start.me section and a card for each link, giving a card a home-network address too where your app has one, and set the Sun-Panel address as your browser's home page.
+
+  Starbase 80 has no import either. Replace the sample categories and links in its config.json settings file with your start.me sections and links, giving each link an app name for its icon, then restart the app and set its address as your browser's home page. Anyone who can reach the address sees the page, so leave private links out.
 faq:
   - q: "Should I choose Dashy, Glance or Homer?"
     a: "Choose Dashy for a start page of work apps and links that you can edit in the browser, with status dots and search. Choose Glance if your start page is mostly news feeds, videos, weather and prices, and you don't mind editing a text file. Choose Homer for the lightest option: one fast page of links with search and live status for some self-hosted apps, set up once in a text file. Choose Homepage to see live status and numbers from the apps you run next to their links."
   - q: "Can each person have their own start page?"
-    a: "Not in the way start.me works. Dashy, Glance and Homer show pages set up on the server, and each can have several pages, but people do not each build their own in a few clicks. In Homarr each person can pick their own home board from the boards they can see, and in Heimdall and Sun-Panel each account gets its own separate page."
+    a: "Not in the way start.me works. Dashy, Glance and Homer show pages set up on the server, and each can have several pages, but people do not each build their own in a few clicks. In Homarr each person can pick their own home board from the boards they can see, and in Heimdall and Sun-Panel each account gets its own separate page. Starbase 80 shows one page to everyone."
   - q: "Is there a browser extension like start.me's?"
     a: "No. None of them has a start.me-style extension for collecting links; you set the app's address as your browser's home page or new-tab page instead. Homarr and Sun-Panel also work in a phone's browser, with their own phone layouts."
   - q: "Can I edit Homepage by dragging and clicking?"
@@ -57,7 +62,9 @@ faq:
     a: "Yes, in Homarr. It has several boards, and each can be public or limited to chosen users and groups. Each person can pick their own home board."
   - q: "Should I choose Sun-Panel or Dashy?"
     a: "Choose Dashy if you want open-source code: it is the start.me alternative we recommend. Choose Sun-Panel if you want a page set up entirely by clicking, with server CPU, memory and disk use next to your links and separate home and internet addresses for each app, and you are fine with free but closed-source software, since its maker stopped publishing the code after version 1.3.0."
-cost: "Yes. Dashy, Flame, Glance, Heimdall, Homarr, Homepage and Homer are free and open source, and Sun-Panel is free to use, though its maker sells a PRO licence that unlocks some extra features. To run them you need Cloudgate and a server: use hosted Cloudgate, which can also provide the server, or install Cloudgate on a server of your own for free. Cloudgate's plans and prices are at cloudgate.octabyte.io/pricing."
+  - q: "Should I choose Starbase 80 or Homer?"
+    a: "Choose Homer if you want a search box, keyboard shortcuts and live status for some self-hosted apps. Choose Starbase 80 for an even simpler page of icons with no JavaScript in the browser, so it loads instantly. Both are set up in a text file, with no sign-in."
+cost: "Yes. Dashy, Flame, Glance, Heimdall, Homarr, Homepage, Homer and Starbase 80 are free and open source, and Sun-Panel is free to use, though its maker sells a PRO licence that unlocks some extra features. To run them you need Cloudgate and a server: use hosted Cloudgate, which can also provide the server, or install Cloudgate on a server of your own for free. Cloudgate's plans and prices are at cloudgate.octabyte.io/pricing."
 ---
 
 start.me is a browser start page: you collect bookmarks, news feeds and widgets on pages that open whenever you start your browser, and teams can share pages with everyone.

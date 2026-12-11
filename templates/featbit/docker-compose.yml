@@ -1,0 +1,103 @@
+# FeatBit, from the official docker-compose-standard.yml at 6.1.4
+# (github.com/featbit/featbit): the web console (ui), the API server, the
+# evaluation server that SDKs connect to, PostgreSQL and Redis. Changes from it:
+# no ports (Cloudgate gives the console, the API and the evaluation server each
+# their own web address); the official Redis image instead of the retired
+# bitnamilegacy one; and files/zz-admin.sql, which swaps the seeded
+# test@featbit.com / 123456 sign-in for the admin email and a generated password.
+services:
+  # The React console. It reads the API and evaluation server addresses when it
+  # starts (assets/env.js), so the browser calls them directly.
+  ui:
+    image: featbit/featbit-ui:6.1.4
+    restart: unless-stopped
+    environment:
+      API_URL: ${API_URL}
+      EVALUATION_URL: ${EVALUATION_URL}
+      DEMO_URL: https://featbit-samples.vercel.app
+      BASE_HREF: /
+    depends_on:
+      - api-server
+
+  # The API the console uses. The image has its own healthcheck.
+  api-server:
+    image: featbit/featbit-api-server:6.1.4
+    restart: unless-stopped
+    environment:
+      DbProvider: Postgres
+      MqProvider: Redis
+      CacheProvider: Redis
+      Postgres__ConnectionString: Host=featbit-db;Port=5432;Username=postgres;Password=${DB_PASSWORD};Database=featbit
+      Redis__ConnectionString: featbit-redis:6379
+      Jwt__Algorithm: HS256
+      Jwt__Key: ${JWT_KEY}
+    depends_on:
+      featbit-db:
+        condition: service_healthy
+      featbit-redis:
+        condition: service_healthy
+
+  # Serves flag values to your apps' SDKs (HTTP and WebSocket). The image has
+  # its own healthcheck.
+  evaluation-server:
+    image: featbit/featbit-evaluation-server:6.1.4
+    restart: unless-stopped
+    environment:
+      DbProvider: Postgres
+      MqProvider: Redis
+      CacheProvider: Redis
+      Postgres__ConnectionString: Host=featbit-db;Port=5432;Username=postgres;Password=${DB_PASSWORD};Database=featbit
+      Redis__ConnectionString: featbit-redis:6379
+    depends_on:
+      featbit-db:
+        condition: service_healthy
+      featbit-redis:
+        condition: service_healthy
+
+  # FeatBit's schema scripts (files/v*.sql, from infra/postgresql at 6.1.4) run
+  # once, when the database is first created.
+  featbit-db:
+    image: postgres:15.20-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      FEATBIT_ADMIN_EMAIL: ${ADMIN_EMAIL}
+      FEATBIT_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - featbit-db-data:/var/lib/postgresql/data
+      - ../files/v0.0.0.sql:/docker-entrypoint-initdb.d/v0.0.0.sql:ro
+      - ../files/v5.0.4.sql:/docker-entrypoint-initdb.d/v5.0.4.sql:ro
+      - ../files/v5.0.5.sql:/docker-entrypoint-initdb.d/v5.0.5.sql:ro
+      - ../files/v5.1.0.sql:/docker-entrypoint-initdb.d/v5.1.0.sql:ro
+      - ../files/v5.2.0.sql:/docker-entrypoint-initdb.d/v5.2.0.sql:ro
+      - ../files/v5.2.1.sql:/docker-entrypoint-initdb.d/v5.2.1.sql:ro
+      - ../files/v5.3.0.sql:/docker-entrypoint-initdb.d/v5.3.0.sql:ro
+      - ../files/v5.3.2.sql:/docker-entrypoint-initdb.d/v5.3.2.sql:ro
+      - ../files/v5.4.0.sql:/docker-entrypoint-initdb.d/v5.4.0.sql:ro
+      - ../files/v5.4.1.sql:/docker-entrypoint-initdb.d/v5.4.1.sql:ro
+      - ../files/v6.0.0.sql:/docker-entrypoint-initdb.d/v6.0.0.sql:ro
+      - ../files/v6.1.0.sql:/docker-entrypoint-initdb.d/v6.1.0.sql:ro
+      - ../files/zz-admin.sql:/docker-entrypoint-initdb.d/zz-admin.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d featbit"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  featbit-redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - featbit-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  featbit-db-data:
+  featbit-redis-data:

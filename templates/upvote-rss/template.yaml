@@ -1,0 +1,32 @@
+name: Upvote RSS
+description: "Self-hosted Upvote RSS turns the top posts from Reddit, Hacker News, Lemmy and GitHub into RSS feeds for any reader."
+version: "1.8.2"
+tags: [rss.app alternative, reddit rss feed, reddit top posts rss, hacker news rss feed, rss feed generator, lemmy rss feed]
+links:
+  website: https://www.upvote-rss.com
+  docs: https://github.com/johnwarne/upvote-rss#readme
+  source: https://github.com/johnwarne/upvote-rss
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  # Reddit needs API credentials from an app made at reddit.com/prefs/apps.
+  # Hacker News, Lemmy, Lobsters, PieFed, Mbin and GitHub work without them.
+  REDDIT_USER:
+    ask:
+      label: Reddit username (optional)
+      description: The Reddit account that owns your Reddit API app. Leave the three Reddit settings empty if you don't need Reddit feeds.
+      required: false
+  REDDIT_CLIENT_ID:
+    ask:
+      label: Reddit client ID (optional)
+      description: The client ID of the app you created at reddit.com/prefs/apps.
+      required: false
+  REDDIT_CLIENT_SECRET:
+    ask:
+      label: Reddit client secret (optional)
+      description: The client secret of the same Reddit app.
+      secret: true
+      required: false
+domains:
+  - { service: upvote-rss, port: 80 }

@@ -1,0 +1,16 @@
+name: Sup3rS3cretMes5age
+description: "Self-hosted Sup3rS3cretMes5age sends passwords, notes and files as one-time links that delete themselves once read, like Privnote on your own server."
+version: "0.6.0"
+tags: [one-time secret, self-destructing message, privnote alternative, onetimesecret alternative, password sharing, secure file sharing]
+links:
+  website: https://github.com/algolia/sup3rS3cretMes5age
+  docs: https://github.com/algolia/sup3rS3cretMes5age#readme
+  source: https://github.com/algolia/sup3rS3cretMes5age
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  APP_URL: { value: "{{domains.supersecret.url}}" }
+  VAULT_TOKEN: { generate: hex }
+domains:
+  - { service: supersecret, port: 8082 }
