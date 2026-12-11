@@ -1,5 +1,5 @@
 # From the official example (github.com/LibreBooking/docker, .examples/docker/docker-compose-local.yml,
-# tag 3.5.2, the image build that 7.2.0 ships with). Settings are LB_* variables, each one
+# tag 3.5.2, the image build 7.2.0 shipped with; the template now pins 8.0.0 because Docker Hub no longer has 7.2.0). Settings are LB_* variables, each one
 # overriding a key of config.php (LB_ + the key in capitals, dots as underscores).
 x-librebooking-env: &librebooking-env
   LB_DATABASE_HOSTSPEC: librebooking-db
@@ -26,7 +26,7 @@ x-librebooking-env: &librebooking-env
 services:
   # Apache + PHP on port 8080. / redirects to /Web.
   librebooking:
-    image: librebooking/librebooking:7.2.0
+    image: librebooking/librebooking:8.0.0
     restart: unless-stopped
     depends_on:
       librebooking-db:
@@ -46,7 +46,7 @@ services:
   # The background jobs (reminders, waitlist, auto-release, clean-up), on the
   # schedule the image ships in /config/lb-jobs-cron, as the official example runs them.
   librebooking-cron:
-    image: librebooking/librebooking:7.2.0
+    image: librebooking/librebooking:8.0.0
     restart: unless-stopped
     command: [supercronic, /config/lb-jobs-cron]
     depends_on:
@@ -63,7 +63,7 @@ services:
   # (create-schema, every upgrade, create-data with your time zone), into a volume that
   # MariaDB runs on its first start. MariaDB ignores the folder once its data exists.
   librebooking-initdb:
-    image: librebooking/librebooking:7.2.0
+    image: librebooking/librebooking:8.0.0
     restart: "no"
     user: "0"
     environment:
