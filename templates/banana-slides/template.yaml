@@ -1,0 +1,32 @@
+name: Banana Slides
+description: "Self-hosted Banana Slides turns an idea, outline or document into designed slides with AI, edited by chat and exported as PowerPoint or PDF."
+version: "0.9.0rc8"
+tags: [gamma alternative, ai presentation maker, ai slides generator, beautiful.ai alternative, pdf to slides, self-hosted ai]
+links:
+  website: https://bananaslides.online
+  docs: https://docs.bananaslides.online
+  source: https://github.com/Anionex/banana-slides
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  APP_URL: { value: "{{domains.banana-slides.url}}" }
+  SECRET_KEY: { generate: hex }
+  # The code the web UI asks for before it lets anyone in.
+  ACCESS_CODE: { generate: password }
+  GOOGLE_API_KEY:
+    ask:
+      label: Google Gemini API key (optional)
+      description: Lets Banana Slides write and draw slides with Gemini. Leave it empty to set up Gemini, OpenAI, Anthropic or another provider later in the app's Settings.
+      secret: true
+      required: false
+  OUTPUT_LANGUAGE:
+    ask:
+      label: Slide language
+      description: The language generated slides are written in. en, zh, ja, or auto to follow your input.
+      default: en
+      required: false
+signIn:
+  password: ACCESS_CODE
+domains:
+  - { service: banana-slides, port: 80 }

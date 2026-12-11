@@ -4557,6 +4557,13 @@ export const PRODUCTS: Product[] = [
     pick: 'mlflow',
   },
   {
+    id: 'comet',
+    name: 'Comet',
+    job: 'tracking machine-learning experiments',
+    lede: 'MLflow is the free, open-source Comet alternative we recommend: it tracks training runs, compares them in charts and keeps finished models in a versioned registry, on your own server. Comet’s paid plan is priced per user, and running Comet on your own servers is an Enterprise option; MLflow has no seat limit, though it cannot import your Comet history, and ClearML is the broader, heavier choice with dataset versions, pipelines and job queues.',
+    pick: 'mlflow',
+  },
+  {
     id: 'labelbox',
     name: 'Labelbox',
     job: 'labeling training data for AI',

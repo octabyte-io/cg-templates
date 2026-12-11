@@ -54,7 +54,7 @@ faq:
   - q: Can I migrate from Firebase to Supabase?
     a: "Yes, partly with tools. Supabase's open-source migration tools move Firebase Auth users, Firestore collections and Cloud Storage files into Supabase. Your app's code and security rules still need rewriting for Supabase."
   - q: Can I self-host Firebase?
-    a: "No. Firebase is a Google-hosted service with no self-hosted edition. Supabase is the self-hosted option: it runs on your own server with Docker, giving you a database, logins, APIs, live updates and file storage."
+    a: "No. Firebase is a Google-hosted service with no self-hosted edition. Supabase is a self-hosted option: it runs on your own server with Docker, giving you a database, logins, APIs, live updates and file storage. [InsForge](../../templates/insforge/), also in this catalogue, is another, built on Postgres for apps written with AI coding agents."
   - q: Does Supabase work offline like Firebase?
     a: "No. Firebase's Cloud Firestore keeps data available offline on Android, Apple and, when turned on, the web. Supabase has no offline-first sync built in, so an app that must work without a connection needs its own local storage and sync."
 sources:
