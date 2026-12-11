@@ -1,0 +1,25 @@
+name: Webtor
+description: "Self-hosted Webtor streams and downloads torrents in your browser from your own server, a private, client-free alternative to Put.io and Seedr."
+version: "2.2.3"
+tags: [stream torrents in browser, self-hosted torrent streaming, put.io alternative, seedr alternative, webtor self-hosted, torrent to zip download, stremio addon]
+links:
+  website: https://webtor.io
+  docs: https://github.com/webtor-io/self-hosted#readme
+  source: https://github.com/webtor-io/self-hosted
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # The public address: stream and download links are built from it, and an
+  # https address makes the login cookie Secure.
+  DOMAIN: { value: "{{domains.webtor.url}}" }
+  # Without a password the instance is open to anyone who can reach it. With
+  # one, every page needs a login. Change it later on the profile page.
+  ADMIN_PASSWORD: { generate: password }
+  # 64 hex digits; keeps uploaded private-tracker records readable after an
+  # image upgrade recreates the container.
+  PRIVATE_TRACKERS_KEY: { generate: hex }
+signIn:
+  password: ADMIN_PASSWORD
+domains:
+  - { service: webtor, port: 8080 }
