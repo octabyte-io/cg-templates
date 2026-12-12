@@ -1,0 +1,63 @@
+# Middleware's official image runs everything in one container (web app,
+# analytics API, sync server, PostgreSQL 15, Redis and the half-hourly sync
+# cron job), as the README's "Installing Middleware" docker run command does.
+# A small nginx in front adds the sign-in Middleware's open-source edition
+# lacks (see files/middleware-nginx.conf).
+
+services:
+  middleware:
+    image: middlewareeng/middleware:0.3.1
+    restart: unless-stopped
+    # The image creates the encryption keys for stored Git tokens on its first
+    # start and saves them in config.ini (kept in the middleware-keys volume),
+    # but its start script fails to load them again once the container is
+    # recreated. Export them from config.ini first, then start as the image does.
+    command:
+      - /bin/bash
+      - -c
+      - |
+        f=/app/backend/analytics_server/mhq/config/config.ini
+        if [ -f "$$f" ]; then
+          sed -n 's/^\(SECRET_P[A-Z]*_KEY\)=\(.*\)$$/export \1=\2/p' "$$f" >> /root/.bashrc
+        fi
+        exec /app/setup_utils/start.sh
+    environment:
+      # The built-in PostgreSQL user's password; the image sets it on every start.
+      DB_PASS: ${DB_PASSWORD}
+    volumes:
+      # The README's docker run command mounts /var/lib/postgresql/data and
+      # /app/keys, but the image keeps its database and keys at these paths
+      # (as the repo's docker-compose.yml mounts them).
+      - middleware-db:/var/lib/postgresql/15/main
+      - middleware-keys:/app/backend/analytics_server/mhq/config
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:3333/api/hello"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+
+  middleware-proxy:
+    image: nginx:1.30.9-alpine
+    restart: unless-stopped
+    depends_on:
+      middleware:
+        condition: service_healthy
+    # Writes the sign-in file nginx reads (username admin), then starts nginx
+    # as the image normally does.
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["printf 'admin:{PLAIN}%s\\n' \"$$MIDDLEWARE_ADMIN_PASSWORD\" > /tmp/middleware.htpasswd && exec /docker-entrypoint.sh nginx -g 'daemon off;'"]
+    environment:
+      MIDDLEWARE_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - ../files/middleware-nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/proxy-health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
+volumes:
+  middleware-db:
+  middleware-keys:

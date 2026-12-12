@@ -1,0 +1,59 @@
+# Based on Octobox's official docker-compose.yml, set up for production: Rails
+# in production mode, with Sidekiq running next to the web server (started by
+# the image's own bin/docker-start through foreman) so notifications sync on
+# the schedule in config/sidekiq_schedule.yml.
+services:
+  octobox:
+    image: octoboxio/octobox:december-2026
+    restart: unless-stopped
+    depends_on:
+      octobox-db:
+        condition: service_healthy
+      octobox-redis:
+        condition: service_healthy
+    environment:
+      RAILS_ENV: production
+      RAILS_SERVE_STATIC_FILES: "true"
+      RAILS_LOG_TO_STDOUT: "true"
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      OCTOBOX_ATTRIBUTE_ENCRYPTION_KEY: ${OCTOBOX_ATTRIBUTE_ENCRYPTION_KEY}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET}
+      ADMIN_GITHUB_IDS: ${ADMIN_GITHUB_IDS:-}
+      OCTOBOX_DATABASE_NAME: octobox
+      OCTOBOX_DATABASE_USERNAME: octobox
+      OCTOBOX_DATABASE_PASSWORD: ${DB_PASSWORD}
+      OCTOBOX_DATABASE_HOST: octobox-db
+      REDIS_URL: redis://octobox-redis:6379
+      OCTOBOX_BACKGROUND_JOBS_ENABLED: "true"
+      OCTOBOX_SIDEKIQ_SCHEDULE_ENABLED: "true"
+
+  octobox-db:
+    image: postgres:16.16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: octobox
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: octobox
+    volumes:
+      - octobox-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U octobox"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  octobox-redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    volumes:
+      - octobox-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  octobox-db-data:
+  octobox-redis-data:

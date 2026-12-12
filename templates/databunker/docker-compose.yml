@@ -1,0 +1,63 @@
+# From the official docker-compose-pgsql.yml: PostgreSQL, a one-shot init and the service.
+services:
+  databunker:
+    image: securitybunker/databunker:0.8.44
+    restart: unless-stopped
+    depends_on:
+      databunker-init:
+        condition: service_completed_successfully
+    environment:
+      MASTER_KEY: ${MASTER_KEY}
+      PGSQL_HOST: databunker-db
+      PGSQL_PORT: "5432"
+      PGSQL_USER_NAME: bunkeruser
+      PGSQL_USER_PASS: ${POSTGRES_PASSWORD}
+      # Both containers share a private network, so the database runs without TLS.
+      PGSSLMODE: disable
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - >-
+        export DATABUNKER_MASTERKEY="$${MASTER_KEY:0:48}" &&
+        exec /databunker/bin/databunker -start -db databunkerdb -conf /databunker/conf/databunker.yaml
+
+  # Runs at each start: creates the tables and the root token the first time,
+  # and does nothing once they exist.
+  databunker-init:
+    image: securitybunker/databunker:0.8.44
+    restart: "no"
+    depends_on:
+      databunker-db:
+        condition: service_healthy
+    environment:
+      MASTER_KEY: ${MASTER_KEY}
+      DATABUNKER_ROOTTOKEN: ${DATABUNKER_ROOTTOKEN}
+      PGSQL_HOST: databunker-db
+      PGSQL_PORT: "5432"
+      PGSQL_USER_NAME: bunkeruser
+      PGSQL_USER_PASS: ${POSTGRES_PASSWORD}
+      PGSSLMODE: disable
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - >-
+        export DATABUNKER_MASTERKEY="$${MASTER_KEY:0:48}" &&
+        exec /databunker/bin/databunker -init -db databunkerdb -conf /databunker/conf/databunker.yaml
+
+  databunker-db:
+    image: postgres:16.16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: bunkeruser
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: databunkerdb
+    volumes:
+      - databunker-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bunkeruser -d databunkerdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  databunker-db-data:

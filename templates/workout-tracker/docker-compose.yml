@@ -1,0 +1,22 @@
+services:
+  workout-tracker:
+    image: ghcr.io/jovandeginste/workout-tracker:2.12.1
+    restart: unless-stopped
+    environment:
+      # Signs the session tokens; a fixed key keeps people signed in across restarts.
+      WT_JWT_ENCRYPTION_KEY: ${JWT_ENCRYPTION_KEY}
+      # The built-in SQLite database, kept in the data volume below
+      # (the project's default storage).
+      WT_DATABASE_DRIVER: sqlite
+      WT_DSN: /data/database.db
+    volumes:
+      - workout-tracker-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-sSLf", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  workout-tracker-data:

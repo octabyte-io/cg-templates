@@ -1,0 +1,34 @@
+# Flipt's own sign-in needs an outside identity provider (OIDC or GitHub), so
+# this small proxy asks for a username and password before anyone reaches the
+# Flipt UI. Cloudgate's own proxy in front handles the domain and TLS.
+# BASIC_AUTH_HASH is the bcrypt hash of ADMIN_PASSWORD, made when the
+# container starts (see docker-compose.yml).
+{
+	admin off
+}
+
+:80 {
+	# Your apps, the Flipt SDKs and scripts send the client token
+	# ("Authorization: Bearer <token>"). Those requests skip the password
+	# prompt; Flipt itself checks the token and refuses a wrong one.
+	@token header Authorization "Bearer *"
+	handle @token {
+		reverse_proxy flipt:8080
+	}
+
+	# Everyone else, a browser opening the UI included, needs the password.
+	# Once it's right, the request reaches Flipt with the client token, so the
+	# UI works without a separate Flipt sign-in.
+	handle {
+		basic_auth {
+			admin {$BASIC_AUTH_HASH}
+		}
+		# The UI's "Logout" would expire the request's token, which here is
+		# the client token your apps use; refuse it so they keep working.
+		@expire path /auth/v1/self/expire
+		respond @expire "Sign out by closing the browser." 403
+
+		request_header Authorization "Bearer {$FLIPT_CLIENT_TOKEN}"
+		reverse_proxy flipt:8080
+	}
+}
