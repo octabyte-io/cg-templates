@@ -1,0 +1,26 @@
+services:
+  open-terminal:
+    # The full image the README's Docker instructions use: Python, Node.js,
+    # build tools, Chromium, a Linux desktop, LibreOffice and data tools.
+    image: ghcr.io/open-webui/open-terminal:0.19.1
+    restart: unless-stopped
+    environment:
+      # The key every API call must send as "Authorization: Bearer <key>".
+      # Open WebUI asks for it when you add the connection. Without it the
+      # app makes up a random key at each start and prints it in its log.
+      OPEN_TERMINAL_API_KEY: ${OPEN_TERMINAL_API_KEY}
+    # Chromium (browser tabs) needs more shared memory than Docker's 64 MB.
+    shm_size: "1gb"
+    volumes:
+      # The home folder: files, shell history and installed tools survive
+      # restarts and image updates, as in the README's docker run.
+      - open-terminal-data:/home/user
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  open-terminal-data:

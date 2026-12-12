@@ -1,0 +1,22 @@
+name: Open Terminal
+description: "Self-hosted Open Terminal gives the AI in Open WebUI a machine on your server to run code, work on files and use a browser."
+version: "0.19.1"
+tags: [open webui terminal, ai code execution, ai agent sandbox, chatgpt agent alternative, code interpreter, ai computer]
+links:
+  website: https://docs.openwebui.com/features/open-terminal/
+  docs: https://docs.openwebui.com/features/open-terminal/
+  source: https://github.com/open-webui/open-terminal
+cloudgate: 0.1.0
+compose: app
+# The full image is large (about 7 GB unpacked) and runs a browser, a desktop
+# and code on demand.
+size: medium
+# The web address answers only API calls; /docs is the interactive API
+# reference. The API key is what Open WebUI (or any client) sends.
+signIn:
+  password: OPEN_TERMINAL_API_KEY
+  path: /docs
+inputs:
+  OPEN_TERMINAL_API_KEY: { generate: hex }
+domains:
+  - { service: open-terminal, port: 8000 }

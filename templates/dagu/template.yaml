@@ -1,0 +1,19 @@
+name: Dagu
+description: "Self-hosted Dagu runs your scripts and cron jobs as scheduled workflows, with retries, a log for every step, approvals and a web UI."
+version: "2.28.1"
+tags: [workflow scheduler, cron web ui, control-m alternative, job scheduler, airflow alternative, workflow automation]
+links:
+  website: https://dagu.sh
+  docs: https://docs.dagu.sh
+  source: https://github.com/dagucloud/dagu
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+  path: /login
+domains:
+  - { service: dagu, port: 8080 }
