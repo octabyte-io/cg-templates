@@ -1,7 +1,7 @@
 ---
 tagline: A self-hosted Strava alternative for your runs, rides and swims.
 category: home
-alternativeTo: [strava]
+alternativeTo: [strava, garmin-connect]
 ease: some-setup
 easeNote: Sign in with the default account and change its password, then upload your activity files or connect Garmin Connect or Strava.
 license: AGPL-3.0-or-later

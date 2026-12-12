@@ -1,0 +1,24 @@
+name: Quickwit
+description: "Self-hosted Quickwit: open-source search for your app logs and traces, with a web query editor, Grafana and an Elasticsearch-compatible API."
+version: "0.9.3"
+tags: [elasticsearch alternative, log search, log management, datadog logs alternative, distributed tracing, opentelemetry]
+links:
+  website: https://quickwit.io
+  docs: https://quickwit.io/docs/
+  source: https://github.com/quickwit-oss/quickwit
+cloudgate: "0.3.11"
+compose: app
+# One node runs every Quickwit service. 4 GB is enough for light logging; the
+# project recommends 8 GB or more for production indexing.
+size: large
+inputs:
+  # The password the sign-in prompt in front of Quickwit asks for (username:
+  # admin). API clients send the same pair as HTTP basic auth.
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: proxy, port: 80 }
+files:
+  - { path: Caddyfile.txt }

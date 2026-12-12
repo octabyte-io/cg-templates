@@ -1,0 +1,27 @@
+name: LibreDB Studio
+description: "Self-hosted LibreDB Studio is a web-based SQL editor and database client: query, edit and chart PostgreSQL, MySQL, MongoDB, Redis and more in a browser tab."
+version: "2.0.0"
+tags: [datagrip alternative, web sql editor, database client, sql ide, navicat alternative, postgresql gui, self-hosted database gui]
+links:
+  website: https://libredb.org
+  docs: https://github.com/libredb/libredb-studio#readme
+  source: https://github.com/libredb/libredb-studio
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  APP_URL: { value: "{{domains.libredb-studio.url}}" }
+  # Signs sessions; saved connection passwords are encrypted with a key derived from it.
+  JWT_SECRET: { generate: hex }
+  ADMIN_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: You sign in with this email. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      format: email
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+  path: /login
+domains:
+  - { service: libredb-studio, port: 3000 }

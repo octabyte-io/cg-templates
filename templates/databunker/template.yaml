@@ -1,0 +1,19 @@
+name: Databunker
+description: "Self-hosted Databunker keeps customers' personal data in an encrypted vault, with consent records, an audit trail and GDPR forget-me requests built in."
+version: "0.8.44"
+tags: [pii vault, skyflow alternative, personal data vault, gdpr compliance, data tokenization, consent management]
+links:
+  website: https://databunker.org
+  docs: https://docs.databunker.org
+  source: https://github.com/securitybunker/databunker
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # Databunker's master key is 48 hex characters; compose keeps the first 48 of this one.
+  MASTER_KEY: { generate: hex }
+  # The API root token, a UUID. It also signs in to the admin pages.
+  DATABUNKER_ROOTTOKEN: { generate: uuid }
+  POSTGRES_PASSWORD: { generate: password }
+domains:
+  - { service: databunker, port: 3000 }

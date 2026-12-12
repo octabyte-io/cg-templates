@@ -1,0 +1,20 @@
+services:
+  para:
+    image: erudikaltd/para:1.57.1
+    restart: unless-stopped
+    environment:
+      # Settings are read from environment variables named para_<setting>.
+      para_env: production
+      para_app_name: para
+      # Sets the root app's secret key on the first start (its access key is
+      # app:para). Para keeps it in its database afterwards and signs
+      # its sign-in tokens with it.
+      para_root_secret_override: ${PARA_ROOT_SECRET}
+      # Sends webhooks (off by default), through Para's built-in local queue.
+      para_webhooks_enabled: "true"
+    volumes:
+      # The built-in H2 database and the Lucene search index.
+      - para-data:/para/data
+
+volumes:
+  para-data:

@@ -1,0 +1,36 @@
+name: Your Spotify
+description: "Self-hosted Your Spotify records everything you play on Spotify and turns it into year-round stats: top songs, artists, albums and listening history."
+version: "1.20.0"
+tags: [spotify stats, spotify listening history, stats.fm alternative, spotify wrapped alternative, music statistics, self-hosted spotify stats]
+links:
+  website: https://github.com/Yooooomi/your_spotify
+  docs: https://github.com/Yooooomi/your_spotify#readme
+  source: https://github.com/Yooooomi/your_spotify
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The web app's address, where the server sends you back after signing in.
+  CLIENT_URL: { value: "{{domains.your-spotify-web.url}}" }
+  # The server's (API's) address, which the browser calls. Spotify's redirect
+  # URI is this address followed by /oauth/spotify/callback.
+  API_URL: { value: "{{domains.your-spotify-server.url}}" }
+  MONGO_PASSWORD: { generate: password }
+  SPOTIFY_PUBLIC:
+    ask:
+      label: Spotify client ID
+      description: From an app you create at developer.spotify.com/dashboard (tick Web API). Set its redirect URI to the server's address followed by /oauth/spotify/callback.
+  SPOTIFY_SECRET:
+    ask:
+      label: Spotify client secret
+      description: The client secret of the same Spotify app, under its Settings.
+      secret: true
+signIn:
+  firstVisit:
+    path: /
+    note: "Log in with Spotify; the first account to log in becomes the admin. Add the server's address followed by /oauth/spotify/callback as a redirect URI in your Spotify app first."
+# Two addresses, as in Your Spotify's official setup: the web app and its API
+# server, which the browser calls directly.
+domains:
+  - { service: your-spotify-web, port: 3000 }
+  - { service: your-spotify-server, port: 8080 }

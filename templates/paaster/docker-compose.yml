@@ -1,0 +1,42 @@
+# Based on Paaster's docs/docs/deployment/filesystem.md at tag v3.6.3: the Paaster web app and
+# MongoDB, with encrypted pastes stored as files on a volume, so no S3 storage is needed.
+
+services:
+  paaster:
+    image: wardpearce/paaster:3.6.3
+    restart: unless-stopped
+    depends_on:
+      paaster-mongodb:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      STORAGE_BACKEND: filesystem
+      FS_STORAGE_PATH: /data/paaster
+      MONGO_URL: mongodb://paaster:${MONGO_PASSWORD}@paaster-mongodb:27017/?authSource=admin
+      MONGO_DB: paasterv3
+      # The largest paste or file a visitor can upload, in MB (the app's default).
+      MAX_UPLOAD_SIZE: "10"
+      # SvelteKit's Node server checks form posts against this address.
+      ORIGIN: ${ORIGIN}
+    volumes:
+      # The encrypted paste contents; the server never holds the keys to read them.
+      - paaster-data:/data/paaster
+
+  paaster-mongodb:
+    image: mongo:8.0.40
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: paaster
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - paaster-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  paaster-data:
+  paaster-mongo-data:

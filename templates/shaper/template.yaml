@@ -1,0 +1,25 @@
+name: Shaper
+description: "Self-hosted Shaper turns SQL queries into dashboards, PDF reports and embedded analytics for your customers, with filters and password-protected share links."
+version: "0.28.1"
+tags: [sql dashboards, embedded analytics, power bi alternative, looker studio alternative, duckdb dashboards, pdf reports from sql, open source business intelligence]
+links:
+  website: https://taleshape.com/shaper
+  docs: https://taleshape.com/shaper/docs/
+  source: https://github.com/taleshape-com/shaper
+cloudgate: "0.3.11"
+compose: app
+# DuckDB and the built-in headless Chromium (for PDF and image exports) want room.
+size: small
+inputs:
+  SHAPER_ADMIN_PASSWORD: { generate: password }
+  SHAPER_ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The email you sign in to Shaper with. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      format: email
+signIn:
+  username: SHAPER_ADMIN_EMAIL
+  password: SHAPER_ADMIN_PASSWORD
+  path: /login
+domains:
+  - { service: shaper, port: 5454 }
