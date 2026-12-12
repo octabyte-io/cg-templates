@@ -1,0 +1,50 @@
+# Tracecat's own Caddyfile (release 1.5.2), with the service names of this
+# template. Cloudgate's proxy in front ends TLS and sets the X-Forwarded-*
+# headers; trusting private ranges lets Caddy pass them on to the app.
+{
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	# MinIO S3 API for presigned URLs. They are signed against the internal
+	# MinIO address, so that host is sent upstream.
+	handle_path /s3/* {
+		reverse_proxy http://tracecat-minio:9000 {
+			header_up Host {upstream_hostport}
+			header_up -Server
+		}
+	}
+
+	handle_path /api* {
+		reverse_proxy http://tracecat-api:8000
+	}
+
+	# MCP server (served at /mcp, so the path is kept).
+	handle /mcp* {
+		reverse_proxy http://tracecat-mcp:8099 {
+			flush_interval -1
+		}
+	}
+
+	# MCP OAuth and discovery routes, served at the root by the MCP server.
+	@mcp_oauth_routes {
+		path /.well-known/oauth-authorization-server
+		path /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/*
+		path /authorize /authorize/*
+		path /token
+		path /register
+		path /consent /consent/*
+		path /auth/callback /auth/callback/*
+	}
+	handle @mcp_oauth_routes {
+		reverse_proxy http://tracecat-mcp:8099 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy http://tracecat-ui:3000
+	}
+}

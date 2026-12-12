@@ -1,0 +1,50 @@
+# From Otari's docker-compose.yml at v0.73.0, run on environment variables alone
+# as its self-hosted quickstart does. The optional profiles (code sandbox,
+# SearXNG web search, object storage, mail sink) are left out.
+services:
+  otari:
+    image: mzdotai/otari:0.73.0
+    restart: unless-stopped
+    depends_on:
+      otari-db:
+        condition: service_healthy
+    environment:
+      OTARI_DATABASE_URL: postgresql://otari:${POSTGRES_PASSWORD}@otari-db:5432/otari
+      # Signs in the first operator and authorizes the management API.
+      OTARI_MASTER_KEY: ${OTARI_MASTER_KEY}
+      # Fernet key (32 bytes, base64) that encrypts provider keys saved in the dashboard.
+      OTARI_SECRET_KEY: ${OTARI_SECRET_KEY}
+      # Must differ from OTARI_SECRET_KEY; without it provider copies of attached files are off.
+      OTARI_PROVIDER_ACCOUNT_PEPPER: ${OTARI_PROVIDER_ACCOUNT_PEPPER}
+      # Prices common models with the prices bundled in Otari, so they can serve.
+      OTARI_DEFAULT_PRICING: "true"
+      OTARI_PUBLIC_BASE_URL: ${OTARI_URL}
+      # Cloudgate's proxy is the only way in, so trust its X-Forwarded-For.
+      OTARI_FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - otari-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  otari-db:
+    image: postgres:16.16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: otari
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: otari
+    volumes:
+      - otari-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U otari"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  otari-data:
+  otari-db-data:

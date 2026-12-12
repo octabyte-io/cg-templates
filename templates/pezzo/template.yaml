@@ -1,0 +1,22 @@
+name: Pezzo
+description: "Self-hosted Pezzo lets you write, version and publish your OpenAI prompts and shows the cost and speed of every request, in place of PromptLayer."
+version: "0.9.2"
+tags: [prompt management, llmops, llm observability, openai cost tracking, promptlayer alternative, langsmith alternative]
+links:
+  website: https://github.com/pezzolabs/pezzo
+  docs: https://docs.pezzo.ai
+  source: https://github.com/pezzolabs/pezzo
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  CONSOLE_URL: { value: "{{domains.pezzo-console.url}}" }
+  SERVER_URL: { value: "{{domains.pezzo-server.url}}" }
+  POSTGRES_PASSWORD: { generate: password }
+  CLICKHOUSE_PASSWORD: { generate: password }
+  SUPERTOKENS_API_KEY: { generate: hex }
+  # The master key that encrypts the LLM provider API keys saved in Pezzo; never change it.
+  KMS_MASTER_KEY: { generate: hex }
+domains:
+  - { service: pezzo-console, port: 8080 }
+  - { service: pezzo-server, port: 3000 }
