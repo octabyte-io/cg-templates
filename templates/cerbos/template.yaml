@@ -1,0 +1,21 @@
+name: Cerbos
+description: "Self-hosted Cerbos is an open-source authorization service: write who may do what in your app as YAML policies and ask its API for allow or deny."
+version: "0.58.0"
+tags: [permit.io alternative, oso alternative, authorization service, access control, rbac, abac, permissions api]
+links:
+  website: https://www.cerbos.dev
+  docs: https://docs.cerbos.dev/cerbos/latest/
+  source: https://github.com/cerbos/cerbos
+cloudgate: "0.3.11"
+compose: app
+# A single Go binary that keeps compiled policies in memory; it needs well under
+# 256 MB for a few hundred policies.
+size: xsmall
+domains:
+  # The HTTP API (and the API explorer at /). The gRPC API listens on 3593
+  # inside the stack only.
+  - { service: cerbos, port: 3592 }
+files:
+  - { path: config.yaml }
+  - { path: policies/common_roles.yaml }
+  - { path: policies/album_object.yaml }

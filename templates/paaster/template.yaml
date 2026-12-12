@@ -1,0 +1,16 @@
+name: Paaster
+description: "Self-hosted Paaster is an encrypted pastebin: share text, code and files as links that expire or delete after viewing, with a paste history."
+version: "3.6.3"
+tags: [encrypted pastebin, pastebin alternative, privatebin alternative, end-to-end encrypted pastebin, self-hosted pastebin, share code securely]
+links:
+  website: https://paaster.io
+  docs: https://docs.paaster.io
+  source: https://github.com/WardPearce/paaster
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  ORIGIN: { value: "{{domains.paaster.url}}" }
+  MONGO_PASSWORD: { generate: password }
+domains:
+  - { service: paaster, port: 3000 }

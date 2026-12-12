@@ -1,0 +1,49 @@
+services:
+  utask:
+    image: ovhcom/utask:v1.36.0
+    restart: unless-stopped
+    depends_on:
+      utask-db:
+        condition: service_healthy
+    environment:
+      CONFIGURATION_FROM: env:CFG
+      CFG_DATABASE: postgres://utask:${POSTGRES_PASSWORD}@utask-db:5432/utask?sslmode=disable
+      CFG_UTASK_CFG: '{"application_name":"µTask","admin_usernames":["${ADMIN_USER}"],"base_url":"${APP_URL}","concealed_secrets":["database","encryption-key","utask-cfg","basic-auth"]}'
+      CFG_CALLBACK_CONFIG: '{"base_url":"${APP_URL}"}'
+      # µTask's built-in sign-in: one admin account, entered in the browser's
+      # password prompt. Cloudgate serves it over HTTPS only.
+      CFG_BASIC_AUTH: '{"${ADMIN_USER}":"${ADMIN_PASSWORD}"}'
+      CFG_ENCRYPTION_KEY: '{"identifier":"storage","cipher":"aes-gcm","timestamp":1735689600,"key":"${ENCRYPTION_KEY}"}'
+    volumes:
+      # Task templates (YAML) and functions are read from these folders at start.
+      - utask-templates:/app/templates
+      - utask-functions:/app/functions
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/unsecured/mon/ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  utask-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: utask
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: utask
+    volumes:
+      - utask-db-data:/var/lib/postgresql/data
+      # µTask's own schema for v1.36.0 (sql/schema.sql), applied once when the
+      # database is first created.
+      - ../files/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U utask -d utask"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  utask-templates:
+  utask-functions:
+  utask-db-data:
