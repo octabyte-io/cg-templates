@@ -83,7 +83,7 @@ Both let you ask for forced subtitles (foreign speech and signs only) or hearing
 
 ### Sync, translation and clean-up
 
-Bazarr syncs subtitles to the audio with ffsubsync, so a subtitle that drifts gets lined up with the speech. It can translate a subtitle into another language with Google Translate, Gemini or a Lingarr server, and it can fall back to Whisper speech recognition, through a separate service, when no site has a file. It replaces a subtitle when a better one turns up.
+Bazarr syncs subtitles to the audio with ffsubsync, so a subtitle that drifts gets lined up with the speech. It can translate a subtitle into another language with Google Translate, Gemini or a [Lingarr](../../templates/lingarr/) server, and it can fall back to Whisper speech recognition, through a separate service, when no site has a file. It replaces a subtitle when a better one turns up.
 
 HolyArrs fixes timing by shifting a subtitle by up to 10 minutes or changing its frame rate, but it does not listen to the audio. It translates through a translator you bring: an AI service that uses the OpenAI chat API, or Lingarr. It can also clean SRT files, removing ads, hearing-impaired text and formatting tags.
 

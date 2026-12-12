@@ -1,0 +1,58 @@
+# Based on HomeGallery's official docker-compose.yml (xemle/home-gallery, v1.22.0):
+# the gallery and its API server, which runs the AI models for similar images,
+# objects and faces. The published port and the host's ~/Pictures mount are
+# left out: photos live in the gallery-data volume under /data/Pictures.
+services:
+  gallery:
+    image: xemle/home-gallery:1.22.0
+    restart: unless-stopped
+    depends_on:
+      - api
+    # On the first start: writes /data/config/gallery.config.yml with one photo
+    # folder (/data/Pictures) and HTTP basic authentication for the user
+    # "admin", whose password Cloudgate made. Without it, anyone who opens the
+    # address sees every photo. Then starts the gallery server.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mkdir -p /data/config /data/Pictures
+        if [ ! -f /data/config/gallery.config.yml ]; then
+          printf '%s\n' \
+            'sources:' \
+            '  - /data/Pictures' \
+            'server:' \
+            '  auth:' \
+            '    users:' \
+            "      - admin: '$$ADMIN_PASSWORD'" \
+            '    rules:' \
+            '      - deny: all' > /data/config/gallery.config.yml
+          echo "Created the gallery settings with the user 'admin'."
+        fi
+        unset ADMIN_PASSWORD
+        exec node /app/gallery.js run server
+    environment:
+      # Read only by the start command above.
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      GALLERY_API_SERVER: http://api:3000
+      GALLERY_API_SERVER_CONCURRENT: "5"
+      GALLERY_API_SERVER_TIMEOUT: "30"
+      GALLERY_OPEN_BROWSER: "false"
+      # Polls the photo folder for new files every 300 seconds.
+      GALLERY_WATCH_POLL_INTERVAL: "300"
+    volumes:
+      # Settings, the database, previews and the photos in /data/Pictures.
+      - gallery-data:/data
+
+  api:
+    # The API server has no release tags; c05926f5 is the build published
+    # with HomeGallery 1.22.0.
+    image: xemle/home-gallery-api-server:c05926f5
+    restart: unless-stopped
+    environment:
+      # TensorFlow.js backend: wasm runs well on amd64 and arm64.
+      BACKEND: wasm
+
+volumes:
+  gallery-data:
