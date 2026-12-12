@@ -1,0 +1,58 @@
+# SuiteCRM has no official image, and Bitnami's is no longer free. This uses the
+# community-maintained azuretechllc/suitecrm image (github.com/azuretechllc/suitecrm),
+# based on its "SuiteCRM with MariaDB" compose example, with the container's own
+# SUITECRM_* variable names. Left out: published ports and the SMTP settings (set mail
+# up in SuiteCRM's Admin > Email Settings instead).
+# On the first start the image runs SuiteCRM's own installer with the admin account
+# below; later starts keep the existing install. Its Supervisor also runs SuiteCRM's
+# scheduler (cron) and background worker, so no extra containers are needed.
+services:
+  suitecrm:
+    image: azuretechllc/suitecrm:8.10.2
+    restart: unless-stopped
+    depends_on:
+      suitecrm-db:
+        condition: service_healthy
+    environment:
+      SUITECRM_HOST: suitecrm-db
+      SUITECRM_PORT: "3306"
+      SUITECRM_DATABASE: suitecrm
+      SUITECRM_USER: suitecrm
+      SUITECRM_DB_PASSWORD: ${DB_PASSWORD}
+      SUITECRM_USERNAME: ${ADMIN_USER}
+      SUITECRM_PASSWORD: ${ADMIN_PASSWORD}
+      SUITECRM_EMAIL: ${ADMIN_EMAIL}
+      SUITECRM_SITE_URL: ${SITE_URL}
+      # Cloudgate terminates HTTPS in front of the app; the container serves plain HTTP
+      # on port 80 and honours the forwarded protocol.
+      SUITECRM_ENABLE_HTTPS: "no"
+      SUITECRM_DEMO_DATA: "no"
+      SUITECRM_CRON_ENABLED: "yes"
+      SUITECRM_WORKER_ENABLED: "yes"
+      PHP_MEMORY_LIMIT: 512M
+      TZ: UTC
+    volumes:
+      - suitecrm-data:/var/lib/suitecrm
+    # The image's own healthcheck (suitecrm-lifecycle health) is kept: it passes only
+    # once SuiteCRM is installed and answering.
+
+  suitecrm-db:
+    image: mariadb:11.8.10
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: suitecrm
+      MARIADB_USER: suitecrm
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - suitecrm-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  suitecrm-data:
+  suitecrm-db-data:

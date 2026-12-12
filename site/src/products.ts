@@ -1326,6 +1326,20 @@ export const PRODUCTS: Product[] = [
     pick: 'espocrm',
   },
   {
+    id: 'dynamics-365-sales',
+    name: 'Dynamics 365 Sales',
+    job: 'running sales and customer service',
+    lede: 'SuiteCRM is the free, open-source Dynamics 365 Sales alternative we recommend: one CRM for accounts, contacts, leads and opportunities, quotes and invoices, support cases, email campaigns, workflows and reports, with every module included. Microsoft licenses Dynamics 365 Sales per user each month on yearly plans; self-hosted SuiteCRM has no per-user fee, though it lacks Dynamics’ ties to Power BI and LinkedIn Sales Navigator, and its interface is older in places.',
+    pick: 'suitecrm',
+  },
+  {
+    id: 'sugarcrm',
+    name: 'SugarCRM',
+    job: 'managing sales, service and marketing',
+    lede: 'SuiteCRM is the free, open-source SugarCRM alternative we recommend: it began as a fork of SugarCRM Community Edition and keeps its accounts, contacts, leads, opportunities and cases, with quotes, invoices, campaigns, workflows and reports all included. SugarCRM, now renamed SugarAI, ended its open-source edition in 2018 and sells its CRM per user each month on yearly plans; self-hosted SuiteCRM has no per-user fee, though you run and update the server yourself.',
+    pick: 'suitecrm',
+  },
+  {
     id: 'canny',
     name: 'Canny',
     job: 'collecting feature requests and votes',

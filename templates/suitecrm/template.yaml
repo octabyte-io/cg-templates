@@ -1,0 +1,32 @@
+name: SuiteCRM
+description: "Self-hosted SuiteCRM: an open-source CRM suite for sales, quotes, invoices, support cases, email campaigns, reports and workflows, with no per-user fee."
+version: "8.10.2"
+tags: [crm, open source crm, salesforce alternative, sugarcrm alternative, sales crm, customer service software, quotes and invoices]
+links:
+  website: https://suitecrm.com
+  docs: https://docs.suitecrm.com/8.x/
+  source: https://github.com/salesagility/SuiteCRM-Core
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  SITE_URL: { value: "{{domains.suitecrm.url}}" }
+  DB_PASSWORD: { generate: password }
+  DB_ROOT_PASSWORD: { generate: password }
+  ADMIN_USER:
+    ask:
+      label: Admin username
+      description: The name you sign in to SuiteCRM with. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      default: admin
+      pattern: "[a-z][a-z0-9_-]{2,31}"
+  ADMIN_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The admin's email address, used for password resets. You can change it later in the admin's profile.
+      format: email
+signIn:
+  username: ADMIN_USER
+  password: ADMIN_PASSWORD
+domains:
+  - { service: suitecrm, port: 80 }
