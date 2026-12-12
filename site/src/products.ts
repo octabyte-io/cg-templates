@@ -1894,6 +1894,13 @@ export const PRODUCTS: Product[] = [
     pick: 'maloja',
   },
   {
+    id: 'statsfm',
+    name: 'stats.fm',
+    job: 'Spotify listening stats',
+    lede: 'Your Spotify is a free, open-source stats.fm alternative: it records every song you play on Spotify on your own server and shows your top songs, artists and albums, listening time and listening by hour of day, for any date range, with your full history imported from Spotify’s data export. stats.fm keeps history import, top albums and custom time ranges for its paid Plus tier; Your Spotify includes them free, though it has no phone app or social feed, and you create your own Spotify developer app, which allows up to five users.',
+    pick: 'your-spotify',
+  },
+  {
     id: 'roon',
     name: 'Roon',
     icon: 'roon',
@@ -2499,6 +2506,28 @@ export const PRODUCTS: Product[] = [
     job: 'sign-in for your own apps',
     lede: 'Casdoor is a free, open-source Amazon Cognito alternative for adding sign-in to your own apps: hosted sign-in and sign-up pages, social logins, passkeys and two-step sign-in over OpenID Connect, OAuth 2.0 and SAML. Cognito is billed by monthly active users and ties your user accounts to AWS; self-hosted Casdoor has no per-user fee, though you run it yourself and some advanced features need a paid licence key.',
     pick: 'casdoor',
+  },
+  {
+    id: 'permit-io',
+    name: 'Permit.io',
+    job: 'permissions in your own apps',
+    lede: 'Cerbos is a free, open-source Permit.io alternative for deciding who may do what in your own app: you write roles and conditions as YAML policy files, and your app asks Cerbos’s API for allow or deny, entirely on your own server. Permit.io is a managed authorization service with a hosted control plane and a visual policy editor, free for up to 1,000 monthly active users; Cerbos has no user limit or hosted dashboard, so a developer edits the policy files instead of clicking through an editor.',
+    pick: 'cerbos',
+  },
+  {
+    id: 'oso-cloud',
+    name: 'Oso Cloud',
+    job: 'permissions in your own apps',
+    lede: 'Cerbos is a free, open-source Oso Cloud alternative for authorization in your own app: roles and attribute conditions written as YAML policy files, with an API that answers allow or deny and lists which records a user may see, all on your own server. Oso Cloud is a hosted authorization service with its own Polar policy language that keeps your authorization data in Oso’s cloud; Cerbos runs self-hosted and stateless, so your app sends the user’s roles and attributes with each question, and Polar policies must be rewritten.',
+    pick: 'cerbos',
+  },
+  {
+    id: 'aws-verified-permissions',
+    name: 'Amazon Verified Permissions',
+    icon: 'amazonwebservices',
+    job: 'permissions in your own apps',
+    lede: 'Cerbos is a free, open-source alternative to Amazon Verified Permissions: your app asks Cerbos’s API whether a user may do an action, and the answer comes from roles and conditions you keep in YAML policy files on your own server. Verified Permissions is an AWS service billed for each authorization request, with policies written in the Cedar language; self-hosted Cerbos has no per-request fee and no tie to AWS, though its policies use YAML and CEL conditions, so Cedar policies must be rewritten.',
+    pick: 'cerbos',
   },
   {
     id: 'entra-external-id',
