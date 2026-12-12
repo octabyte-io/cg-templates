@@ -65,7 +65,7 @@ None of this protects you if the server itself fails. For that you need a copy s
 
 This is the backup to set up for every app in the catalogue. It copies all of the app's volumes in one run, so the database and the files always come from the same moment.
 
-1. **Add your storage once.** Under **Settings → Destinations**, add an S3-compatible bucket (AWS S3, Cloudflare R2, MinIO, Wasabi, a [self-hosted SeaweedFS](/templates/seaweedfs/) on another server, or any other S3-compatible service) and use **Test connection**. Destinations are shared by the whole organization. Cloudgate's user guide shows how to [add a backup destination](https://cloudgate.octabyte.io/docs/guide/destinations#add-a-destination) and what Test connection checks.
+1. **Add your storage once.** Under **Settings → Destinations**, add an S3-compatible bucket (AWS S3, Cloudflare R2, MinIO, Wasabi, a self-hosted [SeaweedFS](/templates/seaweedfs/) or [Garage](/templates/garage/) on another server, or any other S3-compatible service) and use **Test connection**. Destinations are shared by the whole organization. Cloudgate's user guide shows how to [add a backup destination](https://cloudgate.octabyte.io/docs/guide/destinations#add-a-destination) and what Test connection checks.
 2. **Open the app's Compose stack** and go to its **Volume backups** tab.
 3. **Choose Add a backup** and keep **The whole stack**, the default.
 4. **Pick the destination, a prefix** (the folder inside the bucket) **and a cron schedule**, such as `0 2 * * *` for every night at 02:00.
@@ -103,6 +103,10 @@ Three limits: extra storage is not in server backups and is left as it is, turni
 ## Use the app's own export too
 
 Many apps can export their content in a portable form: workflows as JSON, documents as Markdown, and so on. An export is not a full backup (it usually leaves out users, settings or history), but it is easy to make and to read, and it moves to a new install even when the versions differ. Each app's page says what its export covers.
+
+## Back up your own computers too
+
+Whole-stack backups cover the apps Cloudgate runs, not the laptops and desktops you work on. For those, a self-hosted backup app such as [Kopia](/templates/kopia/) or [Backrest](/templates/backrest/) (a web interface for restic) keeps encrypted, deduplicated snapshots on storage you choose, including the same S3-compatible bucket.
 
 ## What to back up together
 

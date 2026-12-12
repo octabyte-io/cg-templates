@@ -5,7 +5,7 @@ vsUrl: https://www.spotify.com
 title: "Navidrome vs Spotify: price, music and apps"
 description: "Navidrome vs Spotify: Navidrome is a free server that streams the music you own to many apps; Spotify rents you its catalogue. Compare price, apps and more."
 lede: "Navidrome or Spotify comes down to whose music you play: Navidrome is a free, open-source server that streams the music files you already own, while Spotify is a paid service that rents you a catalogue of over 100 million tracks. Navidrome suits collectors and households with their own music who want no subscription, an account for everyone and a wide choice of apps. Spotify suits people who want almost any song on demand, with recommendations, podcasts and official apps."
-checked: 2026-11
+checked: 2026-12
 glance:
   - label: Price
     app: "Free, with no paid edition or paid features; you pay only for the server and its storage"
@@ -48,9 +48,9 @@ faq:
   - q: Is Navidrome better than Spotify?
     a: "Navidrome is better than Spotify if you already own your music as files and want no subscription, an account for everyone and your choice of apps. Spotify is better if you want almost any song on demand, recommendations and podcasts, because Navidrome has no music catalogue and plays only what you upload."
   - q: Is Navidrome free?
-    a: "Yes. Navidrome is free and open source under the GPL-3.0 licence, with no paid edition or paid features, while Spotify Premium costs $12.99 a month for one person as of November 2026. To run Navidrome you need Cloudgate and a server, which hosted Cloudgate can provide."
+    a: "Yes. Navidrome is free and open source under the GPL-3.0 licence, with no paid edition or paid features, while Spotify Premium costs $12.99 a month for one person as of December 2026. To run Navidrome you need Cloudgate and a server, which hosted Cloudgate can provide."
   - q: How much does Spotify cost compared with Navidrome?
-    a: "As of November 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family and $6.99 for Student, with a free tier that has ads. Navidrome has no fee for any number of accounts; you pay only for the server and the storage your music needs."
+    a: "As of December 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family and $6.99 for Student, with a free tier that has ads. Navidrome has no fee for any number of accounts; you pay only for the server and the storage your music needs."
   - q: Can I import my Spotify playlists into Navidrome?
     a: "Not directly. Spotify has no playlist file export, and Navidrome has no Spotify importer. Navidrome imports .m3u playlist files for songs already in your library, so rebuild Spotify playlists by hand after uploading the music you own."
   - q: Is there a Navidrome app for iPhone and Android like Spotify's?
@@ -76,10 +76,10 @@ sources:
 
 ### Navidrome and Spotify pricing
 
-As of November 2026, Spotify's US site shows these plans, each billed monthly:
+As of December 2026, Spotify's US site shows these plans, each billed monthly:
 
 - **Free**: Spotify's ad-supported service.
-- **Premium Individual**: $12.99 a month, after a free month for new subscribers.
+- **Premium Individual**: $12.99 a month. New subscribers who haven't tried Premium get three months free, an offer that ends on December 31, 2026.
 - **Premium Duo**: $18.99 a month for two people at the same address.
 - **Premium Family**: $21.99 a month for up to six people at the same address.
 - **Premium Student**: $6.99 a month for eligible students.

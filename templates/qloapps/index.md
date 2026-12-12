@@ -1,6 +1,6 @@
 ---
 tagline: Your own hotel booking website and engine, with no commission.
-category: online-stores
+category: customers-sales
 alternativeTo: [cloudbeds, little-hotelier]
 ease: some-setup
 easeNote: You find the back office address and password in Cloudgate, delete the demo hotel, add your own hotel and rooms, then add your email server so guests get their booking emails.

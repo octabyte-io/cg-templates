@@ -56,7 +56,8 @@ const conditionalLine = conditional.length
       // isn't said to have branding or reselling limits it doesn't have.
       conditional.every((a) => kinds.get(a.id)!.label === 'Partly open source')
         ? `${conditional.length === 1 ? 'keeps' : 'keep'} part of ${conditional.length === 1 ? 'its' : 'their'} code under a licence with conditions an open-source licence does not have.`
-        : `${conditional.length === 1 ? 'publishes its code' : 'publish their code'} under a licence with conditions an open-source licence does not have, such as limits on reselling it, keeping the maker's branding or a paid key for some features.`
+        : // The conditions differ by licence (FSL bars competing services, others keep branding or paid keys), so none are named here.
+          `${conditional.length === 1 ? 'publishes its code' : 'publish their code'} under a licence with conditions an open-source licence does not have, which differ from licence to licence.`
     }`
   : '';
 const unpublishedLine = unpublished.length

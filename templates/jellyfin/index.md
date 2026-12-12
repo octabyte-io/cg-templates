@@ -64,6 +64,6 @@ Jellyfin is a free, open-source, self-hosted media server, an alternative to Ple
 
 Everyone in the family gets their own account, with their own watched list, resume point and favourites, and parental controls decide what each child can see and when. A family, for example, could put years of holiday and birthday videos on Jellyfin, so grandparents can watch them on their own TV and the children pick up their favourite series where they stopped.
 
-Jellyfin has free official apps for phones, Android TV, Fire TV, Roku, smart TVs and Xbox. It has no paid tier and no catalogue: you bring the videos. The server has no graphics card, so videos your devices play directly work best; converting video while it plays needs a larger server.
+Jellyfin has free official apps for phones, Android TV, Fire TV, Roku, smart TVs and Xbox. It has no paid tier and no catalogue: you bring the videos. The server has no graphics card, so videos your devices play directly work best; converting video while it plays needs a larger server. Companion apps add to it: [Seerr](/templates/seerr/) takes requests for new films and series, and [Jellystat](/templates/jellystat/) shows who watched what.
 
 Cloudgate installs Jellyfin on a server Cloudgate provides or one you connect and gives it a secure web address. Open it right after setup to run the setup wizard and create the admin account. A second address opens File Browser, where you upload your videos with the password Cloudgate shows.

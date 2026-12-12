@@ -1,4 +1,5 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
+import { withSiteLinks } from '../../lib/catalogue';
 import { comparisonMarkdown, comparisons, type Comparison } from '../../lib/compare';
 import { appUrl } from '../../lib/machine';
 import { absolute } from '../../lib/site';
@@ -8,7 +9,7 @@ export const getStaticPaths = (() => comparisons().map((c) => ({ params: { slug:
 
 export const GET: APIRoute = ({ props }) => {
   const c = props.c as Comparison;
-  return new Response(comparisonMarkdown(c, absolute(`compare/${c.slug}/`), appUrl(c.app)), {
+  return new Response(withSiteLinks(comparisonMarkdown(c, absolute(`compare/${c.slug}/`), appUrl(c.app)), absolute()), {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
   });
 };

@@ -63,6 +63,6 @@ Kavita is a free, open-source, self-hosted reading server for e-books, comics an
 
 You upload EPUB, PDF and comic files, and Kavita sorts them into series with covers, writers and genres. Comics and manga open in a reader made for them, page by page, two pages side by side, or as one long strip for webtoons, and e-books open in a reader with your own font and theme. A neighborhood comic club, for example, could keep its shared collection on Kavita, give each member an account, and keep a reading list for the month's meeting.
 
-Each reader keeps their own progress, and the admin can limit libraries and age ratings per person. Reading apps that support OPDS can open the library, and books can be emailed to a Kindle once email is set up. There is no store: you bring your own DRM-free files. Kavita+ is an optional paid add-on for outside ratings, recommendations and progress sync.
+Each reader keeps their own progress, and the admin can limit libraries and age ratings per person. Reading apps that support OPDS can open the library, and books can be emailed to a Kindle once email is set up. There is no store: you bring your own DRM-free files. Kavita+ is an optional paid add-on for outside ratings, recommendations and progress sync. [Komga](/templates/komga/) is a similar server focused on comics and manga.
 
 Cloudgate installs Kavita on a server Cloudgate provides or one you connect and gives it a secure web address. Open it to create the admin account; a second address opens File Browser for uploading your files.

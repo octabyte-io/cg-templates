@@ -52,7 +52,7 @@ screenshots:
 
 Shelfmark is a free, open-source, self-hosted web app for searching and requesting e-books and audiobooks across the sources you set up, then filing them in your own library. It was formerly called Calibre-Web-Automated-Book-Downloader, and it is maintained on a best-effort basis.
 
-You search by title or author and see book details, covers and editions first, then pick a release from the indexers, download clients and other sources the admin has configured, such as Soulseek through slskd. Shelfmark renames the file and puts it where your library picks it up, such as the import folder of Calibre-Web-Automated, Grimmory or Audiobookshelf. A household could give each member an account so they request the books and audiobooks they want, while one person approves the requests and keeps the shared library in order.
+You search by title or author and see book details, covers and editions first, then pick a release from the indexers, download clients and other sources the admin has configured, such as Soulseek through [slskd](/templates/slskd/). Shelfmark renames the file and puts it where your library picks it up, such as the import folder of [Calibre-Web-Automated](/templates/calibre-web-automated/), [Grimmory](/templates/grimmory/) or [Audiobookshelf](/templates/audiobookshelf/). A household could give each member an account so they request the books and audiobooks they want, while one person approves the requests and keeps the shared library in order.
 
 Shelfmark hosts no books and starts with no source turned on. The admin chooses each source and is responsible for using only ones they have the right to download from. It is not a reader or a library manager, and it does not watch authors for new releases.
 

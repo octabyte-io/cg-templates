@@ -54,4 +54,4 @@ Each source has a ready-made recipe called a route, written by RSSHub's communit
 
 There are limits: a feed works only if a route exists for that site, and routes break when sites change until someone fixes them. Some sources need your own account details.
 
-Cloudgate installs RSSHub on a server Cloudgate provides or one you connect, gives it a secure web address, and creates a private access key that every feed address needs. Add your feeds to Miniflux, FreshRSS, Feedly, Inoreader or any other reader.
+Cloudgate installs RSSHub on a server Cloudgate provides or one you connect, gives it a secure web address, and creates a private access key that every feed address needs. Add your feeds to [Miniflux](/templates/miniflux/), [FreshRSS](/templates/freshrss/), Feedly, Inoreader or any other reader.

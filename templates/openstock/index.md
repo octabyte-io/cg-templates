@@ -53,7 +53,7 @@ screenshots:
     credit: { text: "OpenStock · AGPL-3.0", url: "https://github.com/Open-Dev-Society/OpenStock" }
 ---
 
-OpenStock is a self-hosted, open-source stock market app: prices, interactive charts, company financials, market news and your own watchlists in one place, and a free, ad-free alternative to Yahoo Finance for following the market. Search any stock, keep it on a watchlist and read its chart, news and numbers on one page. It is for tracking and research only; it isn't a broker and gives no financial advice.
+OpenStock is a self-hosted, open-source stock market app: prices, interactive charts, company financials, market news and your own watchlists in one place, and a free, ad-free alternative to Yahoo Finance for following the market. Search any stock, keep it on a watchlist and read its chart, news and numbers on one page. It is for tracking and research only; it isn't a broker and gives no financial advice. To track what you own rather than what you watch, use a portfolio tracker such as [Ghostfolio](/templates/ghostfolio/) or [Wealthfolio](/templates/wealthfolio/).
 
 An investment club, for example, could run one OpenStock for its members. Each person signs up, keeps a watchlist of the companies the club is studying, and checks the S&P 500, the Nasdaq and the day's top stories on the dashboard before the monthly meeting.
 

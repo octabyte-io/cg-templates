@@ -5,7 +5,7 @@ vsUrl: https://www.spotify.com
 title: "gonic vs Spotify: price, apps and your music"
 description: "gonic vs Spotify: gonic is a free, light server that streams the music you own to Subsonic apps; Spotify rents you its catalogue monthly. Compare both."
 lede: "gonic or Spotify comes down to whose music you play: gonic is a free, open-source, lightweight server that streams the music files you own to Subsonic apps on your phone and computer, while Spotify is a paid service that rents you its catalogue in its own apps. gonic suits people who own their music, like to pick their own app and want the lightest server. Spotify suits people who want almost any song on demand, recommendations and official apps."
-checked: 2026-11
+checked: 2026-12
 glance:
   - label: Price
     app: "Free, with no paid edition; you pay for the server and storage, and some apps are paid"
@@ -48,9 +48,9 @@ faq:
   - q: Is gonic better than Spotify?
     a: "gonic is better than Spotify if you own your music as files and want no subscription, your choice of Subsonic apps and the lightest server to run. Spotify is better if you want almost any song on demand, recommendations and official apps, because gonic has no music catalogue and plays only what you upload."
   - q: Is gonic free?
-    a: "Yes. gonic is free and open source under the GPL-3.0 licence, with no paid edition, while Spotify Premium costs $12.99 a month for one person as of November 2026. Some of the Subsonic apps you listen to gonic with are paid. To run gonic you need Cloudgate and a server, which hosted Cloudgate can provide."
+    a: "Yes. gonic is free and open source under the GPL-3.0 licence, with no paid edition, while Spotify Premium costs $12.99 a month for one person as of December 2026. Some of the Subsonic apps you listen to gonic with are paid. To run gonic you need Cloudgate and a server, which hosted Cloudgate can provide."
   - q: How much does Spotify cost compared with gonic?
-    a: "As of November 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family (up to 6 accounts) and $6.99 for Student, with a free tier that has ads. gonic has no fee for any number of accounts; you pay only for the server, storage and any paid app you choose."
+    a: "As of December 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family (up to 6 accounts) and $6.99 for Student, with a free tier that has ads. gonic has no fee for any number of accounts; you pay only for the server, storage and any paid app you choose."
   - q: Can I import my Spotify playlists into gonic?
     a: "No. gonic has no Spotify importer, so you upload the music files you own and rebuild your Spotify playlists in your Subsonic app, which saves them on gonic."
   - q: Does gonic have an app like Spotify?
@@ -70,10 +70,10 @@ sources:
 
 ### gonic and Spotify pricing
 
-As of November 2026, Spotify's US site shows these plans, each billed monthly:
+As of December 2026, Spotify's US site shows these plans, each billed monthly:
 
 - **Free**: Spotify's ad-supported service.
-- **Premium Individual**: $12.99 a month, after a free month for new subscribers.
+- **Premium Individual**: $12.99 a month. New subscribers who haven't tried Premium get three months free, an offer that ends on December 31, 2026.
 - **Premium Duo**: $18.99 a month for two people at the same address.
 - **Premium Family**: $21.99 a month for up to six people at the same address.
 - **Premium Student**: $6.99 a month for eligible students.

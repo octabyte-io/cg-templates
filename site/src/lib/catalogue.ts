@@ -6,6 +6,7 @@ import { z } from 'astro/zod';
 import { marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import { imageSize } from './image-size';
+import { href } from './site';
 import { categoryById, type Category } from '../categories';
 import { productById, PRODUCTS, type Product } from '../products';
 
@@ -572,7 +573,7 @@ function readAlternativeCopy(product: Product, apps: Template[]): AlternativeCop
     if (missing.length) throw new Error(`${rel}: apps needs an entry for ${missing.join(', ')}`);
     if (extra.length) throw new Error(`${rel}: apps lists ${extra.join(', ')}, which do not replace ${product.name}`);
   }
-  const html = (md: string) => marked.parse(md, { async: false }) as string;
+  const html = (md: string) => markdownHtml(md, href());
   return {
     whyMarkdown: body.trim(),
     whyHtml: html(body),
@@ -676,21 +677,39 @@ export function popularSwaps(): { product: Product; app: Template; why: string; 
 }
 
 /** Templates in the same category, then those replacing the same products. */
+// Words too common in tags to say two apps do the same job ("self-hosted", "alternative", "server").
+const TAG_STOP = new Set(
+  'self hosted alternative alternatives open source free server app apps manager for to the and in a of with your web online tool tools software platform service like real time live'.split(' '),
+);
+
+/** The distinctive words in a template's tags: "self-hosted game library" gives "game" and "library". */
+const tagWordCache = new Map<string, Set<string>>();
+function tagWords(template: Template): Set<string> {
+  let words = tagWordCache.get(template.id);
+  if (!words) {
+    words = new Set(
+      template.tags.flatMap((tag) => tag.toLowerCase().split(/[^a-z0-9]+/)).filter((word) => word.length > 2 && !TAG_STOP.has(word)),
+    );
+    tagWordCache.set(template.id, words);
+  }
+  return words;
+}
+
 export function relatedTemplates(template: Template, limit = 4): Template[] {
   const replaces = new Set(template.alternativeTo.map((p) => p.id));
-  const tags = new Set(template.tags);
+  const words = tagWords(template);
   return getTemplates()
     .filter((other) => other.id !== template.id)
-    .map((other) => ({
-      other,
-      score:
-        (other.category.id === template.category.id ? 2 : 0) +
-        other.alternativeTo.filter((p) => replaces.has(p.id)).length,
-      // Ties go to the app sharing the most tags, so a DAM's neighbours are photo libraries, not
-      // whatever file host sorts first by name.
-      shared: other.tags.filter((tag) => tags.has(tag)).length,
-    }))
-    .filter(({ score }) => score > 0)
+    .map((other) => {
+      const sameProduct = other.alternativeTo.filter((p) => replaces.has(p.id)).length;
+      const shared = [...tagWords(other)].filter((word) => words.has(word)).length;
+      const sameCategory = other.category.id === template.category.id;
+      // An app that replaces the same product is the closest neighbour; then the words their tags share, so a
+      // game library's neighbours are other game libraries, not whatever else shares its broad category.
+      return { other, sameProduct, shared, score: sameProduct * 4 + Math.min(shared, 4) + (sameCategory ? 2 : 0) };
+    })
+    // A category alone is too broad to call two apps related: they also share a product or tag words.
+    .filter(({ sameProduct, score }) => sameProduct > 0 || score >= 3)
     .sort((a, b) => b.score - a.score || b.shared - a.shared || a.other.name.localeCompare(b.other.name))
     .slice(0, limit)
     .map(({ other }) => other);

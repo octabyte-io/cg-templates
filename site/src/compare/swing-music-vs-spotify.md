@@ -5,7 +5,7 @@ vsUrl: https://www.spotify.com
 title: "Swing Music vs Spotify: price, player, apps"
 description: "Swing Music vs Spotify: Swing Music is a free web player for the music you own, with paid extras; Spotify rents you its catalogue. Compare price and apps."
 lede: "Swing Music or Spotify comes down to whose music you play: Swing Music is a free, open-source server with a polished web player for the music files you own, while Spotify is a paid service that rents you a catalogue of over 100 million tracks. Swing Music suits people with their own collection who want a modern player, folder view and listening stats with no subscription. Spotify suits people who want almost any song on demand, with recommendations and apps for every device."
-checked: 2026-11
+checked: 2026-12
 glance:
   - label: Price
     app: "Free server and web player; Pro $4.99 a month, $49.99 a year or $99 once for mixes and extras"
@@ -48,9 +48,9 @@ faq:
   - q: Is Swing Music better than Spotify?
     a: "Swing Music is better than Spotify if you already own your music as files and want a polished web player, folder view and listening stats with no subscription. Spotify is better if you want almost any song on demand, free recommendations and apps for iPhone and every other device, because Swing Music plays only what you upload."
   - q: Is Swing Music free?
-    a: "Yes. The Swing Music server and web player are free and open source under the AGPL-3.0 licence, while Spotify Premium costs $12.99 a month for one person as of November 2026. Swing Music's mixes, share links and transcoding need a paid licence. To run Swing Music you need Cloudgate and a server, which hosted Cloudgate can provide."
+    a: "Yes. The Swing Music server and web player are free and open source under the AGPL-3.0 licence, while Spotify Premium costs $12.99 a month for one person as of December 2026. Swing Music's mixes, share links and transcoding need a paid licence. To run Swing Music you need Cloudgate and a server, which hosted Cloudgate can provide."
   - q: How much does Spotify cost compared with Swing Music?
-    a: "As of November 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family and $6.99 for Student. Swing Music is free; its optional Pro licence is $4.99 a month, $49.99 a year, or $99 once for a lifetime licence, before tax."
+    a: "As of December 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family and $6.99 for Student. Swing Music is free; its optional Pro licence is $4.99 a month, $49.99 a year, or $99 once for a lifetime licence, before tax."
   - q: Can I import my Spotify playlists into Swing Music?
     a: "No. Swing Music has no playlist import from Spotify, and Spotify songs are streamed rather than owned, so there are no files to move. Upload the music files you own, then rebuild your playlists or collections in Swing Music."
   - q: Is there a Swing Music app for iPhone like Spotify's?
@@ -78,10 +78,10 @@ sources:
 
 ### Swing Music and Spotify pricing
 
-As of November 2026, Spotify's US site shows these plans, each billed monthly:
+As of December 2026, Spotify's US site shows these plans, each billed monthly:
 
 - **Free**: Spotify's ad-supported service.
-- **Premium Individual**: $12.99 a month, after a free month for new subscribers.
+- **Premium Individual**: $12.99 a month. New subscribers who haven't tried Premium get three months free, an offer that ends on December 31, 2026.
 - **Premium Duo**: $18.99 a month for two people at the same address.
 - **Premium Family**: $21.99 a month for up to six people at the same address.
 - **Premium Student**: $6.99 a month for eligible students.

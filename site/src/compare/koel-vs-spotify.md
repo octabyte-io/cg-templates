@@ -5,7 +5,7 @@ vsUrl: https://www.spotify.com
 title: "Koel vs Spotify: price, web player and apps"
 description: "Koel vs Spotify: Koel is a free web player for the music you own, with podcasts and radio; Spotify rents you its catalogue. Compare price, apps and features."
 lede: "Koel or Spotify comes down to whose music you play: Koel is a free, open-source server that plays the music files you own in a Spotify-like web player, while Spotify is a paid service that rents you a catalogue of over 100 million tracks. Koel suits people and families with their own collection who want playlists, podcasts and radio in the browser with no subscription. Spotify suits people who want almost any song on demand, with recommendations and polished official apps."
-checked: 2026-11
+checked: 2026-12
 glance:
   - label: Price
     app: "Free under MIT; optional Koel Plus is a one-time payment from €19.99; you pay for the server"
@@ -47,9 +47,9 @@ faq:
   - q: Is Koel better than Spotify?
     a: "Koel is better than Spotify if you already own your music as files and want a Spotify-like web player with podcasts and radio and no subscription. Spotify is better if you want almost any song on demand, recommendations and free official apps, because Koel has no music catalogue and plays only what you upload."
   - q: Is Koel free?
-    a: "Yes. Koel is free and open source under the MIT licence, while Spotify Premium costs $12.99 a month for one person as of November 2026. Koel Plus, a one-time purchase from €19.99, adds separate libraries, sharing and cloud storage. To run Koel you need Cloudgate and a server, which hosted Cloudgate can provide."
+    a: "Yes. Koel is free and open source under the MIT licence, while Spotify Premium costs $12.99 a month for one person as of December 2026. Koel Plus, a one-time purchase from €19.99, adds separate libraries, sharing and cloud storage. To run Koel you need Cloudgate and a server, which hosted Cloudgate can provide."
   - q: How much does Spotify cost compared with Koel?
-    a: "As of November 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family and $6.99 for Student, with a free tier that has ads. Koel has no fee for any number of accounts, and the optional Koel Plus is a one-time payment from €19.99."
+    a: "As of December 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family and $6.99 for Student, with a free tier that has ads. Koel has no fee for any number of accounts, and the optional Koel Plus is a one-time payment from €19.99."
   - q: Can I import my Spotify playlists into Koel?
     a: "No. Koel has no playlist import from Spotify or any other service. Upload the music files you own to Koel, then rebuild your Spotify playlists by hand or let Koel's smart playlists collect songs by rules."
   - q: Is there a Koel app for iPhone and Android like Spotify's?
@@ -77,10 +77,10 @@ sources:
 
 ### Koel and Spotify pricing
 
-As of November 2026, Spotify's US site shows these plans, each billed monthly:
+As of December 2026, Spotify's US site shows these plans, each billed monthly:
 
 - **Free**: Spotify's ad-supported service.
-- **Premium Individual**: $12.99 a month, after a free month for new subscribers.
+- **Premium Individual**: $12.99 a month. New subscribers who haven't tried Premium get three months free, an offer that ends on December 31, 2026.
 - **Premium Duo**: $18.99 a month for two people at the same address.
 - **Premium Family**: $21.99 a month for up to six people at the same address.
 - **Premium Student**: $6.99 a month for eligible students.

@@ -5,7 +5,7 @@ vsUrl: https://www.spotify.com
 title: "LMS (Lightweight Music Server) vs Spotify"
 description: "LMS (Lightweight Music Server) vs Spotify: LMS is free and streams the music you own, with suggestions from it; Spotify rents its catalogue. See price and apps."
 lede: "LMS (Lightweight Music Server) or Spotify comes down to whose music you play: LMS is a free, open-source server that streams the music files you own and suggests similar music from your own library, while Spotify is a paid service that rents you a catalogue of over 100 million tracks. LMS suits collectors with well-tagged files who want no subscription. Spotify suits people who want almost any song on demand, with recommendations of new music and official apps."
-checked: 2026-11
+checked: 2026-12
 glance:
   - label: Price
     app: "Free, with no paid edition or locked features; you pay only for the server and its storage"
@@ -48,9 +48,9 @@ faq:
   - q: Is LMS better than Spotify?
     a: "LMS (Lightweight Music Server) is better than Spotify if you already own well-tagged music files and want no subscription, detailed browsing and suggestions from your own library. Spotify is better if you want almost any song on demand, recommendations of new music and official apps, because LMS plays only what you upload."
   - q: Is LMS free?
-    a: "Yes. LMS (Lightweight Music Server) is free and open source under the GPL-3.0 licence, with no paid edition or locked features, while Spotify Premium costs $12.99 a month for one person as of November 2026. To run LMS you need Cloudgate and a server, which hosted Cloudgate can provide."
+    a: "Yes. LMS (Lightweight Music Server) is free and open source under the GPL-3.0 licence, with no paid edition or locked features, while Spotify Premium costs $12.99 a month for one person as of December 2026. To run LMS you need Cloudgate and a server, which hosted Cloudgate can provide."
   - q: How much does Spotify cost compared with LMS?
-    a: "As of November 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family and $6.99 for Student, with a free tier that has ads. LMS (Lightweight Music Server) has no fee for any number of accounts; you pay only for the server and the storage your music needs."
+    a: "As of December 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family and $6.99 for Student, with a free tier that has ads. LMS (Lightweight Music Server) has no fee for any number of accounts; you pay only for the server and the storage your music needs."
   - q: Can I import my Spotify playlists into LMS?
     a: "No. LMS (Lightweight Music Server) has no Spotify importer, and Spotify songs are streamed rather than owned, so there are no files to move. Upload the music you own, then rebuild your playlists; LMS reads .m3u playlist files in your music folder."
   - q: Does LMS recommend music like Spotify?
@@ -74,10 +74,10 @@ sources:
 
 ### LMS and Spotify pricing
 
-As of November 2026, Spotify's US site shows these plans, each billed monthly:
+As of December 2026, Spotify's US site shows these plans, each billed monthly:
 
 - **Free**: Spotify's ad-supported service.
-- **Premium Individual**: $12.99 a month, after a free month for new subscribers.
+- **Premium Individual**: $12.99 a month. New subscribers who haven't tried Premium get three months free, an offer that ends on December 31, 2026.
 - **Premium Duo**: $18.99 a month for two people at the same address.
 - **Premium Family**: $21.99 a month for up to six people at the same address.
 - **Premium Student**: $6.99 a month for eligible students.
