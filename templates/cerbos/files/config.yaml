@@ -1,0 +1,18 @@
+# Cerbos server settings: https://docs.cerbos.dev/cerbos/latest/configuration/
+server:
+  # HTTP API, and the API explorer at /. This is the port Cloudgate routes.
+  httpListenAddr: ":3592"
+  # gRPC API, reachable by other containers in the stack only.
+  grpcListenAddr: ":3593"
+
+storage:
+  driver: disk
+  disk:
+    # The policies shipped in files/policies, mounted read-only.
+    directory: /policies
+    # Reload a policy as soon as its file changes.
+    watchForChanges: true
+
+# Don't send anonymous usage data to the Cerbos project.
+telemetry:
+  disabled: true

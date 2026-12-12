@@ -378,6 +378,14 @@ export const PRODUCTS: Product[] = [
     pick: 'metabase',
   },
   {
+    id: 'looker-studio',
+    name: 'Looker Studio',
+    icon: 'googledatastudio',
+    job: 'dashboards and reports',
+    lede: 'Shaper is a free, open-source Looker Studio alternative for dashboards and PDF reports on your own server: you write each chart in SQL over CSV or Excel files, S3 storage, PostgreSQL or MySQL, then share it by a link with a password or embed it in your own app. Looker Studio, which Google renamed Data Studio in April 2026, costs nothing but runs only in Google’s cloud and is edited by drag and drop; self-hosted Shaper keeps your data on your server, though every chart is written in SQL.',
+    pick: 'shaper',
+  },
+  {
     id: 'tableau',
     name: 'Tableau',
     icon: 'tableau',
@@ -1901,6 +1909,13 @@ export const PRODUCTS: Product[] = [
     pick: 'maloja',
   },
   {
+    id: 'statsfm',
+    name: 'stats.fm',
+    job: 'Spotify listening stats',
+    lede: 'Your Spotify is a free, open-source stats.fm alternative: it records every song you play on Spotify on your own server and shows your top songs, artists and albums, listening time and listening by hour of day, for any date range, with your full history imported from Spotify’s data export. stats.fm keeps history import, top albums and custom time ranges for its paid Plus tier; Your Spotify includes them free, though it has no phone app or social feed, and you create your own Spotify developer app, which allows up to five users.',
+    pick: 'your-spotify',
+  },
+  {
     id: 'roon',
     name: 'Roon',
     icon: 'roon',
@@ -2506,6 +2521,28 @@ export const PRODUCTS: Product[] = [
     job: 'sign-in for your own apps',
     lede: 'Casdoor is a free, open-source Amazon Cognito alternative for adding sign-in to your own apps: hosted sign-in and sign-up pages, social logins, passkeys and two-step sign-in over OpenID Connect, OAuth 2.0 and SAML. Cognito is billed by monthly active users and ties your user accounts to AWS; self-hosted Casdoor has no per-user fee, though you run it yourself and some advanced features need a paid licence key.',
     pick: 'casdoor',
+  },
+  {
+    id: 'permit-io',
+    name: 'Permit.io',
+    job: 'permissions in your own apps',
+    lede: 'Cerbos is a free, open-source Permit.io alternative for deciding who may do what in your own app: you write roles and conditions as YAML policy files, and your app asks Cerbos’s API for allow or deny, entirely on your own server. Permit.io is a managed authorization service with a hosted control plane and a visual policy editor, free for up to 1,000 monthly active users; Cerbos has no user limit or hosted dashboard, so a developer edits the policy files instead of clicking through an editor.',
+    pick: 'cerbos',
+  },
+  {
+    id: 'oso-cloud',
+    name: 'Oso Cloud',
+    job: 'permissions in your own apps',
+    lede: 'Cerbos is a free, open-source Oso Cloud alternative for authorization in your own app: roles and attribute conditions written as YAML policy files, with an API that answers allow or deny and lists which records a user may see, all on your own server. Oso Cloud is a hosted authorization service with its own Polar policy language that keeps your authorization data in Oso’s cloud; Cerbos runs self-hosted and stateless, so your app sends the user’s roles and attributes with each question, and Polar policies must be rewritten.',
+    pick: 'cerbos',
+  },
+  {
+    id: 'aws-verified-permissions',
+    name: 'Amazon Verified Permissions',
+    icon: 'amazonwebservices',
+    job: 'permissions in your own apps',
+    lede: 'Cerbos is a free, open-source alternative to Amazon Verified Permissions: your app asks Cerbos’s API whether a user may do an action, and the answer comes from roles and conditions you keep in YAML policy files on your own server. Verified Permissions is an AWS service billed for each authorization request, with policies written in the Cedar language; self-hosted Cerbos has no per-request fee and no tie to AWS, though its policies use YAML and CEL conditions, so Cedar policies must be rewritten.',
+    pick: 'cerbos',
   },
   {
     id: 'entra-external-id',
@@ -3700,6 +3737,14 @@ export const PRODUCTS: Product[] = [
     pick: 'endurain',
   },
   {
+    id: 'garmin-connect',
+    name: 'Garmin Connect',
+    icon: 'garmin',
+    job: 'keeping a log of the workouts your watch records',
+    lede: 'Endurain is a free, open-source Garmin Connect alternative that keeps your runs, rides and swims on your own server: it syncs new activities, gear and body measurements from Garmin Connect on its own, reads .fit files from any watch, and shows each activity on a map with its stats. Garmin Connect is free with a Garmin device, keeps your history on Garmin’s servers and puts newer features such as AI insights in its paid Connect+ subscription; self-hosted Endurain keeps a private copy you control, though syncing from the watch still goes through your Garmin account.',
+    pick: 'endurain',
+  },
+  {
     id: 'planta',
     name: 'Planta',
     job: 'looking after house and garden plants',
@@ -4454,6 +4499,13 @@ export const PRODUCTS: Product[] = [
     job: 'cloud development environments',
     lede: 'code-server is a free, open-source GitHub Codespaces alternative: the VS Code editor in your browser, with its terminal, extensions, Git and debugger running on your own server instead of in GitHub’s cloud. Codespaces bills each hour a codespace runs and each GB it stores, and organisations get no free allowance; code-server runs for one fixed server cost, though it is one long-running environment rather than a fresh container built from each repository’s devcontainer.json, and it installs extensions from Open VSX instead of Microsoft’s marketplace.',
     pick: 'code-server',
+  },
+  {
+    id: 'codspeed',
+    name: 'CodSpeed',
+    job: 'catching performance regressions in CI',
+    lede: 'Bencher is a self-hosted CodSpeed alternative for continuous benchmarking, with its core open source under MIT or Apache-2.0: it stores every benchmark result from your CI, graphs each one over time and flags a slowdown on the pull request before it merges. CodSpeed is a hosted service whose free plan covers up to 5 active contributors with 3 months of history and whose Team plan is priced per month; self-hosted Bencher keeps your whole history on your own server with no plan priced by contributors, though on its free licence every project is public, and it has no CPU simulation mode.',
+    pick: 'bencher',
   },
   {
     id: 'gitpod',
