@@ -1,0 +1,21 @@
+services:
+  shaper:
+    image: taleshape/shaper:0.28.1
+    restart: unless-stopped
+    environment:
+      # Create the admin user on first start, so sign-in is required from the
+      # very beginning (without it Shaper is open to anyone who finds it).
+      SHAPER_ADMIN_EMAIL: ${SHAPER_ADMIN_EMAIL}
+      SHAPER_ADMIN_PASSWORD: ${SHAPER_ADMIN_PASSWORD}
+      SHAPER_DUCKDB_SECRET_DIR: /data/duckdb_secrets
+    # Users, dashboards, the DuckDB database and downloaded extensions.
+    volumes:
+      - shaper-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  shaper-data:

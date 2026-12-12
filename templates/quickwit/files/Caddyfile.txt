@@ -1,0 +1,17 @@
+# Quickwit has no sign-in of its own: anyone who can reach its API can read,
+# write and delete every index. This small proxy asks for a username and
+# password first, for the web UI and the API alike (API clients send them as
+# HTTP basic auth). Cloudgate's own proxy in front handles the domain and TLS.
+# BASIC_AUTH_HASH is the bcrypt hash of ADMIN_PASSWORD, made when the
+# container starts (see docker-compose.yml).
+{
+	admin off
+}
+
+:80 {
+	basic_auth {
+		admin {$BASIC_AUTH_HASH}
+	}
+
+	reverse_proxy quickwit:7280
+}

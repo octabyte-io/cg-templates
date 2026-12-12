@@ -1,0 +1,13 @@
+name: Rill
+description: "Self-hosted Rill is open-source BI as code: fast, interactive dashboards from your data with SQL, a built-in DuckDB engine and one set of metrics."
+version: "0.93.3"
+tags: [looker alternative, tableau alternative, business intelligence, bi as code, duckdb dashboards, open source dashboards]
+links:
+  website: https://www.rilldata.com
+  docs: https://docs.rilldata.com
+  source: https://github.com/rilldata/rill
+cloudgate: "0.3.11"
+compose: app
+size: medium
+domains:
+  - { service: rill, port: 9009 }

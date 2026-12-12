@@ -1,0 +1,20 @@
+name: Opengist
+description: "Opengist is a self-hosted, open-source pastebin built on Git: keep private, searchable code snippets like GitHub Gist on your own server."
+version: "1.16.0"
+tags: ["github gist alternative", "self-hosted gist", "pastebin alternative", "code snippets", "snippet manager", "self-hosted pastebin", "git"]
+links:
+  website: https://opengist.io
+  docs: https://opengist.io/docs
+  source: https://github.com/thomiceli/opengist
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  EXTERNAL_URL: { value: "{{domains.opengist.url}}" }
+  SECRET_KEY: { generate: hex }
+signIn:
+  firstVisit:
+    path: /-/register
+    note: "Register an account; the first account registered becomes the admin."
+domains:
+  - { service: opengist, port: 6157 }
