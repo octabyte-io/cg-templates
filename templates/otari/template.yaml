@@ -1,0 +1,21 @@
+name: Otari
+description: "Self-hosted Otari by Mozilla.ai: one AI gateway for 40+ model providers, with team API keys, budgets, fallback routing and usage tracking."
+version: "0.73.0"
+tags: [ai gateway, llm gateway, openai compatible api, llm budgets, openrouter alternative, portkey alternative, litellm alternative]
+links:
+  website: https://otari.ai
+  docs: https://docs.otari.ai/
+  source: https://github.com/mozilla-ai/otari
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  OTARI_URL: { value: "{{domains.otari.url}}" }
+  OTARI_MASTER_KEY: { generate: hex }
+  OTARI_SECRET_KEY: { generate: base64 }
+  OTARI_PROVIDER_ACCOUNT_PEPPER: { generate: base64 }
+  POSTGRES_PASSWORD: { generate: password }
+signIn:
+  password: OTARI_MASTER_KEY
+domains:
+  - { service: otari, port: 8000 }
