@@ -8,7 +8,7 @@ apps:
     import: no
   traceway:
     fit: "Covers New Relic's core: endpoint response times at p50, p95 and p99 with Apdex, distributed traces, logs, metrics, errors grouped into issues, browser monitoring with Core Web Vitals and session replay, and alerts, in one app that runs from 2 GB of memory. Apps send data over OpenTelemetry or Traceway's SDKs rather than New Relic's agents, telemetry is kept 30 days by default, and it is a young project with fewer integrations."
-
+    import: no
   hyperdx:
     fit: "HyperDX, now called ClickStack, covers New Relic's debugging core in one app on ClickHouse: log and trace search, live tail, trace waterfalls linked to their logs, a service map, metrics dashboards, alerts and browser session replays linked to backend traces. It has no New Relic agents or ready-made integrations, so apps send data over OpenTelemetry, and its makers recommend at least 4 GB of memory and 2 cores."
     import: no

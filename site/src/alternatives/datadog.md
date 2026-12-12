@@ -26,7 +26,7 @@ apps:
     import: no
   traceway:
     fit: "Puts much of Datadog in one light app: logs, distributed traces, endpoint performance, metrics and dashboards with PromQL, real-user monitoring with session replay, errors grouped into issues, uptime checks, status pages, alerts and on-call. It runs as one container from 2 GB of memory and keeps telemetry 30 days by default. Your apps send data with OpenTelemetry or Traceway's SDKs, as there is no agent that finds everything for you, Datadog has far more products and ready-made integrations, and Traceway is a young project, at version 2 since September 2026."
-
+    import: no
   hyperdx:
     fit: "HyperDX, now called ClickStack and made by ClickHouse, puts logs, traces, metrics and browser session replays in one app on ClickHouse, with full-text search, live tail, trace waterfalls linked to their logs, a service map, dashboards and alerts. Apps send data over OpenTelemetry, there is no agent catalogue or ready-made integrations like Datadog's, and its makers recommend at least 4 GB of memory and 2 cores."
     import: no

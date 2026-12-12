@@ -5,7 +5,7 @@ apps:
     import: no
   portabase:
     fit: "Covers SnapShooter's database backups, and some of its file backups, from your own server: PostgreSQL, MySQL, MariaDB, MongoDB, SQLite, Redis, Valkey, Firebird and SQL Server, plus Docker volumes and folders of files, on cron schedules as often as you set, with retention rules, alerts and restores from the browser. An agent on each server runs the backups and sends them to storage such as an S3-compatible bucket, so no database port is opened. It takes no server or volume snapshots from your cloud provider."
-
+    import: no
   databasus:
     fit: "Backs up PostgreSQL, MySQL, MariaDB, MongoDB and SQLite on hourly, daily, weekly, monthly or cron schedules, with retention by time, count or grandfather-father-son, AES-256-GCM encryption, alerts by email, Slack, Telegram, Discord, Teams or webhook, and storage on its disk, S3-compatible, Azure Blob, FTP or SFTP. It goes deepest on PostgreSQL, with incremental backups and point-in-time recovery on PostgreSQL 17 and newer, and adds workspaces with roles. It does not take server or volume snapshots, and it has no SQL Server or Redis support."
     import: no

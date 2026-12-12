@@ -5,7 +5,7 @@ apps:
     import: no
   portabase:
     fit: "Backs up PostgreSQL, MySQL, MariaDB, MongoDB, SQLite, Redis, Valkey, Firebird and SQL Server, and also Docker volumes and folders of files, on cron schedules with retention by count, by age or by hourly, daily, weekly, monthly and yearly copies, alerts to email, Slack, Microsoft Teams, Discord and others, and restores from the browser. A small agent on each server runs the backups, so no database port is opened, and one backup can go to several storage places at once, from S3 to Google Drive or SFTP. It does not back up SaaS apps, and you install the agent yourself and bring the storage."
-
+    import: no
   databasus:
     fit: "Backs up PostgreSQL, MySQL, MariaDB, MongoDB and SQLite on hourly, daily, weekly, monthly or cron schedules, with retention by time, count or grandfather-father-son, AES-256-GCM encryption, alerts by email, Slack, Telegram, Discord, Teams or webhook, and storage on its disk, S3-compatible, Azure Blob, FTP or SFTP. It goes deepest on PostgreSQL, with incremental backups and point-in-time recovery on PostgreSQL 17 and newer, and adds workspaces with roles. It has no SQL Server or Redis support and does not back up SaaS apps."
     import: no
