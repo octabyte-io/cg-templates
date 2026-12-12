@@ -1,0 +1,27 @@
+name: Dreeve
+description: "Dreeve is a self-hosted dashboard for your rides and runs: import FIT, GPX and TCX files and see your Eddington number, heatmaps, best efforts and gear stats."
+version: "5.9.4"
+tags: [strava alternative, self-hosted strava, statistics for strava, eddington number, cycling statistics, running statistics, fitness dashboard]
+links:
+  website: https://dreeve.app
+  docs: https://docs.dreeve.app
+  source: https://github.com/dreeveapp/dreeve
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  APP_URL: { value: "{{domains.dreeve.url}}" }
+  APP_SECRET: { generate: hex }
+  ADMIN_PASSWORD: { generate: password }
+  TZ:
+    ask:
+      label: Time zone
+      description: Used for activity dates and the daemon's schedule, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+signIn:
+  path: /admin/login
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: dreeve, port: 8080 }

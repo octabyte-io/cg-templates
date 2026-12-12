@@ -1,0 +1,52 @@
+# From Lingarr's README (github.com/lingarr-translate/lingarr, tag 1.5.0): Lingarr with
+# MariaDB, its default database. Left out: published ports and the external network.
+# LibreTranslate is optional (Lingarr also works with DeepL and AI services), so it is
+# not included. On the first visit Lingarr's onboarding asks whether to turn on sign-in
+# and creates the first user.
+
+services:
+  lingarr:
+    image: lingarr/lingarr:1.5.0
+    restart: unless-stopped
+    depends_on:
+      lingarr-db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_URLS: http://+:9876
+      DB_CONNECTION: mysql
+      DB_HOST: lingarr-db
+      DB_PORT: "3306"
+      DB_DATABASE: lingarr
+      DB_USERNAME: lingarr
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      # Settings, encryption keys and downloaded ffmpeg.
+      - lingarr-config:/app/config
+      # The movie and TV libraries whose subtitles Lingarr translates, at the paths
+      # its docs use. Radarr and Sonarr must see the files at these paths too.
+      - lingarr-movies:/movies
+      - lingarr-tv:/tv
+    # The image (dotnet/aspnet) has neither curl nor wget, so no app healthcheck.
+
+  lingarr-db:
+    image: mariadb:11.8.9
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: lingarr
+      MARIADB_USER: lingarr
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - lingarr-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  lingarr-config:
+  lingarr-movies:
+  lingarr-tv:
+  lingarr-db-data:
