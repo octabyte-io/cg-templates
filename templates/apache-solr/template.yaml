@@ -1,0 +1,21 @@
+name: Apache Solr
+description: "Self-hosted Apache Solr: an open-source search server for full-text search, filters with counts and autocomplete on your website, shop or catalogue."
+version: "10.1.0"
+tags: [apache solr, solr search, algolia alternative, elasticsearch alternative, full-text search, faceted search, enterprise search]
+links:
+  website: https://solr.apache.org
+  docs: https://solr.apache.org/guide/solr/latest/
+  source: https://github.com/apache/solr
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  # The password of the user "admin", written to Solr's security.json on the
+  # first start as a salted hash. Every page and API call needs it.
+  SOLR_ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: SOLR_ADMIN_PASSWORD
+  path: /solr/
+domains:
+  - { service: solr, port: 8983 }

@@ -1,0 +1,33 @@
+name: Portabase
+description: "Self-hosted Portabase backs up PostgreSQL, MySQL, MongoDB and more on a schedule, like SimpleBackups, and restores them from one dashboard."
+version: "1.37.1"
+tags: [database backup, simplebackups alternative, postgresql backup, mysql backup, self-hosted backup, database restore, backup scheduler]
+links:
+  website: https://portabase.io
+  docs: https://portabase.io/docs
+  source: https://github.com/Portabase/portabase
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  PROJECT_URL: { value: "{{domains.portabase.url}}" }
+  PROJECT_SECRET: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: You sign in with this email. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      format: email
+  ADMIN_PASSWORD: { generate: password }
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: Used for backup schedules, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+  path: /login
+domains:
+  - { service: portabase, port: 80 }
