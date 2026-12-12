@@ -1,4 +1,4 @@
-import { EASE_LABEL, isSample, listNames, withSiteLinks, type Template } from './catalogue';
+import { EASE_LABEL, isSample, licenceKind, listNames, withSiteLinks, type Template } from './catalogue';
 import { AFTER_DEPLOY_GUIDE, appFaq, HOW_IT_WORKS } from './copy';
 import { absolute, deployUrl } from './site';
 import type { Product } from '../products';
@@ -44,7 +44,7 @@ export function appMarkdown(template: Template, level = 1): string {
     ...(replaced.length ? [`- Replaces: ${listNames(replaced)}`] : []),
     `- Ease of use: ${easeText(a)}`,
     '- App price: Free. To run it you need Cloudgate (hosted, or free to install yourself) and a server, which hosted Cloudgate can provide.',
-    `- License: ${a.license}`,
+    `- License: ${licenceKind(a.license).label} (${a.license})`,
     ...(a.goodFor ? [`- Good for: ${a.goodFor}`] : []),
     ...(a.links.website ? [`- Official website: ${a.links.website}`] : []),
     ...(a.links.docs ? [`- Documentation: ${a.links.docs}`] : []),
@@ -93,7 +93,7 @@ export function appMarkdown(template: Template, level = 1): string {
   }
 
   out.push(`${h(1)} Questions`, '');
-  for (const item of appFaq(a)) out.push(`${h(2)} ${item.q}`, '', item.a, '');
+  for (const item of appFaq(a)) out.push(`${h(2)} ${item.q}`, '', withSiteLinks(item.a, absolute()), '');
 
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }

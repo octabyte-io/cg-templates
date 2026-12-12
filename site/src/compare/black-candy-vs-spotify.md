@@ -5,7 +5,7 @@ vsUrl: https://www.spotify.com
 title: "Black Candy vs Spotify: price and phone apps"
 description: "Black Candy vs Spotify: Black Candy is a free server with free phone apps for the music you own; Spotify rents its catalogue monthly. Compare price and apps."
 lede: "Black Candy or Spotify comes down to whose music you play: Black Candy is a free, open-source server that streams the music files you own to a web player and its own free iPhone and Android apps, while Spotify is a paid service that rents you its catalogue monthly. Black Candy suits families who own their music and want simple official apps with no subscription. Spotify suits people who want almost any song on demand, with recommendations and podcasts."
-checked: 2026-11
+checked: 2026-12
 glance:
   - label: Price
     app: "Free, with no paid edition, and free phone apps; you pay only for the server and storage"
@@ -48,9 +48,9 @@ faq:
   - q: Is Black Candy better than Spotify?
     a: "Black Candy is better than Spotify if you own your music as files and want free official phone apps, an account for everyone and no subscription. Spotify is better if you want almost any song on demand, recommendations and podcasts, because Black Candy has no music catalogue and plays only what you upload."
   - q: Is Black Candy free?
-    a: "Yes. Black Candy is free and open source under the MIT licence, and its iPhone and Android apps are free too, while Spotify Premium costs $12.99 a month for one person as of November 2026. To run Black Candy you need Cloudgate and a server, which hosted Cloudgate can provide."
+    a: "Yes. Black Candy is free and open source under the MIT licence, and its iPhone and Android apps are free too, while Spotify Premium costs $12.99 a month for one person as of December 2026. To run Black Candy you need Cloudgate and a server, which hosted Cloudgate can provide."
   - q: How much does Spotify cost compared with Black Candy?
-    a: "As of November 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family (up to 6 accounts) and $6.99 for Student, with a free tier that has ads. Black Candy has no fee for any number of accounts; you pay only for the server and storage."
+    a: "As of December 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family (up to 6 accounts) and $6.99 for Student, with a free tier that has ads. Black Candy has no fee for any number of accounts; you pay only for the server and storage."
   - q: Can I import my Spotify playlists into Black Candy?
     a: "No. Black Candy has no playlist import and no Spotify importer, so you upload the music files you own and rebuild your Spotify playlists by hand in Black Candy."
   - q: Does Black Candy have a phone app like Spotify?
@@ -70,10 +70,10 @@ sources:
 
 ### Black Candy and Spotify pricing
 
-As of November 2026, Spotify's US site shows these plans, each billed monthly:
+As of December 2026, Spotify's US site shows these plans, each billed monthly:
 
 - **Free**: Spotify's ad-supported service.
-- **Premium Individual**: $12.99 a month, after a free month for new subscribers.
+- **Premium Individual**: $12.99 a month. New subscribers who haven't tried Premium get three months free, an offer that ends on December 31, 2026.
 - **Premium Duo**: $18.99 a month for two people at the same address.
 - **Premium Family**: $21.99 a month for up to six people at the same address.
 - **Premium Student**: $6.99 a month for eligible students.

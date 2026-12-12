@@ -5,7 +5,7 @@ vsUrl: https://www.spotify.com
 title: "Ampache vs Spotify: price, music and apps"
 description: "Ampache vs Spotify: Ampache is a free server that streams the music you own; Spotify rents you its catalogue monthly. Compare price, apps and discovery."
 lede: "Ampache or Spotify comes down to whose music you play: Ampache is a free, open-source server that streams the music files you already own, while Spotify is a paid service that rents you its catalogue for a monthly fee. Ampache suits collectors and households with their own music who want no subscription and a choice of apps. Spotify suits people who want almost any song on demand, with recommendations, podcasts and polished official apps."
-checked: 2026-11
+checked: 2026-12
 glance:
   - label: Price
     app: "Free, with no paid edition; you pay only for the server and its storage"
@@ -48,9 +48,9 @@ faq:
   - q: Is Ampache better than Spotify?
     a: "Ampache is better than Spotify if you already own your music as files and want no subscription, as many accounts as you like and your choice of apps. Spotify is better if you want almost any song on demand, recommendations, podcasts and official apps, because Ampache has no music catalogue and plays only what you upload."
   - q: Is Ampache free?
-    a: "Yes. Ampache is free and open source under the AGPL-3.0 licence, with no paid edition or paid features, while Spotify Premium costs $12.99 a month for one person as of November 2026. To run Ampache you need Cloudgate and a server, which hosted Cloudgate can provide."
+    a: "Yes. Ampache is free and open source under the AGPL-3.0 licence, with no paid edition or paid features, while Spotify Premium costs $12.99 a month for one person as of December 2026. To run Ampache you need Cloudgate and a server, which hosted Cloudgate can provide."
   - q: How much does Spotify cost compared with Ampache?
-    a: "As of November 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family (up to 6 accounts) and $6.99 for Student, with a free tier that has ads. Ampache has no fee for any number of accounts; you pay only for the server and storage it runs on."
+    a: "As of December 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family (up to 6 accounts) and $6.99 for Student, with a free tier that has ads. Ampache has no fee for any number of accounts; you pay only for the server and storage it runs on."
   - q: Can I import my Spotify playlists into Ampache?
     a: "Not directly. Ampache imports playlist files such as .m3u, .pls and .xspf for songs already in your library, but it has no Spotify importer, so you rebuild Spotify playlists in Ampache after uploading the music files you own."
   - q: Is there an Ampache app for iPhone or Android like Spotify's?
@@ -72,10 +72,10 @@ sources:
 
 ### Ampache and Spotify pricing
 
-As of November 2026, Spotify's US site shows these plans, each billed monthly:
+As of December 2026, Spotify's US site shows these plans, each billed monthly:
 
 - **Free**: Spotify's ad-supported service.
-- **Premium Individual**: $12.99 a month for one account, after a free month for new subscribers.
+- **Premium Individual**: $12.99 a month for one account. New subscribers who haven't tried Premium get three months free, an offer that ends on December 31, 2026.
 - **Premium Duo**: $18.99 a month for two people at the same address.
 - **Premium Family**: $21.99 a month for up to six people at the same address.
 - **Premium Student**: $6.99 a month for eligible students.

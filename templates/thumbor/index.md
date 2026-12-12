@@ -54,6 +54,6 @@ Self-hosted Thumbor is an open-source image server that crops, resizes, filters 
 
 It suits websites and online shops that show the same photo in many sizes. A small furniture shop, for example, could upload one large photo of each product and let Thumbor serve a square thumbnail for the catalogue, a wide banner for the home page and a WebP version for phones, without making each size by hand or paying per image.
 
-There is no web interface: your website asks for images by address, and libraries for Python, Node.js, Ruby, PHP and other languages build those addresses. Thumbor reads originals from any website or storage you already use. It has no media library, video processing or built-in CDN.
+There is no web interface: your website asks for images by address, and libraries for Python, Node.js, Ruby, PHP and other languages build those addresses. Thumbor reads originals from any website or storage you already use. It has no media library, video processing or built-in CDN. [Flyimg](/templates/flyimg/) is a similar image server that resizes, crops and converts pictures from their address.
 
 Cloudgate installs Thumbor on a server Cloudgate provides or one you connect, gives it a secure web address and creates the secret key that signs every image address, with unsigned addresses turned off so strangers can't use your server.

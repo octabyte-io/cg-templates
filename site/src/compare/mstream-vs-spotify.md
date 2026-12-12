@@ -5,7 +5,7 @@ vsUrl: https://www.spotify.com
 title: "mStream vs Spotify: price, music and apps"
 description: "mStream vs Spotify: mStream is a free, light server with its own free phone apps for the music you own; Spotify rents you its catalogue. Compare price and apps."
 lede: "mStream or Spotify comes down to whose music you play: mStream is a free, open-source server that streams the music files you already own, with its own free iPhone and Android apps, while Spotify is a paid service that rents you a catalogue of over 100 million tracks. mStream suits households and small groups with their own music who want something light and free. Spotify suits people who want almost any song on demand, with recommendations, podcasts and polished apps."
-checked: 2026-11
+checked: 2026-12
 glance:
   - label: Price
     app: "Free, apps included, with no paid edition; you pay only for the server and its storage"
@@ -48,9 +48,9 @@ faq:
   - q: Is mStream better than Spotify?
     a: "mStream is better than Spotify if you already own your music as files and want a light, free server with its own free phone apps and no subscription. Spotify is better if you want almost any song on demand, recommendations and podcasts, because mStream has no music catalogue and plays only what you upload."
   - q: Is mStream free?
-    a: "Yes. mStream is free and open source under the GPL-3.0 licence, its official iPhone and Android apps are free and open source too, and there is no paid edition, while Spotify Premium costs $12.99 a month for one person as of November 2026. To run mStream you need Cloudgate and a server, which hosted Cloudgate can provide."
+    a: "Yes. mStream is free and open source under the GPL-3.0 licence, its official iPhone and Android apps are free and open source too, and there is no paid edition, while Spotify Premium costs $12.99 a month for one person as of December 2026. To run mStream you need Cloudgate and a server, which hosted Cloudgate can provide."
   - q: How much does Spotify cost compared with mStream?
-    a: "As of November 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family and $6.99 for Student, with a free tier that has ads. mStream has no fee for any number of accounts; you pay only for the server and the storage your music needs."
+    a: "As of December 2026, Spotify's US prices are $12.99 a month for Premium Individual, $18.99 for Duo, $21.99 for Family and $6.99 for Student, with a free tier that has ads. mStream has no fee for any number of accounts; you pay only for the server and the storage your music needs."
   - q: Can I import my Spotify playlists into mStream?
     a: "No. mStream has no Spotify importer, and Spotify songs are streamed rather than owned, so there are no files to move. Upload the music files you own to mStream and rebuild your Spotify playlists there."
   - q: Does mStream have phone apps like Spotify?
@@ -74,10 +74,10 @@ sources:
 
 ### mStream and Spotify pricing
 
-As of November 2026, Spotify's US site shows these plans, each billed monthly:
+As of December 2026, Spotify's US site shows these plans, each billed monthly:
 
 - **Free**: Spotify's ad-supported service.
-- **Premium Individual**: $12.99 a month, after a free month for new subscribers.
+- **Premium Individual**: $12.99 a month. New subscribers who haven't tried Premium get three months free, an offer that ends on December 31, 2026.
 - **Premium Duo**: $18.99 a month for two people at the same address.
 - **Premium Family**: $21.99 a month for up to six people at the same address.
 - **Premium Student**: $6.99 a month for eligible students.

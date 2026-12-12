@@ -71,6 +71,6 @@ Wealthfolio is a self-hosted, open-source portfolio tracker that brings your inv
 
 It goes beyond shares: you can add your home, car, loans and mortgage for a full net worth, sort your spending into a budget, and set goals such as an emergency fund or retirement. A couple running a small café, for example, could track their retirement accounts, a brokerage account and the café's loan in one place, and see each month whether they are on course for their savings goal.
 
-Prices come free from Yahoo Finance, and you can add other providers with your own key. There is no automatic link to your bank or broker in this edition: you import your broker's CSV file or add trades by hand. Wealthfolio has no analytics or tracking inside the app.
+Prices come free from Yahoo Finance, and you can add other providers with your own key. There is no automatic link to your bank or broker in this edition: you import your broker's CSV file or add trades by hand. Wealthfolio has no analytics or tracking inside the app. [Ghostfolio](/templates/ghostfolio/) is the closest alternative, focused on investments rather than budgets and goals.
 
 Cloudgate installs Wealthfolio on a server Cloudgate provides or one you connect and gives it a secure web address. Sign in with the password shown in the Cloudgate console; it works in any browser, including on your phone.

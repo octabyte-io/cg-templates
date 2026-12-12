@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { alternativesPages, getTemplates, IMPORT_LABEL, licenceKind, GITHUB_REPO, isSample, listNames } from '../lib/catalogue';
+import { alternativesPages, getTemplates, IMPORT_LABEL, licenceKind, GITHUB_REPO, isSample, listNames, withSiteLinks } from '../lib/catalogue';
 import { alternativesLede, appMarkdown, appUrl, SAMPLE_NOTE } from '../lib/machine';
 import { comparisonMarkdown, comparisons } from '../lib/compare';
 import { guideMarkdown, guides } from '../lib/guides';
@@ -65,7 +65,9 @@ function body(): string {
       out.push(guideMarkdown(g, absolute(`guides/${g.slug}/`), absolute(), appUrl, (t) => licenceKind(t.license).label, 3), '');
     }
   }
-  return out.join('\n').replace(/\n{3,}/g, '\n\n');
+  // Site links written from the root (in FAQs, alternatives copy and compare pages) become full URLs, since
+  // this file is read away from the site.
+  return withSiteLinks(out.join('\n'), absolute()).replace(/\n{3,}/g, '\n\n');
 }
 
 export const GET: APIRoute = () =>

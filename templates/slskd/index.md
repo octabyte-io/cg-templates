@@ -40,6 +40,6 @@ slskd is a free, open-source, self-hosted Soulseek client that you use from a we
 
 A record collector, for example, could start a search for a rare live recording from a laptop at work, queue the download, and check later from a phone that it finished. Downloads are grouped by user and folder, and you choose which of your own folders to share and how much upload speed to give.
 
-slskd needs your own Soulseek account, which is free, and finds only what other users share. Other users can't open a connection to it in this setup, so some transfers with firewalled users may fail. You are responsible for what you download and share. It can run scripts or webhooks when a download finishes, and other apps can use it through API keys: Shelfmark, for example, can search Soulseek for books and audiobooks through slskd.
+slskd needs your own Soulseek account, which is free, and finds only what other users share. Other users can't open a connection to it in this setup, so some transfers with firewalled users may fail. You are responsible for what you download and share. It can run scripts or webhooks when a download finishes, and other apps can use it through API keys: [Shelfmark](/templates/shelfmark/), for example, can search Soulseek for books and audiobooks through slskd.
 
 Cloudgate installs slskd on a server Cloudgate provides or one you connect, gives it a secure web address, and replaces its default sign-in with a generated password.

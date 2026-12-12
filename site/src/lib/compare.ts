@@ -2,9 +2,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { z } from 'astro/zod';
-import { marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
-import { getTemplate, getTemplates, isSample, type Template } from './catalogue';
+import { getTemplate, getTemplates, isSample, markdownHtml, type Template } from './catalogue';
+import { href } from './site';
 import { productById, type Product } from '../products';
 
 /**
@@ -146,7 +146,7 @@ function readComparison(name: string): Comparison {
     : other
       ? { id: other.id, name: other.name, url: d.vsUrl ?? other.links.website ?? other.links.source, template: other }
       : { id: d.vs, name: d.vsName!, url: d.vsUrl, product: { id: d.vs, name: d.vsName!, job: '' } };
-  const html = (md: string) => marked.parse(md, { async: false }) as string;
+  const html = (md: string) => markdownHtml(md, href());
   const [year, month] = d.checked.split('-').map(Number);
   return {
     slug,

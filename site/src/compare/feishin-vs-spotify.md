@@ -5,7 +5,7 @@ vsUrl: https://www.spotify.com
 title: "Feishin vs Spotify: player, price and apps"
 description: "Feishin vs Spotify: Feishin is a free, Spotify-style player for the music on your Navidrome or Jellyfin server; Spotify rents its catalogue. Compare both."
 lede: "Feishin or Spotify comes down to whose music you play: Feishin is a free, open-source player that gives the music on your own Navidrome or Jellyfin server a Spotify-style look, while Spotify is a paid service that rents you its catalogue in its own apps. Feishin suits people who already run a music server and want a nicer player in the browser or on a computer. Spotify suits people who want almost any song on demand, with recommendations and phone apps."
-checked: 2026-11
+checked: 2026-12
 glance:
   - label: Price
     app: "Free, with no paid edition; you pay for the server, and you need a music server too"
@@ -45,7 +45,7 @@ faq:
   - q: Is Feishin better than Spotify?
     a: "Feishin is better than Spotify if you own your music and run Navidrome or Jellyfin, because it gives that music a Spotify-style player with lyrics, smart playlists and no subscription. Spotify is better if you want almost any song on demand, recommendations and phone apps, because Feishin has no catalogue and no phone app."
   - q: Is Feishin free?
-    a: "Yes. Feishin is free and open source under the GPL-3.0 licence, with no paid edition, while Spotify Premium costs $12.99 a month for one person as of November 2026. Feishin also needs a music server such as Navidrome or Jellyfin. To run Feishin you need Cloudgate and a server, which hosted Cloudgate can provide."
+    a: "Yes. Feishin is free and open source under the GPL-3.0 licence, with no paid edition, while Spotify Premium costs $12.99 a month for one person as of December 2026. Feishin also needs a music server such as Navidrome or Jellyfin. To run Feishin you need Cloudgate and a server, which hosted Cloudgate can provide."
   - q: Does Feishin replace Spotify?
     a: "Feishin replaces Spotify only together with a music server and your own music files. Feishin is a player: it plays your collection from Navidrome, Jellyfin or another Subsonic-compatible server, so it replaces Spotify's apps for music you own, not Spotify's catalogue."
   - q: Can I import my Spotify playlists into Feishin?
@@ -67,10 +67,10 @@ sources:
 
 ### Feishin and Spotify pricing
 
-As of November 2026, Spotify's US site shows these plans, each billed monthly:
+As of December 2026, Spotify's US site shows these plans, each billed monthly:
 
 - **Free**: Spotify's ad-supported service.
-- **Premium Individual**: $12.99 a month, after a free month for new subscribers.
+- **Premium Individual**: $12.99 a month. New subscribers who haven't tried Premium get three months free, an offer that ends on December 31, 2026.
 - **Premium Duo**: $18.99 a month for two people at the same address.
 - **Premium Family**: $21.99 a month for up to six people at the same address.
 - **Premium Student**: $6.99 a month for eligible students.

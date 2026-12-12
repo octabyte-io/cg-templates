@@ -5,7 +5,7 @@ vsUrl: https://www.spotify.com
 title: "AudioMuse-AI vs Spotify: playlists and discovery"
 description: "AudioMuse-AI vs Spotify: AudioMuse-AI builds sound-based playlists from music you own, for free; Spotify recommends from its paid catalogue. Compare both."
 lede: "AudioMuse-AI or Spotify comes down to where your playlists come from: AudioMuse-AI is a free, open-source add-on that analyses how the songs you own sound and builds playlists for your own music server, while Spotify is a paid service that recommends songs from its catalogue. AudioMuse-AI suits people who run Navidrome, Jellyfin, Emby, Plex or Lyrion and want discovery in their own library. Spotify suits people who want to find music they don't own yet."
-checked: 2026-11
+checked: 2026-12
 glance:
   - label: Price
     app: "Free, with no paid edition; you pay for the server, and a paid AI service only if you choose one"
@@ -48,7 +48,7 @@ faq:
   - q: Is AudioMuse-AI better than Spotify?
     a: "AudioMuse-AI is better than Spotify for finding forgotten songs in a library you own, because it builds playlists from how your own songs sound, on your own server and with no subscription. Spotify is better for discovering new music, because AudioMuse-AI has no catalogue and only suggests songs you already have."
   - q: Is AudioMuse-AI free?
-    a: "Yes. AudioMuse-AI is free and open source under the AGPL-3.0 licence, with no paid edition, while Spotify Premium costs $12.99 a month for one person as of November 2026. Only typed Instant Playlists need an AI model, either your own Ollama or a paid key. To run AudioMuse-AI you need Cloudgate and a server, which hosted Cloudgate can provide."
+    a: "Yes. AudioMuse-AI is free and open source under the AGPL-3.0 licence, with no paid edition, while Spotify Premium costs $12.99 a month for one person as of December 2026. Only typed Instant Playlists need an AI model, either your own Ollama or a paid key. To run AudioMuse-AI you need Cloudgate and a server, which hosted Cloudgate can provide."
   - q: Does AudioMuse-AI replace Spotify?
     a: "Not on its own. AudioMuse-AI stores and plays no music, so it replaces Spotify's playlists and discovery only when you pair it with a music server such as Navidrome or Jellyfin and your own music files. It cannot replace Spotify's catalogue."
   - q: Can I import my Spotify library into AudioMuse-AI?
@@ -70,10 +70,10 @@ sources:
 
 ### AudioMuse-AI and Spotify pricing
 
-As of November 2026, Spotify's US site shows these plans, each billed monthly:
+As of December 2026, Spotify's US site shows these plans, each billed monthly:
 
 - **Free**: Spotify's ad-supported service.
-- **Premium Individual**: $12.99 a month, after a free month for new subscribers.
+- **Premium Individual**: $12.99 a month. New subscribers who haven't tried Premium get three months free, an offer that ends on December 31, 2026.
 - **Premium Duo**: $18.99 a month for two people at the same address.
 - **Premium Family**: $21.99 a month for up to six people at the same address.
 - **Premium Student**: $6.99 a month for eligible students.

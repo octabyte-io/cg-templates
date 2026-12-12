@@ -66,6 +66,6 @@ FreshRSS is a free, open-source, self-hosted RSS reader that brings every news s
 
 Several people can share one FreshRSS, each with their own account and feeds. A small marketing agency, for example, could give each person an account, keep a category per client with that client's trade press and competitors' blogs, and catch every relevant story over morning coffee instead of checking twenty websites. Saved searches can even be shared as a feed or a web page.
 
-FreshRSS works in any browser, including on a phone, and connects to many reader apps for iPhone, Android, Mac, Windows and Linux. Bring your feeds from Feedly or Inoreader with an OPML file. There are no AI summaries; it is a plain, quick reader.
+FreshRSS works in any browser, including on a phone, and connects to many reader apps for iPhone, Android, Mac, Windows and Linux. Bring your feeds from Feedly or Inoreader with an OPML file. There are no AI summaries; it is a plain, quick reader. For sites with no feed, [RSSHub](/templates/rsshub/) makes one, and for a glance at what is trending across news sites, [NewsNow](/templates/newsnow/) shows the top headlines side by side.
 
 Cloudgate installs FreshRSS on a server Cloudgate provides or one you connect, gives it a secure web address and checks your feeds twice an hour. Sign in as admin with the password Cloudgate shows you, then add accounts for the people you read with.

@@ -59,6 +59,6 @@ Ghostfolio is self-hosted, open-source wealth management software: a private das
 
 A freelance physiotherapist, for example, might have a pension account with ETFs, shares at an online broker and a little Bitcoin on an exchange. With Ghostfolio she sees all three in one place, knows what her dividends added this year, and gets a warning from the X-ray check when one holding grows too large.
 
-Prices come free from Yahoo Finance and CoinGecko, and you can enter your own for anything else; Ghostfolio's professional market data is a paid Premium add-on. There is no automatic link to your bank or broker: you import a CSV file or add trades by hand. It works in any browser and installs on a phone's home screen.
+Prices come free from Yahoo Finance and CoinGecko, and you can enter your own for anything else; Ghostfolio's professional market data is a paid Premium add-on. There is no automatic link to your bank or broker: you import a CSV file or add trades by hand. It works in any browser and installs on a phone's home screen. For watchlists, charts and market news on stocks you don't own yet, [OpenStock](/templates/openstock/) pairs well with it.
 
 Cloudgate installs Ghostfolio with its database on a server Cloudgate provides or one you connect and gives it a secure web address. The first person to click Get Started becomes the admin; save the security token it shows, then turn off sign-ups.
