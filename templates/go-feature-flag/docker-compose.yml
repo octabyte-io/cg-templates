@@ -1,0 +1,20 @@
+# From GO Feature Flag's official relay proxy setup (gofeatureflag.org/docs/relay-proxy/getting_started
+# and configure-relay-proxy, v1.59.1): the gofeatureflag/go-feature-flag image reading goff-proxy.yaml
+# from /goff/, with a file retriever. The host port is left out; Cloudgate routes the app's address
+# to port 1031. The relay proxy keeps no data of its own: the flags live in files/flags.goff.yaml.
+services:
+  go-feature-flag:
+    image: gofeatureflag/go-feature-flag:v1.59.1
+    restart: unless-stopped
+    environment:
+      # Every flag evaluation (/ofrep/v1/*, /v1/*, /stream/v1/*) must send one of these keys in
+      # the X-API-Key header; without keys the relay proxy would answer anyone. Several keys
+      # can be given, separated by commas.
+      AUTHORIZEDKEYS_EVALUATION: ${API_KEY}
+      # The /admin/v1/* endpoints (e.g. POST /admin/v1/retriever/refresh) need this key.
+      AUTHORIZEDKEYS_ADMIN: ${ADMIN_API_KEY}
+    volumes:
+      - ../files/goff-proxy.yaml:/goff/goff-proxy.yaml:ro
+      - ../files/flags.goff.yaml:/goff/flags.goff.yaml:ro
+    # No healthcheck: the image is distroless (no shell, wget or curl). The relay proxy answers
+    # GET /health with {"initialized":true} once the flags are loaded.
