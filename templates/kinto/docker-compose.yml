@@ -1,0 +1,59 @@
+services:
+  kinto:
+    image: kinto/kinto-server:26.6.1
+    restart: unless-stopped
+    # The image's own command applies database migrations, then serves on port 8888.
+    depends_on:
+      kinto-admin-user:
+        condition: service_completed_successfully
+      kinto-cache:
+        condition: service_started
+    environment: &kinto-env
+      KINTO_INI: /etc/kinto-cloudgate/kinto.ini
+      KINTO_STORAGE_BACKEND: kinto.core.storage.postgresql
+      KINTO_STORAGE_URL: postgresql://kinto:${POSTGRES_PASSWORD}@kinto-db/kinto
+      KINTO_PERMISSION_BACKEND: kinto.core.permission.postgresql
+      KINTO_PERMISSION_URL: postgresql://kinto:${POSTGRES_PASSWORD}@kinto-db/kinto
+      KINTO_CACHE_BACKEND: kinto.core.cache.memcached
+      KINTO_CACHE_HOSTS: kinto-cache:11211
+      KINTO_USERID_HMAC_SECRET: ${USERID_HMAC_SECRET}
+      KINTO_DEFAULT_BUCKET_HMAC_SECRET: ${DEFAULT_BUCKET_HMAC_SECRET}
+    volumes:
+      - ../files/kinto.ini:/etc/kinto-cloudgate/kinto.ini:ro
+
+  # Runs once at each start: creates the tables, then creates the "admin" account with the
+  # password from the app's variables (and sets it back to that password if it was changed).
+  kinto-admin-user:
+    image: kinto/kinto-server:26.6.1
+    restart: "no"
+    depends_on:
+      kinto-db:
+        condition: service_healthy
+    command: [sh, -c, 'kinto migrate --ini "$$KINTO_INI" && kinto create-user --ini "$$KINTO_INI" -u admin -p "$$ADMIN_PASSWORD"']
+    environment:
+      <<: *kinto-env
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - ../files/kinto.ini:/etc/kinto-cloudgate/kinto.ini:ro
+
+  kinto-cache:
+    image: memcached:1.6.45-alpine
+    restart: unless-stopped
+
+  kinto-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kinto
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: kinto
+    volumes:
+      - kinto-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kinto"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  kinto-db-data:

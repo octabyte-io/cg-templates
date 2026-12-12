@@ -1,0 +1,20 @@
+name: Svix
+description: "Self-hosted Svix is an open-source webhooks service: send signed webhooks to your customers with retries and delivery logs through one API."
+version: "1.105.0"
+tags: [self-hosted svix, svix alternative, open source webhooks service, webhooks as a service, webhook delivery, webhook sending api]
+links:
+  website: https://www.svix.com
+  docs: https://docs.svix.com
+  source: https://github.com/svix/svix-webhooks
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # Signs the API tokens (JWTs). Get a token with `svix-server jwt generate`
+  # in the svix container, or read the one the svix-token service prints in its log at each start.
+  SVIX_JWT_SECRET: { generate: hex }
+  # Encrypts endpoint secrets in the database. It can't be changed later.
+  SVIX_MAIN_SECRET: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+domains:
+  - { service: svix, port: 8071 }

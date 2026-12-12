@@ -1,0 +1,21 @@
+name: Wakapi
+description: "Self-hosted Wakapi tracks coding time per project, language and editor through WakaTime's editor plugins, with your full history kept on your own server."
+version: "2.19.0"
+tags: [wakatime alternative, self-hosted wakatime, coding time tracker, open source wakatime, programming statistics, developer productivity]
+links:
+  website: https://wakapi.dev
+  docs: https://github.com/muety/wakapi#readme
+  source: https://github.com/muety/wakapi
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  PUBLIC_URL: { value: "{{domains.wakapi.url}}" }
+  PASSWORD_SALT: { generate: hex }
+  DB_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /signup
+    note: "Create your account; the first account made is the admin. Anyone with the address can sign up afterwards, so share it only with your team."
+domains:
+  - { service: wakapi, port: 3000 }
