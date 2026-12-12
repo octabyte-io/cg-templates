@@ -18,6 +18,9 @@ apps:
   notediscovery:
     fit: "A simple notes app in the browser that keeps every note as a Markdown file on your server, with tags, templates, full-text search, images and PDFs in notes, and public links to share a note. It has no Evernote import, web clipper, text search in images or phone app, so it suits people starting fresh rather than moving a large Evernote library."
     import: no
+  docspell:
+    fit: "Another home for scanned paperwork: it reads scans and PDFs with OCR, suggests correspondents, tags and dates, and finds documents by full-text search, with due dates for bills, email import and collectives a household shares. Like Paperless-ngx it is not a note-taking app, it has no Evernote importer, and its last release was in March 2025."
+    import: no
   readur:
     fit: "Another home for the scanned paperwork kept in Evernote: Readur reads the text in scans, photos of receipts and PDFs with OCR, labels them and finds any word inside, even with typos. It is not a note-taking app, has no Evernote importer and no official phone app, though its web app works on phones."
     import: no
@@ -27,6 +30,8 @@ moving: |
   Poznote has no Evernote importer, so copy across the notes you still use, folder by folder, and keep your ENEX export as an archive.
 
   NoteDiscovery has no Evernote importer, so start fresh with it, or copy the notes you still need across by hand.
+
+  Docspell has no Evernote importer either: save the attachments from your Evernote export as files, sign up to create your collective, and upload them in the browser or with its Android app or command-line tool; set up email import for new paperwork.
 
   Readur has no Evernote importer either: save the attachments from your Evernote export as files, upload them in the browser or drop them into its watch folder, and give them labels in place of your Evernote tags.
 faq:
@@ -40,6 +45,8 @@ faq:
     a: "No. Its automatic tagging runs on your own server. Optional AI features are off by default and use a model you choose to connect."
   - q: "Where does NoteDiscovery fit?"
     a: "It suits people who want plain Markdown notes they can open in any browser and keep as files on their own server. It can't import Evernote notebooks or clip web pages, so Trilium or Notesnook are better for moving an existing Evernote library."
+  - q: "Where does Docspell fit?"
+    a: "Docspell suits paperwork rather than notes, like Paperless-ngx and Papra. Choose it if you want bills emailed in by a scanner, given due dates and shared in one collective; Paperless-ngx is the more widely used choice."
   - q: "Where does Readur fit?"
     a: "Readur is for scanned paperwork, not notes. Choose it over Paperless-ngx if your files already live in Nextcloud, another WebDAV server or S3 storage, since it syncs them in on a schedule; Paperless-ngx is the better choice for email import and tagging that learns."
 ---

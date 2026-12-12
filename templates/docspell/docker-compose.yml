@@ -1,0 +1,88 @@
+services:
+  # The web app and API.
+  restserver:
+    image: ghcr.io/docspell/restserver:v0.43.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      solr:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-Etc/UTC}
+      DOCSPELL_SERVER_BASE__URL: ${BASE_URL}
+      DOCSPELL_SERVER_INTERNAL__URL: http://restserver:7880
+      DOCSPELL_SERVER_BIND_ADDRESS: 0.0.0.0
+      # A fixed secret keeps people signed in across restarts.
+      DOCSPELL_SERVER_AUTH_SERVER__SECRET: hex:${AUTH_SECRET}
+      DOCSPELL_SERVER_ADMIN__ENDPOINT_SECRET: ${ADMIN_SECRET}
+      DOCSPELL_SERVER_BACKEND_JDBC_URL: jdbc:postgresql://db:5432/docspell
+      DOCSPELL_SERVER_BACKEND_JDBC_USER: docspell
+      DOCSPELL_SERVER_BACKEND_JDBC_PASSWORD: ${POSTGRES_PASSWORD}
+      DOCSPELL_SERVER_FULL__TEXT__SEARCH_ENABLED: "true"
+      DOCSPELL_SERVER_FULL__TEXT__SEARCH_SOLR_URL: http://solr:8983/solr/docspell
+      # The first visitor signs up; switch to "closed" or "invite" afterwards.
+      DOCSPELL_SERVER_BACKEND_SIGNUP_MODE: open
+      DOCSPELL_SERVER_BACKEND_ADDONS_ENABLED: "false"
+    # The image has no curl or wget, so no app healthcheck.
+
+  # The job executor: OCR, text extraction, conversion and tagging.
+  joex:
+    image: ghcr.io/docspell/joex:v0.43.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      solr:
+        condition: service_healthy
+    environment:
+      TZ: ${TIMEZONE:-Etc/UTC}
+      DOCSPELL_JOEX_APP__ID: joex1
+      DOCSPELL_JOEX_PERIODIC__SCHEDULER_NAME: joex1
+      DOCSPELL_JOEX_SCHEDULER_NAME: joex1
+      DOCSPELL_JOEX_BASE__URL: http://joex:7878
+      DOCSPELL_JOEX_BIND_ADDRESS: 0.0.0.0
+      DOCSPELL_JOEX_JDBC_URL: jdbc:postgresql://db:5432/docspell
+      DOCSPELL_JOEX_JDBC_USER: docspell
+      DOCSPELL_JOEX_JDBC_PASSWORD: ${POSTGRES_PASSWORD}
+      DOCSPELL_JOEX_FULL__TEXT__SEARCH_ENABLED: "true"
+      DOCSPELL_JOEX_FULL__TEXT__SEARCH_SOLR_URL: http://solr:8983/solr/docspell
+      # Addons stay off on the server, so no Docker socket is mounted.
+      DOCSPELL_JOEX_ADDONS_EXECUTOR__CONFIG_RUNNER: trivial
+      DOCSPELL_JOEX_CONVERT_HTML__CONVERTER: weasyprint
+
+  db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: docspell
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: docspell
+    volumes:
+      - docspell-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docspell -d docspell"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Full-text search.
+  solr:
+    image: solr:9.11.0
+    restart: unless-stopped
+    command:
+      - bash
+      - -c
+      - "precreate-core docspell; exec solr -f -Dsolr.modules=analysis-extras"
+    volumes:
+      - docspell-solr-data:/var/solr
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8983/solr/docspell/admin/ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  docspell-db-data:
+  docspell-solr-data:

@@ -1,0 +1,28 @@
+name: Docspell
+description: "Self-hosted Docspell reads your scanned letters and bills with OCR, suggests senders and tags, and makes every document searchable."
+version: "0.43.0"
+tags: [document management, paperless-ngx alternative, docuware alternative, ocr document archive, paperless office, digital filing cabinet]
+links:
+  website: https://docspell.org
+  docs: https://docspell.org/docs/
+  source: https://github.com/eikek/docspell
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  BASE_URL: { value: "{{domains.restserver.url}}" }
+  AUTH_SECRET: { generate: hex }
+  ADMIN_SECRET: { generate: password }
+  POSTGRES_PASSWORD: { generate: password }
+  TIMEZONE:
+    ask:
+      label: Time zone
+      description: Used for document dates and schedules, as an IANA name such as Europe/Berlin.
+      default: Etc/UTC
+      required: false
+signIn:
+  firstVisit:
+    path: /app/register
+    note: "Sign up to create your collective and account; there is no default password."
+domains:
+  - { service: restserver, port: 7880 }

@@ -1,0 +1,22 @@
+services:
+  bytestash:
+    image: ghcr.io/jordan-dalby/bytestash:1.6.2
+    restart: unless-stopped
+    environment:
+      BASE_PATH: ""
+      PUBLIC_URL: ${PUBLIC_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      TOKEN_EXPIRY: 24h
+      # The first account can always sign up; after that only if this is true.
+      ALLOW_NEW_ACCOUNTS: ${ALLOW_NEW_ACCOUNTS:-false}
+      ALLOW_PASSWORD_CHANGES: "true"
+      DISABLE_ACCOUNTS: "false"
+      DISABLE_INTERNAL_ACCOUNTS: "false"
+      DEBUG: "false"
+      OIDC_ENABLED: "false"
+    volumes:
+      # The SQLite database and the generated files live here.
+      - bytestash-data:/data/snippets
+
+volumes:
+  bytestash-data:

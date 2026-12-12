@@ -9,12 +9,17 @@ apps:
   hermes-agent:
     fit: "Takes on multi-step tasks like Manus, browsing the web, reading and writing files, running code and commands, and adds memory of you and your projects, skills it writes and improves from finished work, and jobs that run on a schedule. You reach it in its web dashboard or from Telegram, WhatsApp, Slack, Discord, Signal, email and other chat apps. You bring the AI model and look after its security, and its browser chat looks like a terminal rather than a polished app."
     import: no
+  open-terminal:
+    fit: "Gives the AI in your self-hosted Open WebUI its own computer, as Manus has: it runs commands and code, writes files and uses a Chromium browser and a Linux desktop in a sandbox on your server, and you watch its files, terminal, browser and desktop next to the chat. It is an add-on rather than an agent that works on its own: it needs Open WebUI and a model that is good at using tools, and it does less planning for you than Manus."
+    import: no
 moving: |
   Nothing moves across from Manus, so start with a task you already know the answer to. Sign in to Agent Zero as admin with the password Cloudgate shows you, then connect an AI provider with your own API key, a ChatGPT account, or a model server you run, and choose the models it uses. Create a project for each area of work, with its own instructions, files and secrets, and store any account passwords the agent needs as project secrets rather than in the chat. Review what it does before you let it touch accounts, money or private data.
 
   With OpenClaw, connect an AI model in its settings, a provider such as Anthropic or OpenAI or a local model through [Ollama](../../templates/ollama/), then connect the chat apps you want to use, one at a time. Read the security guide before you let other people message it, and recreate the tasks you ran in Manus as prompts, skills or scheduled jobs.
 
   With Hermes Agent, sign in as admin with the password Cloudgate shows you, add your AI provider's API key on the Keys page and pick a model. Connect the chat apps you want on the Channels page, and approve the people allowed to message it on the Pairing page. Recreate the jobs you ran in Manus as chats, skills or scheduled jobs that report back to your chat app.
+
+  Open Terminal works through [Open WebUI](../../templates/open-webui/), so set that up first. Copy the API key Cloudgate shows you into Open WebUI's Open Terminal settings together with Open Terminal's address, pick a model that handles tools well, and give it the tasks you ran in Manus in a chat.
 faq:
   - q: "Which AI models does Agent Zero use?"
     a: "The ones you connect. It works with OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral, OpenRouter and other providers, with local models through Ollama or LM Studio, and with a ChatGPT account for Codex models."
@@ -28,7 +33,9 @@ faq:
     a: "Yes, with tight access. It checks each risky command first, blocking dangerous ones and asking about uncertain ones, and turns away people who message it until you approve them. On Cloudgate it runs in its own container with extra limits and its dashboard always needs a sign-in."
   - q: "Is OpenClaw safe to run?"
     a: "Yes, if you set it up with care. It can run commands and read files on its server, so limit who can reach it. Unknown senders must be approved before it answers them, and its makers advise reading the security guide before you connect other people."
-cost: "Agent Zero, OpenClaw and Hermes Agent are all free and open source under the MIT licence, with no paid edition. None brings AI of its own, so the AI provider you connect bills you for what the agent uses, and long tasks can use a lot; a local model has no usage fee. To run any of them you need Cloudgate and a server: use hosted Cloudgate, which can also provide the server, or install Cloudgate on a server of your own for free. Cloudgate's plans and prices are at cloudgate.octabyte.io/pricing."
+  - q: "Where does Open Terminal fit?"
+    a: "Choose Open Terminal if you already use Open WebUI and want its AI to run code, work on files and use a browser on a machine on your server. It has no chat of its own, so it is not a standalone agent like Agent Zero, OpenClaw or Hermes Agent."
+cost: "Agent Zero, OpenClaw, Hermes Agent and Open Terminal are all free and open source under the MIT licence, with no paid edition, though Open Terminal also needs Open WebUI. None brings AI of its own, so the AI provider you connect bills you for what the agent uses, and long tasks can use a lot; a local model has no usage fee. To run any of them you need Cloudgate and a server: use hosted Cloudgate, which can also provide the server, or install Cloudgate on a server of your own for free. Cloudgate's plans and prices are at cloudgate.octabyte.io/pricing."
 ---
 
 Manus is a hosted general-purpose AI agent: you describe a task, and it works through it on its own computer in the cloud, researching on the web, running code and producing files, reports and websites. It is sold on paid plans.

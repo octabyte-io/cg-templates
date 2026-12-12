@@ -1,0 +1,30 @@
+name: ByteStash
+description: "Self-hosted ByteStash is a private code snippet manager: save, tag, search and share your snippets in one place, with an API and MCP for AI tools."
+version: "1.6.2"
+tags: [code snippet manager, github gist alternative, private gist, snippet library, pastebin alternative, developer tools]
+links:
+  website: https://github.com/jordan-dalby/ByteStash
+  docs: https://github.com/jordan-dalby/ByteStash/wiki
+  source: https://github.com/jordan-dalby/ByteStash
+cloudgate: "0.3.11"
+compose: app
+# One Node.js container with a built-in SQLite database.
+size: xsmall
+inputs:
+  # The address ByteStash is opened at; used for sign-in redirects.
+  PUBLIC_URL: { value: "{{domains.bytestash.url}}" }
+  # Signs sign-in tokens; set here so it is kept with the app's settings.
+  JWT_SECRET: { generate: hex }
+  ALLOW_NEW_ACCOUNTS:
+    ask:
+      label: Allow sign-ups
+      description: "The first account can always be created. Set to true to let other people who open the address sign up too."
+      default: "false"
+      pattern: "true|false"
+      required: false
+signIn:
+  firstVisit:
+    path: /register
+    note: "Create the first account on the sign-up page; you choose the password. Sign-ups then close unless you allow them."
+domains:
+  - { service: bytestash, port: 5000 }
