@@ -1,0 +1,39 @@
+# From Livebook's official image (ghcr.io/livebook-dev/livebook, built by the
+# Dockerfile in livebook-dev/livebook v0.19.12) and its Docker deployment guide
+# (docs/deployment/docker.md), with the image pinned and the host ports left
+# out. The guide recommends LIVEBOOK_PASSWORD in place of the token printed
+# in the logs, and a persistent LIVEBOOK_DATA_PATH for Livebook's settings.
+services:
+  livebook:
+    image: ghcr.io/livebook-dev/livebook:0.19.12
+    restart: unless-stopped
+    environment:
+      LIVEBOOK_PASSWORD: ${LIVEBOOK_PASSWORD}
+      LIVEBOOK_SECRET_KEY_BASE: ${LIVEBOOK_SECRET_KEY_BASE}
+      LIVEBOOK_PORT: "8080"
+      # The image listens on "::" (IPv6), which fails with eafnosupport on
+      # Docker networks without IPv6, Docker's default. Listen on IPv4 instead.
+      LIVEBOOK_IP: 0.0.0.0
+      # Livebook's own settings (hubs, secrets, file systems, recent notebooks)
+      # go to their own volume instead of the container's home folder.
+      LIVEBOOK_DATA_PATH: /var/lib/livebook
+      # Behind Cloudgate's HTTPS proxy: trust its headers so Livebook knows the
+      # page is served over https and loads output iframes from
+      # livebookusercontent.com instead of its plain-http iframe port.
+      LIVEBOOK_PROXY_HEADERS: x-forwarded-for,x-forwarded-proto
+    volumes:
+      # The notebooks (.livemd files): the image's LIVEBOOK_HOME and working
+      # folder, where the file picker opens.
+      - livebook-notebooks:/data
+      - livebook-config:/var/lib/livebook
+    healthcheck:
+      # The image's own healthcheck; it has wget.
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8080/public/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      start_period: 30s
+      retries: 5
+
+volumes:
+  livebook-notebooks:
+  livebook-config:

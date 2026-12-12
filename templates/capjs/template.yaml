@@ -1,0 +1,17 @@
+name: Cap
+description: "Cap is a self-hosted CAPTCHA that stops spam bots on your forms without image puzzles, cookies or a fee per check, with no data sent to Google."
+version: "4.1.0"
+tags: [self-hosted captcha, recaptcha alternative, hcaptcha alternative, cloudflare turnstile alternative, open source captcha, proof of work captcha, form spam protection]
+links:
+  website: https://trycap.dev
+  docs: https://trycap.dev/guide/capd/
+  source: https://github.com/tiagozip/cap
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  ADMIN_KEY: { generate: hex }
+signIn:
+  password: ADMIN_KEY
+domains:
+  - { service: cap, port: 3000 }
