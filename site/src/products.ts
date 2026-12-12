@@ -549,6 +549,21 @@ export const PRODUCTS: Product[] = [
     pick: 'signoz',
   },
   {
+    id: 'sentry',
+    name: 'Sentry',
+    icon: 'sentry',
+    job: 'error tracking',
+    lede: 'Traceway is a free, open-source Sentry alternative for error tracking: it groups exceptions into issues, makes stack traces readable with source maps and mobile symbols, and adds session replay, traces, logs and uptime checks in one app on your own server. Sentry’s cloud plans include a monthly allowance of errors, spans and replays and bill for more, and its own self-hosted edition asks for at least 16 GB of memory; Traceway runs from 2 GB with no usage fee, though your apps send data over OpenTelemetry or Traceway’s SDKs instead of Sentry’s.',
+    pick: 'traceway',
+  },
+  {
+    id: 'logrocket',
+    name: 'LogRocket',
+    job: 'session replay and frontend monitoring',
+    lede: 'Traceway is a free, open-source LogRocket alternative: it records session replays of your website and of Flutter, iOS and Android apps, linked to the errors, logs and traces from the same visit, with Core Web Vitals from every visit, on your own server. LogRocket prices by the sessions you record each month; self-hosted Traceway has no session quota or fee, though LogRocket goes further on product analytics and AI summaries of sessions.',
+    pick: 'traceway',
+  },
+  {
     id: 'prtg',
     name: 'PRTG',
     job: 'network monitoring',
@@ -4933,6 +4948,13 @@ export const PRODUCTS: Product[] = [
     pick: 'hasura',
   },
   {
+    id: 'cdata-api-server',
+    name: 'CData API Server',
+    job: 'turning databases into REST APIs',
+    lede: 'DreamFactory is a free, open-source CData API Server alternative: it connects to a database, reads its tables, views and stored procedures, and publishes a documented REST API guarded by roles and API keys, on your own server and with no backend code. CData API Server is commercial software; DreamFactory’s open-source edition has no licence fee, though it connects to PostgreSQL, SQLite and several cloud databases but not MySQL, SQL Server or Oracle, which need its paid editions.',
+    pick: 'dreamfactory',
+  },
+  {
     id: 'algolia',
     name: 'Algolia',
     icon: 'algolia',
@@ -5056,7 +5078,7 @@ export const PRODUCTS: Product[] = [
     name: 'Elastic Cloud',
     icon: 'elasticcloud',
     job: 'log search and analytics',
-    lede: 'Quickwit is the free, open-source Elastic Cloud alternative we recommend for searching logs and traces: it accepts Elasticsearch’s bulk uploads and its most-used search requests, so many existing log senders and clients only need a new address, and it keeps its indexes on your own server. Elastic Cloud is billed by the resources you run or, on Serverless, by each gigabyte you send and keep; self-hosted Quickwit has no fee per gigabyte, though it has no Kibana, alerts or dashboards of its own, and CrateDB is there for teams who want SQL analytics with full-text search.',
+    lede: 'Quickwit is the free, open-source Elastic Cloud alternative we recommend for searching logs and traces: it accepts Elasticsearch’s bulk uploads and its most-used search requests, so many existing log senders and clients only need a new address, and it keeps its indexes on your own server. Elastic Cloud is billed by the resources you run or, on Serverless, by each gigabyte you send and keep; self-hosted Quickwit has no fee per gigabyte, though it has no Kibana, alerts or dashboards of its own, CrateDB is there for teams who want SQL analytics with full-text search, and Apache Solr for search inside a website, shop or documents.',
     pick: 'quickwit',
   },
   {

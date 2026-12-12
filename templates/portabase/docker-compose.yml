@@ -1,0 +1,47 @@
+services:
+  portabase:
+    image: portabase/portabase:1.37.1
+    restart: unless-stopped
+    depends_on:
+      portabase-db:
+        condition: service_healthy
+    environment:
+      PROJECT_URL: ${PROJECT_URL}
+      # Encrypts stored credentials and the traffic with Portabase agents.
+      PROJECT_SECRET: ${PROJECT_SECRET}
+      DATABASE_URL: postgresql://portabase:${POSTGRES_PASSWORD}@portabase-db:5432/portabase?schema=public
+      # The first admin (a superadmin), created on the first start.
+      AUTH_DEFAULT_USER_NAME: Admin
+      AUTH_DEFAULT_USER: ${ADMIN_EMAIL}
+      AUTH_DEFAULT_PASSWORD: ${ADMIN_PASSWORD}
+      # Cloudgate serves the app behind a reverse proxy, so the built-in
+      # upload server must trust its X-Forwarded-* headers.
+      TUSD_BEHIND_PROXY: "true"
+      TZ: ${TIMEZONE:-Etc/UTC}
+    volumes:
+      - portabase-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/api/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  portabase-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: portabase
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: portabase
+    volumes:
+      - portabase-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portabase -d portabase"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  portabase-data:
+  portabase-db-data:

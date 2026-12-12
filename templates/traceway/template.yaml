@@ -1,0 +1,20 @@
+name: Traceway
+description: "Self-hosted Traceway: open-source error tracking, traces, logs, metrics and session replay in one app, replacing Sentry and Datadog."
+version: "2.1.19"
+tags: [sentry alternative, datadog alternative, self-hosted error tracking, opentelemetry, session replay, application monitoring, distributed tracing]
+links:
+  website: https://tracewayapp.com
+  docs: https://docs.tracewayapp.com
+  source: https://github.com/tracewayapp/traceway
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  APP_BASE_URL: { value: "{{domains.traceway.url}}" }
+  JWT_SECRET: { generate: hex }
+signIn:
+  firstVisit:
+    path: /register
+    note: "Create your account and organization; the first person to open Traceway does this."
+domains:
+  - { service: traceway, port: 80 }

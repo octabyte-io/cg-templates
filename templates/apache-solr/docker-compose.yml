@@ -1,0 +1,71 @@
+# Based on the official Solr image's Docker Compose example (Solr reference
+# guide, "Solr in Docker"), as a single node. Solr 10 starts in SolrCloud mode
+# by default, with an embedded ZooKeeper, so collections can be created from
+# the admin UI. Everything (indexes, ZooKeeper data, logs) is kept in /var/solr.
+services:
+  solr:
+    image: solr:10.1.0
+    restart: unless-stopped
+    # Solr ships with no sign-in. On the first start this turns on Solr's own
+    # basic authentication: it writes a security.json with one user, "admin",
+    # whose password Cloudgate made (stored salted and hashed, the way Solr's
+    # BasicAuthPlugin expects), and uploads it to the embedded ZooKeeper. It
+    # does that with a short-lived Solr on port 8984, which Cloudgate does not
+    # route, so Solr never answers on its web address without a sign-in. Then
+    # it starts Solr through the image's own entrypoint.
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        set -e
+        mkdir -p /var/solr/data
+        if [ ! -f /var/solr/.cloudgate-security-done ]; then
+          init-var-solr
+          salt="$$(openssl rand -base64 32)"
+          hash="$$( { printf %s "$$salt" | base64 -d; printf %s "$$SOLR_ADMIN_PASSWORD"; } | openssl dgst -sha256 -binary | openssl dgst -sha256 -binary | base64 -w0 )"
+          printf '%s\n' \
+            '{' \
+            '  "authentication": {' \
+            '    "class": "solr.BasicAuthPlugin",' \
+            '    "blockUnknown": true,' \
+            "    \"credentials\": { \"admin\": \"$$hash $$salt\" }" \
+            '  },' \
+            '  "authorization": {' \
+            '    "class": "solr.RuleBasedAuthorizationPlugin",' \
+            '    "user-role": { "admin": ["admin"] },' \
+            '    "permissions": [' \
+            '      { "name": "all", "role": "admin" }' \
+            '    ]' \
+            '  }' \
+            '}' > /var/solr/security.json
+          solr start -p 8984
+          solr zk cp file:/var/solr/security.json zk:/security.json -z localhost:9984
+          solr stop -p 8984
+          touch /var/solr/.cloudgate-security-done
+          echo "Turned on basic authentication with the user 'admin'."
+        fi
+        unset SOLR_ADMIN_PASSWORD
+        exec docker-entrypoint.sh solr-foreground
+    environment:
+      # Read only by the start command and the healthcheck, not by Solr.
+      SOLR_ADMIN_PASSWORD: ${SOLR_ADMIN_PASSWORD}
+      # A fixed node name, so the collections still find their node after the
+      # container is recreated with a new IP address.
+      SOLR_HOST_ADVERTISE: localhost
+      # Java heap for Solr; the default is 512 MB.
+      SOLR_HEAP: 1g
+      # The embedded ZooKeeper holds security.json and has no sign-in of its
+      # own, so it listens inside the container only (the image's default is
+      # every address).
+      SOLR_ZOOKEEPER_EMBEDDED_HOST: 127.0.0.1
+    volumes:
+      - solr-data:/var/solr
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -u \"admin:$$SOLR_ADMIN_PASSWORD\" http://localhost:8983/solr/admin/info/health > /dev/null"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+volumes:
+  solr-data:
