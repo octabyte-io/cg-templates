@@ -1,0 +1,167 @@
+# From Pezzo's official docker-compose.yaml and docker-compose.infra.yaml at tag
+# v0.9.2: server, console, PostgreSQL, SuperTokens (sign-in), ClickHouse
+# (request reports), Redis Stack, a local KMS (encrypts the provider API keys
+# saved in Pezzo) and the two one-shot migrations. The optional LLM proxy is left
+# out: Pezzo's client SDKs report requests to the server directly.
+# The console is a static web app that calls the server's own web address.
+
+x-pezzo-clickhouse: &pezzo-clickhouse
+  CLICKHOUSE_HOST: pezzo-clickhouse
+  CLICKHOUSE_PORT: "8123"
+  CLICKHOUSE_USER: default
+  CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+
+services:
+  pezzo-server:
+    image: ghcr.io/pezzolabs/pezzo/server:0.9.2
+    restart: unless-stopped
+    depends_on:
+      pezzo-prisma-migrate:
+        condition: service_completed_successfully
+      pezzo-clickhouse-migrate:
+        condition: service_completed_successfully
+      pezzo-db:
+        condition: service_healthy
+      pezzo-supertokens:
+        condition: service_healthy
+      pezzo-clickhouse:
+        condition: service_healthy
+      pezzo-redis:
+        condition: service_healthy
+      pezzo-kms:
+        condition: service_started
+    environment:
+      <<: *pezzo-clickhouse
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@pezzo-db:5432/pezzo
+      SUPERTOKENS_CONNECTION_URI: http://pezzo-supertokens:3567
+      SUPERTOKENS_API_KEY: ${SUPERTOKENS_API_KEY}
+      SUPERTOKENS_API_DOMAIN: ${SERVER_URL}
+      SUPERTOKENS_WEBSITE_DOMAIN: ${CONSOLE_URL}
+      CONSOLE_HOST: ${CONSOLE_URL}
+      REDIS_URL: redis://pezzo-redis:6379
+      KMS_LOCAL_ENDPOINT: http://pezzo-kms:9981
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/api/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  pezzo-console:
+    image: ghcr.io/pezzolabs/pezzo/console:0.9.2
+    restart: unless-stopped
+    depends_on:
+      pezzo-server:
+        condition: service_healthy
+    environment:
+      # Written into the page on start; the browser calls the server's address.
+      NX_BASE_API_URL: ${SERVER_URL}
+      NX_SUPERTOKENS_API_DOMAIN: ${SERVER_URL}
+      NX_SUPERTOKENS_WEBSITE_DOMAIN: ${CONSOLE_URL}
+
+  pezzo-prisma-migrate:
+    image: ghcr.io/pezzolabs/pezzo/server:0.9.2
+    restart: "no"
+    entrypoint: /bin/sh
+    command: -c "npx prisma migrate deploy"
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@pezzo-db:5432/pezzo
+    depends_on:
+      pezzo-db:
+        condition: service_healthy
+
+  pezzo-clickhouse-migrate:
+    image: ghcr.io/pezzolabs/pezzo/server:0.9.2
+    restart: "no"
+    entrypoint: /bin/sh
+    working_dir: /app/clickhouse
+    command: -c "./migrate.sh"
+    environment: *pezzo-clickhouse
+    depends_on:
+      pezzo-clickhouse:
+        condition: service_healthy
+
+  pezzo-db:
+    image: postgres:15.20-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # SuperTokens keeps its accounts in this database; the migration creates "pezzo".
+      POSTGRES_DB: supertokens
+    volumes:
+      - pezzo-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  pezzo-supertokens:
+    image: supertokens/supertokens-postgresql:5.0
+    restart: unless-stopped
+    depends_on:
+      pezzo-db:
+        condition: service_healthy
+    environment:
+      POSTGRESQL_CONNECTION_URI: postgresql://postgres:${POSTGRES_PASSWORD}@pezzo-db:5432/supertokens
+      API_KEYS: ${SUPERTOKENS_API_KEY}
+    healthcheck:
+      test: >
+        bash -c 'exec 3<>/dev/tcp/127.0.0.1/3567 && echo -e "GET /hello HTTP/1.1\r\nhost: 127.0.0.1:3567\r\nConnection: close\r\n\r\n" >&3 && cat <&3 | grep "Hello"'
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  pezzo-clickhouse:
+    image: clickhouse/clickhouse-server:23.8.16.40-alpine
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    volumes:
+      - pezzo-clickhouse-data:/var/lib/clickhouse
+      - pezzo-clickhouse-logs:/var/log/clickhouse-server
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8123/ping || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  pezzo-redis:
+    image: redis/redis-stack-server:7.2.0-v20
+    restart: unless-stopped
+    volumes:
+      - pezzo-redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  pezzo-kms:
+    image: nsmithuk/local-kms:3.12.0
+    restart: unless-stopped
+    entrypoint: /bin/sh
+    # Seeds the master key Pezzo's settings point at (demo-master-key) with this
+    # install's own generated key, in place of the fixed key in Pezzo's file.
+    command:
+      - -c
+      - |
+        mkdir -p /init
+        printf 'Keys:\n  Symmetric:\n    Aes:\n      - Metadata:\n          KeyId: demo-master-key\n        BackingKeys:\n          - %s\n' "$$KMS_MASTER_KEY" > /init/seed.yaml
+        exec local-kms
+    environment:
+      KMS_MASTER_KEY: ${KMS_MASTER_KEY}
+      PORT: "9981"
+      KMS_REGION: us-east-1
+    volumes:
+      - pezzo-kms-data:/data
+
+volumes:
+  pezzo-db-data:
+  pezzo-clickhouse-data:
+  pezzo-clickhouse-logs:
+  pezzo-redis-data:
+  pezzo-kms-data:

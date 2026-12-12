@@ -1,0 +1,21 @@
+name: CloudBeaver
+description: "Self-hosted CloudBeaver is a web database manager: browse tables, edit rows and run SQL on PostgreSQL, MySQL and more from your browser."
+version: "26.3.0"
+tags: [web database manager, sql client, datagrip alternative, navicat alternative, phpmyadmin alternative, pgadmin alternative, dbeaver web]
+links:
+  website: https://dbeaver.com/cloudbeaver/
+  docs: https://dbeaver.com/docs/cloudbeaver/
+  source: https://github.com/dbeaver/cloudbeaver
+cloudgate: "0.3.11"
+compose: app
+# A Java server: about 300 MB of memory when idle, more with open connections
+# and large query results.
+size: medium
+inputs:
+  CB_ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: cbadmin }
+  password: CB_ADMIN_PASSWORD
+  path: /
+domains:
+  - { service: cloudbeaver, port: 8978 }

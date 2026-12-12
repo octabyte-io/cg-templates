@@ -1,0 +1,47 @@
+services:
+  # Flipt's UI and API have no password sign-in of their own (only OIDC or
+  # GitHub). This proxy asks for the username "admin" and the generated
+  # password, and lets requests that carry a token (your apps, the SDKs)
+  # through to Flipt, which checks the token. See files/Caddyfile.txt.
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      FLIPT_CLIENT_TOKEN: ${FLIPT_CLIENT_TOKEN}
+    # Caddy needs a bcrypt hash of the password; make it at each start.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - export BASIC_AUTH_HASH="$$(caddy hash-password --plaintext "$$ADMIN_PASSWORD")" && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ../files/Caddyfile.txt:/etc/caddy/Caddyfile:ro
+    depends_on:
+      flipt:
+        condition: service_healthy
+
+  flipt:
+    # Flipt v1, the GPL-3.0 release line (Flipt v2 is under the Fair Core
+    # License). It keeps flags in its built-in SQLite database, the default.
+    image: flipt/flipt:v1.62.1
+    restart: unless-stopped
+    environment:
+      FLIPT_META_TELEMETRY_ENABLED: "false"
+      # Every request needs a token. This bootstrap token is created at the
+      # first start; it is the one your apps send to evaluate flags.
+      FLIPT_AUTHENTICATION_REQUIRED: "true"
+      FLIPT_AUTHENTICATION_METHODS_TOKEN_ENABLED: "true"
+      FLIPT_AUTHENTICATION_METHODS_TOKEN_BOOTSTRAP_TOKEN: ${FLIPT_CLIENT_TOKEN}
+    volumes:
+      # flipt.db: flags, segments, rules and tokens.
+      - flipt-data:/var/opt/flipt
+    healthcheck:
+      # Alpine-based image, so busybox wget is there; /health needs no token.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  flipt-data:

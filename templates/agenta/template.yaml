@@ -1,0 +1,62 @@
+name: Agenta
+description: "Self-hosted Agenta is an open-source workspace where your team builds AI agents by chatting, then uses them in Slack, Telegram or on a schedule."
+version: "0.133.3"
+tags: [ai agents, claude cowork alternative, lindy alternative, ai agent builder, self-hosted ai agents, ai coworkers]
+links:
+  website: https://agenta.ai
+  docs: https://docs.agenta.ai/self-host/quick-start
+  source: https://github.com/agenta-ai/agenta
+cloudgate: "0.3.11"
+compose: app
+# Fourteen containers (web app, API with two workers, cron, services, agent runner,
+# PostgreSQL, two Redis, SeaweedFS, SuperTokens, nginx).
+size: large
+inputs:
+  # The app's address: web app, API (/api) and services (/services) share it.
+  APP_URL: { value: "{{domains.nginx.url}}" }
+  # Protects the admin endpoints and signs internal tokens.
+  AGENTA_AUTH_KEY: { generate: hex }
+  # Encrypts the model provider keys saved in the app; never change it.
+  AGENTA_CRYPT_KEY: { generate: hex }
+  # Shared by the API and the services container only.
+  AGENTA_SERVICES_INTERNAL_KEY: { generate: hex }
+  AGENTA_RUNNER_TOKEN: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+  STORE_ACCESS_KEY: { generate: password }
+  STORE_SECRET_KEY: { generate: password }
+  STORE_SIGNING_KEY: { generate: hex }
+  OWNER_EMAIL:
+    ask:
+      label: Owner email
+      description: The email you sign up with. Only this address can create the organization; everyone else joins by invitation.
+      format: email
+  SMTP_HOST:
+    ask:
+      label: Email server (SMTP host)
+      description: Optional. Used to send invitations and sign-in emails. You can add it later on the app's variables page.
+      required: false
+  SMTP_PORT: { value: "587" }
+  SMTP_USERNAME:
+    ask:
+      label: Email server username
+      required: false
+  SMTP_PASSWORD:
+    ask:
+      label: Email server password
+      secret: true
+      required: false
+  SMTP_FROM_EMAIL:
+    ask:
+      label: Sender email
+      description: The address Agenta's emails come from.
+      format: email
+      required: false
+signIn:
+  firstVisit:
+    path: /
+    note: "Sign up with the owner email you gave at setup; that account gets the organization and invites everyone else."
+domains:
+  - { service: nginx, port: 80 }
+files:
+  - { path: nginx.conf }
+  - { path: init-db.sql }

@@ -1,0 +1,27 @@
+# An example from the Cerbos README: who may do what to a photo album.
+# Replace it with policies for your own resources.
+---
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  importDerivedRoles:
+    - common_roles
+  resource: "album:object"
+  version: "default"
+  rules:
+    - actions: ['*']
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - owner
+
+    - actions: ['view', 'flag']
+      effect: EFFECT_ALLOW
+      roles:
+        - user
+      condition:
+        match:
+          expr: request.resource.attr.public == true
+
+    - actions: ['view', 'delete']
+      effect: EFFECT_ALLOW
+      derivedRoles:
+        - abuse_moderator

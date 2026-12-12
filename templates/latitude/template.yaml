@@ -1,0 +1,61 @@
+name: Latitude
+description: "Self-hosted Latitude traces your AI agent's conversations, costs and failures, groups repeated failures into signals and alerts you, on your own server."
+version: "0.3.130"
+tags: [llm observability, ai agent monitoring, llm tracing, ai evaluation, langsmith alternative, braintrust alternative, opentelemetry]
+links:
+  website: https://latitude.so
+  docs: https://docs.latitude.so/deployment/single-host
+  source: https://github.com/latitude-dev/latitude-llm
+cloudgate: 0.1.0
+compose: app
+# Fourteen containers, ClickHouse and Temporal among them.
+size: large
+inputs:
+  WEB_URL: { value: "{{domains.latitude-web.url}}" }
+  API_URL: { value: "{{domains.latitude-api.url}}" }
+  INGEST_URL: { value: "{{domains.latitude-ingest.url}}" }
+  POSTGRES_PASSWORD: { generate: password }
+  # The restricted database user Latitude's services connect as.
+  POSTGRES_RUNTIME_PASSWORD: { generate: password }
+  CLICKHOUSE_PASSWORD: { generate: password }
+  S3_SECRET_KEY: { generate: password }
+  # Encrypts stored provider keys and other secrets. Never change it after setup.
+  MASTER_ENCRYPTION_KEY: { generate: hex }
+  # Signs sign-in sessions. Changing it signs everyone out.
+  BETTER_AUTH_SECRET: { generate: hex }
+  # Pseudonymizes user ids and emails in traces, where a project asks for it.
+  REDACTION_PSEUDONYM_SECRET: { generate: hex }
+  SMTP_HOST:
+    ask:
+      label: Email server (SMTP host)
+      description: Latitude signs people in with a link it emails them, so it needs an email server, e.g. smtp.sendgrid.net or email-smtp.eu-west-1.amazonaws.com.
+  SMTP_PORT:
+    ask:
+      label: Email server port
+      description: 587 for STARTTLS, 465 for TLS.
+      default: "587"
+  SMTP_USER:
+    ask:
+      label: Email server username
+  SMTP_PASS:
+    ask:
+      label: Email server password
+      secret: true
+  SMTP_FROM:
+    ask:
+      label: Sender address
+      description: The address Latitude's sign-in and invitation emails come from.
+      format: email
+signIn:
+  firstVisit:
+    path: /login
+    note: "Enter your email address and open the sign-in link Latitude emails you to create your account and organization."
+# Three addresses, as in upstream's setup: the web app, the public API (and MCP
+# server), and trace ingest, which your apps send OpenTelemetry traces to.
+domains:
+  - { service: latitude-web, port: 3000 }
+  - { service: latitude-api, port: 3001 }
+  - { service: latitude-ingest, port: 3002 }
+files:
+  - { path: init-db.sh.txt }
+  - { path: seaweedfs-init.sh.txt }

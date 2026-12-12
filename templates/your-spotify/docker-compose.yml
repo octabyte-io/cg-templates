@@ -1,0 +1,48 @@
+# Your Spotify, from the official docker-compose-example.yml at tag 1.20.0
+# (github.com/Yooooomi/your_spotify). Changes from it: pinned image versions,
+# no ports (Cloudgate routes both addresses), MongoDB with a password and a
+# healthcheck, and a named volume. As in the official setup the web app and the
+# API server have separate addresses: the browser calls the server directly.
+services:
+  # The API server. It polls Spotify for what each user played and runs its
+  # database migrations on start.
+  your-spotify-server:
+    image: yooooomi/your_spotify_server:1.20.0
+    restart: unless-stopped
+    depends_on:
+      your-spotify-mongo:
+        condition: service_healthy
+    environment:
+      API_ENDPOINT: ${API_URL}
+      CLIENT_ENDPOINT: ${CLIENT_URL}
+      SPOTIFY_PUBLIC: ${SPOTIFY_PUBLIC}
+      SPOTIFY_SECRET: ${SPOTIFY_SECRET}
+      MONGO_ENDPOINT: mongodb://your_spotify:${MONGO_PASSWORD}@your-spotify-mongo:27017/your_spotify?authSource=admin
+
+  # The web app (static files served by "serve"). On start it writes the
+  # server's address into its files.
+  your-spotify-web:
+    image: yooooomi/your_spotify_client:1.20.0
+    restart: unless-stopped
+    environment:
+      API_ENDPOINT: ${API_URL}
+    depends_on:
+      - your-spotify-server
+
+  your-spotify-mongo:
+    image: mongo:8.0.40
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: your_spotify
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      - your-spotify-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  your-spotify-mongo-data:

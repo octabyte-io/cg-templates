@@ -1,0 +1,18 @@
+# An example from the Cerbos README: derived roles that give users extra
+# roles depending on the resource they act on. Replace it with your own.
+---
+apiVersion: "api.cerbos.dev/v1"
+derivedRoles:
+  name: common_roles
+  definitions:
+    - name: owner
+      parentRoles: ["user"]
+      condition:
+        match:
+          expr: request.resource.attr.owner == request.principal.id
+
+    - name: abuse_moderator
+      parentRoles: ["moderator"]
+      condition:
+        match:
+          expr: request.resource.attr.flagged == true

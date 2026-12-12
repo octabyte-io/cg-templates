@@ -1,0 +1,24 @@
+name: Kinto
+description: "Kinto is a self-hosted JSON storage API for web and phone apps, with per-record permissions, offline sync and a web admin to manage your data."
+version: "26.6.1"
+tags: [self-hosted json storage, json storage api, firebase alternative, offline sync backend, self-hosted backend, kinto mozilla]
+links:
+  website: https://docs.kinto-storage.org
+  docs: https://docs.kinto-storage.org/en/stable/
+  source: https://github.com/Kinto/kinto
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  POSTGRES_PASSWORD: { generate: password }
+  USERID_HMAC_SECRET: { generate: hex }
+  DEFAULT_BUCKET_HMAC_SECRET: { generate: hex }
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+  path: /v1/admin/
+domains:
+  - { service: kinto, port: 8888 }
+files:
+  - { path: kinto.ini }

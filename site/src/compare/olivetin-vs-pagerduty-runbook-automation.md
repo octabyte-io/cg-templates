@@ -65,6 +65,8 @@ sources:
     url: https://www.pagerduty.com/platform/automation/process-software/
   - title: Rundeck vs commercial products
     url: https://www.rundeck.com/rundeck-vs-commercial
+  - title: Dagu documentation
+    url: https://docs.dagu.sh
   - title: OliveTin README
     url: https://github.com/OliveTin/OliveTin/blob/3000.24.1/README.md
   - title: OliveTin documentation
@@ -83,7 +85,7 @@ OliveTin turns commands you set up in advance into buttons on a web page. Each b
 
 PagerDuty Runbook Automation is the commercial edition of Rundeck. Teams use it to build multi-step jobs from scripts, commands and API calls, run them across many servers and environments, and let others start approved jobs themselves. It also plugs into PagerDuty's incident response, so a job can diagnose or fix a known problem when an incident opens.
 
-The overlap is self-service. Everything beyond one command per button is Runbook Automation's ground. For scheduled, multi-step jobs across your servers on a free, self-hosted tool, [xyOps](../../templates/xyops/) is the closer match, and [Semaphore UI](../../templates/semaphore-ui/) fits if your runbooks are Ansible playbooks, Terraform code or scripts, run from Git on demand or on a schedule.
+The overlap is self-service. Everything beyond one command per button is Runbook Automation's ground. For scheduled, multi-step jobs across your servers on a free, self-hosted tool, [xyOps](../../templates/xyops/) is the closer match, [Dagu](../../templates/dagu/) runs them as YAML workflows of shell, SSH and web-call steps, and [Semaphore UI](../../templates/semaphore-ui/) fits if your runbooks are Ansible playbooks, Terraform code or scripts, run from Git on demand or on a schedule.
 
 ### OliveTin and Runbook Automation pricing
 

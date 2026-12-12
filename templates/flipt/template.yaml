@@ -1,0 +1,24 @@
+name: Flipt
+description: "Flipt is open-source, self-hosted feature flags: switch features on or off, roll them out to a share of users and target segments, with no redeploy."
+version: "1.62.1"
+tags: [feature flags, self-hosted feature flags, launchdarkly alternative, feature toggles, gradual rollouts, openfeature]
+links:
+  website: https://www.flipt.io
+  docs: https://docs.flipt.io/v1
+  source: https://github.com/flipt-io/flipt
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+inputs:
+  # The password the sign-in prompt in front of Flipt asks for (username: admin).
+  ADMIN_PASSWORD: { generate: password }
+  # The client token your apps and the Flipt SDKs send to evaluate flags
+  # ("Authorization: Bearer <token>").
+  FLIPT_CLIENT_TOKEN: { generate: hex }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: proxy, port: 80 }
+files:
+  - { path: Caddyfile.txt }

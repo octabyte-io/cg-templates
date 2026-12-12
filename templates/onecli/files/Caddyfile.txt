@@ -1,0 +1,53 @@
+# OneCLI in proxy mode: one web address, routed by path to its three parts,
+# as OneCLI's self-hosting guide (Reverse proxy) describes. Cloudgate's own
+# proxy in front handles the domain and TLS and sends X-Forwarded-Proto https.
+{
+	admin off
+	servers {
+		# Believe the X-Forwarded-* headers Cloudgate's proxy sends.
+		trusted_proxies static private_ranges
+		client_ip_headers X-Forwarded-For
+	}
+}
+
+:80 {
+	request_body {
+		max_size 32MB
+	}
+
+	# The dashboard's own sign-in pages live under /auth too.
+	@dashboard_auth {
+		path /auth/login /auth/login/* /auth/signup /auth/cli /auth/forgot-password /auth/reset-password
+	}
+	handle @dashboard_auth {
+		reverse_proxy web:10254 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	# The api: its two agent files, /v1, /v2 and the rest of /auth.
+	@api {
+		path /auth.md /.well-known/oauth-protected-resource /v1/* /v2/* /auth/*
+	}
+	handle @api {
+		reverse_proxy api:10256 {
+			header_up X-Forwarded-For {client_ip}
+			# Token streams and the approvals long-poll flow as they come.
+			flush_interval -1
+		}
+	}
+
+	# The gateway's address form, on its port meant for a TLS-ending proxy.
+	handle_path /gw/* {
+		reverse_proxy gateway:10257 {
+			header_up X-Forwarded-For {client_ip}
+			flush_interval -1
+		}
+	}
+
+	handle {
+		reverse_proxy web:10254 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+}

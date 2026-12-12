@@ -1,0 +1,37 @@
+name: Tracecat
+description: "Self-hosted Tracecat automates security alert triage and incident response with workflows, case management and AI agents."
+version: "1.5.2"
+tags: [soar, security automation, incident response, tines alternative, splunk soar alternative, ai soc, case management]
+links:
+  website: https://www.tracecat.com
+  docs: https://docs.tracecat.com
+  source: https://github.com/TracecatHQ/tracecat
+cloudgate: 0.1.0
+compose: app
+# Tracecat's smallest documented Docker Compose host has 8 cores and 16 GB of memory.
+size: 2xlarge
+inputs:
+  PUBLIC_APP_URL: { value: "{{domains.tracecat-caddy.url}}" }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: Only this address can create the first account, which becomes Tracecat's superadmin.
+      format: email
+  # A Fernet key is 32 random bytes in base64, which is what base64 generates.
+  DB_ENCRYPTION_KEY: { generate: base64 }
+  SERVICE_KEY: { generate: hex }
+  SIGNING_SECRET: { generate: hex }
+  USER_AUTH_SECRET: { generate: hex }
+  POSTGRES_PASSWORD: { generate: password }
+  TEMPORAL_DB_PASSWORD: { generate: password }
+  MINIO_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /sign-up
+    note: "Sign up with the admin email you gave at setup and a password of at least 12 characters; that first account becomes the superadmin."
+# Caddy, as in Tracecat's official setup, sends /api to the API, /mcp to the
+# MCP server, /s3 to MinIO and everything else to the web UI.
+domains:
+  - { service: tracecat-caddy, port: 80 }
+files:
+  - { path: Caddyfile }

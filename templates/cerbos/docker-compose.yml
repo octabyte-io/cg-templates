@@ -1,0 +1,13 @@
+services:
+  cerbos:
+    image: ghcr.io/cerbos/cerbos:0.58.0
+    restart: unless-stopped
+    environment:
+      # The server and the image's built-in healthcheck (/cerbos healthcheck)
+      # both read this file.
+      CERBOS_CONFIG: /config/config.yaml
+    volumes:
+      - ../files/config.yaml:/config/config.yaml:ro
+      # The policies Cerbos decides with. Cerbos watches this folder and
+      # reloads a policy as soon as its file changes.
+      - ../files/policies:/policies:ro

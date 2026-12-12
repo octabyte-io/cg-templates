@@ -1,0 +1,18 @@
+services:
+  cloudbeaver:
+    image: dbeaver/cloudbeaver:26.3.0
+    restart: unless-stopped
+    environment:
+      # Finish the first-run setup on the first start, with this admin
+      # account, instead of leaving the setup wizard open to anyone.
+      CB_SERVER_NAME: CloudBeaver
+      CB_ADMIN_NAME: cbadmin
+      CB_ADMIN_PASSWORD: ${CB_ADMIN_PASSWORD}
+      # Only signed-in users can use the app.
+      CLOUDBEAVER_APP_ANONYMOUS_ACCESS_ENABLED: "false"
+    volumes:
+      # Settings, users, saved connections and scripts (embedded H2 database).
+      - cloudbeaver-workspace:/opt/cloudbeaver/workspace
+
+volumes:
+  cloudbeaver-workspace:
