@@ -1,7 +1,7 @@
 ---
 tagline: A self-hosted workout tracker for your runs, rides and hikes.
 category: home
-alternativeTo: [strava]
+alternativeTo: [strava, garmin-connect]
 ease: easy
 easeNote: Sign in with your email and the password Cloudgate shows, then upload a GPX or FIT file or type in your first workout; activate anyone who signs up in Admin.
 license: AGPL-3.0-only
