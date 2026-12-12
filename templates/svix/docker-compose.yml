@@ -1,0 +1,76 @@
+# From the official server/docker-compose.yml (svix-webhooks, server-v1.105.0),
+# without the optional PgBouncer pool: the server connects to Postgres directly.
+services:
+  svix:
+    image: svix/svix-server:v1.105.0
+    restart: unless-stopped
+    depends_on:
+      svix-db:
+        condition: service_healthy
+      svix-redis:
+        condition: service_healthy
+      svix-token:
+        condition: service_completed_successfully
+    environment:
+      # Wait for Postgres and Redis to answer; the image runs migrations at start.
+      WAIT_FOR: "true"
+      SVIX_JWT_SECRET: ${SVIX_JWT_SECRET}
+      SVIX_MAIN_SECRET: ${SVIX_MAIN_SECRET}
+      SVIX_DB_DSN: postgresql://svix:${POSTGRES_PASSWORD}@svix-db:5432/svix
+      SVIX_REDIS_DSN: redis://svix-redis:6379
+      SVIX_QUEUE_TYPE: redis
+      SVIX_ENVIRONMENT: prod
+      # Postgres allows 100 connections; leave room for others.
+      SVIX_DB_POOL_MAX_SIZE: "50"
+    healthcheck:
+      # The image's own health check command; it calls /api/v1/health/.
+      test: ["CMD-SHELL", "svix-server healthcheck http://localhost:8071"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  # Runs once before each start of the server and prints an API token (a JWT
+  # signed with SVIX_JWT_SECRET) in its log, as "Token (Bearer): ...". Send it
+  # as "Authorization: Bearer <token>". It needs only the secret, not the database.
+  svix-token:
+    image: svix/svix-server:v1.105.0
+    restart: "no"
+    command: [svix-server, jwt, generate]
+    environment:
+      SVIX_JWT_SECRET: ${SVIX_JWT_SECRET}
+      SVIX_MAIN_SECRET: ${SVIX_MAIN_SECRET}
+      SVIX_DB_DSN: postgresql://svix:${POSTGRES_PASSWORD}@svix-db:5432/svix
+      SVIX_REDIS_DSN: redis://svix-redis:6379
+
+  svix-db:
+    image: postgres:17.11-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: svix
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: svix
+    volumes:
+      - svix-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U svix"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  svix-redis:
+    image: redis:7.4.12-alpine
+    restart: unless-stopped
+    # Persistence, as in the official file, so a restart keeps the queue.
+    command: [redis-server, --save, "60", "500", --appendonly, "yes", --appendfsync, everysec]
+    volumes:
+      - svix-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  svix-db-data:
+  svix-redis-data:

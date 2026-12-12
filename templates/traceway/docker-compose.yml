@@ -1,0 +1,26 @@
+services:
+  # The single-container DuckDB image the Traceway docs recommend: SQLite for
+  # accounts and settings, DuckDB for telemetry, everything kept under /data.
+  traceway:
+    image: ghcr.io/tracewayapp/traceway:v2.1.19-duckdb
+    restart: unless-stopped
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      APP_BASE_URL: ${APP_BASE_URL}
+      # DuckDB sizes itself from the host's memory, not the container's; the
+      # docs say to set this to about half the memory the app gets.
+      DUCKDB_MEMORY_LIMIT: 1GB
+      # Cloudgate's proxy reaches the app over the private Docker network, so
+      # trust its X-Forwarded-For for the visitor's real address.
+      TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    volumes:
+      - traceway-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
+
+volumes:
+  traceway-data:

@@ -1,0 +1,39 @@
+# Tiny File Manager 2.6, from the official docker-compose.yml and Dockerfile
+# (github.com/prasathmani/tinyfilemanager). The project publishes no image tag
+# for 2.6: its Docker Hub workflow only makes versioned tags from three-part
+# version numbers, so the newest are 2.5.3 (2023) and the moving "master" tag.
+# The image is pinned by digest to the master build of 2026-07-20 (commit
+# 4149143), which is release 2.6 plus later fixes; it still reports itself
+# as 2.6.
+#
+# Changes from the official file: the image instead of a local build, no
+# ports, a named volume for the files, and two PHP files from files/ (kept
+# there as .txt, the kinds of file a template ships, and mounted as .php):
+#   - config.php replaces the well-known demo accounts with one admin account
+#     whose password Cloudgate generates, and keeps the files outside the web
+#     root;
+#   - router.php serves those files to signed-in users only, so an uploaded
+#     script is never run.
+services:
+  tinyfilemanager:
+    image: tinyfilemanager/tinyfilemanager:master@sha256:76ff564e7e42b5ed6fb2161fb11bbf40a38c9dd88838d467235f6093dd5b74a1
+    restart: unless-stopped
+    command: ["php", "-S", "0.0.0.0:80", "-t", "/var/www/html", "/etc/tinyfilemanager/router.php"]
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      TZ: UTC
+      # Let PHP's built-in server answer a few requests at once (an upload
+      # doesn't block the page).
+      PHP_CLI_SERVER_WORKERS: "4"
+    volumes:
+      - tinyfilemanager-data:/srv/data
+      - ../files/config.php.txt:/var/www/html/config.php:ro
+      - ../files/router.php.txt:/etc/tinyfilemanager/router.php:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  tinyfilemanager-data:

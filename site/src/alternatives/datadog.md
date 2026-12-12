@@ -24,6 +24,9 @@ apps:
   influxdb:
     fit: "Replaces the metrics store behind Datadog's dashboards: Telegraf, InfluxData's collection agent with hundreds of input plugins, sends server, container and app metrics to InfluxDB, which keeps them with retention rules and shows them in its own dashboards, with alerts to Slack, PagerDuty or a webhook, or in Grafana. It covers metrics only, with no application tracing, log search or checks from outside your servers, and building dashboards means writing queries."
     import: no
+  traceway:
+    fit: "Puts much of Datadog in one light app: logs, distributed traces, endpoint performance, metrics and dashboards with PromQL, real-user monitoring with session replay, errors grouped into issues, uptime checks, status pages, alerts and on-call. It runs as one container from 2 GB of memory and keeps telemetry 30 days by default. Your apps send data with OpenTelemetry or Traceway's SDKs, as there is no agent that finds everything for you, Datadog has far more products and ready-made integrations, and Traceway is a young project, at version 2 since September 2026."
+
   hyperdx:
     fit: "HyperDX, now called ClickStack and made by ClickHouse, puts logs, traces, metrics and browser session replays in one app on ClickHouse, with full-text search, live tail, trace waterfalls linked to their logs, a service map, dashboards and alerts. Apps send data over OpenTelemetry, there is no agent catalogue or ready-made integrations like Datadog's, and its makers recommend at least 4 GB of memory and 2 cores."
     import: no
@@ -49,6 +52,8 @@ moving: |
   Nothing needs to move to Netdata either: it finds what to measure on its own, so there are no dashboards or agents to bring over. Open Netdata's address, sign in with the username admin and the password Cloudgate shows, and skip the offer to sign in to Netdata Cloud if you don't want an account. The built-in alerts start at once; to have them sent by email, Slack, Telegram or PagerDuty, set up notifications in Netdata's configuration.
 
   Nightingale has no import from Datadog either. Sign in as root with the password Cloudgate shows, add the metrics store Cloudgate installs with it as a Prometheus data source under Integrations > Data sources, and install Categraf, or any agent that sends Prometheus remote-write data, on each server you watch. Set up your notification channels, then rebuild your most important Datadog monitors as alert rules, starting from the built-in integrations' ready-made rules; Prometheus alert rules can be imported from their YAML files. Run both side by side until the alerts match.
+
+  There is no import from Datadog into Traceway either. Open Traceway's address and register; the first account creates the organization. Create a project, then point each app's OpenTelemetry exporter at Traceway's address with the path /api/otel and the project token, or add Traceway's browser and mobile SDKs for session replay. Rebuild your dashboards, importing any Grafana dashboards you have, and recreate alerts and uptime checks; email alerts need mail server settings, so start with Slack, a webhook or Telegram. Run both side by side, then remove the Datadog agents.
 
   Quickwit has no import from Datadog either. Sign in with the username admin and the password Cloudgate shows, then point the OpenTelemetry Collector, Vector or Fluent Bit at your Quickwit address with the same username and password, in place of the Datadog agent's log collection; logs and traces sent over OpenTelemetry land in indexes Quickwit creates for them. Rebuild your saved log searches in its query editor, and add Quickwit as a data source in Grafana for dashboards and alerts.
 
@@ -96,6 +101,10 @@ faq:
     a: "Not as set up here: this template watches the server it runs on as a whole. Watching more servers means installing Netdata on each one; Netdata Cloud shows them together, free for up to 5 connected servers."
   - q: "Can Nightingale replace Datadog APM and logs?"
     a: "No. Nightingale alerts on metrics and on logs you already store in Elasticsearch, Loki or ClickHouse, but it has no application tracing or hosted log search, and no on-call schedules; it sends alerts on to a tool such as PagerDuty for those."
+  - q: "Can Traceway replace Datadog's error tracking and session replay?"
+    a: "Yes, for most teams. Traceway groups exceptions into issues, records session replays for websites and Flutter, iOS and Android apps, and collects Core Web Vitals, next to logs, traces and metrics. It has no Datadog import and no agent that finds services on its own, so your apps send data over OpenTelemetry."
+  - q: "When should I choose Traceway over SigNoz?"
+    a: "Choose Traceway for Sentry-style error tracking, session replay, uptime checks and status pages alongside traces, logs and metrics in one app that runs from 2 GB of memory. Choose SigNoz for deeper application performance monitoring on a larger server; its makers ask for at least 4 GB."
   - q: "Can Quickwit replace Datadog Log Management?"
     a: "For searching logs and traces, yes. Quickwit indexes logs and traces sent by the OpenTelemetry Collector, Vector, Fluent Bit or Elasticsearch-style uploads, and you search them in its query editor, in Grafana or in Jaeger. It has no metrics, dashboards or alerts of its own, so add Grafana for those."
   - q: "Is there a self-hosted alternative to Datadog's Continuous Profiler?"
@@ -108,6 +117,8 @@ Teams look for a Datadog alternative when the bill grows with every host and pro
 
 HyperDX, now called ClickStack, is built for debugging: it searches logs, traces and metrics together on ClickHouse and links browser session replays to the traces behind them, with no per-host fee, though it needs a server with at least 4 GB of memory.
 
-If what you pay Datadog for is CI Pipeline Visibility rather than infrastructure monitoring, see the [Datadog CI Pipeline Visibility alternatives](/alternatives/datadog-ci-visibility/): Pipedash shows every pipeline from GitHub Actions, GitLab CI, Jenkins and other services in one self-hosted dashboard.
+Traceway puts error tracking, session replay, traces, logs, metrics, uptime checks and status pages in one MIT-licensed app that runs from 2 GB of memory; it is younger than the others and built on OpenTelemetry, like SigNoz.
 
-If you pay for Datadog's Continuous Profiler, see the [Datadog Continuous Profiler alternatives](/alternatives/datadog-continuous-profiler/): Grafana Pyroscope shows where your code spends CPU and memory, with no per-host fee.
+If what you pay Datadog for is CI Pipeline Visibility rather than infrastructure monitoring, see the [Datadog CI Pipeline Visibility alternatives](../datadog-ci-visibility/): Pipedash shows every pipeline from GitHub Actions, GitLab CI, Jenkins and other services in one self-hosted dashboard.
+
+If you pay for Datadog's Continuous Profiler, see the [Datadog Continuous Profiler alternatives](../datadog-continuous-profiler/): Grafana Pyroscope shows where your code spends CPU and memory, with no per-host fee.

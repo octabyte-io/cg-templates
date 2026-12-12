@@ -1,0 +1,119 @@
+# From OneCLI's official docker/docker-compose.yml (v3.2.0), run in its proxy
+# mode: one https address, with the small Caddy proxy below routing paths to
+# the dashboard (web), the API (api) and the gateway, as the self-hosting
+# guide's "Reverse proxy" section describes. The published ports, the .env
+# file and the container names of the official file are left out.
+x-onecli-secrets: &onecli-secrets
+  DATABASE_URL: postgresql://onecli:${POSTGRES_PASSWORD}@postgres:5432/onecli
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+  SECRET_ENCRYPTION_KEY: ${SECRET_ENCRYPTION_KEY}
+  # The public address people open OneCLI at. https means proxy mode.
+  ONECLI_EXTERNAL_URL: ${APP_URL}
+
+services:
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    volumes:
+      - ../files/Caddyfile.txt:/etc/caddy/Caddyfile:ro
+    depends_on:
+      web:
+        condition: service_healthy
+      gateway:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: onecli
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: onecli
+    volumes:
+      # Postgres 18 keeps its data under /var/lib/postgresql/<major>.
+      - onecli-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U onecli -d onecli"]
+      interval: 5s
+      timeout: 3s
+      start_period: 15s
+      retries: 10
+
+  # One-shot: applies the database migrations, then exits.
+  migrations:
+    image: ghcr.io/onecli/onecli-migrations:3.2.0
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://onecli:${POSTGRES_PASSWORD}@postgres:5432/onecli
+
+  # The API. Its image has its own health check (GET /v1/health).
+  api:
+    image: ghcr.io/onecli/onecli-api:3.2.0
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+    environment:
+      <<: *onecli-secrets
+      GATEWAY_INTERNAL_SECRET: ${GATEWAY_INTERNAL_SECRET}
+      CREDENTIAL_PEPPER_SECRET: ${CREDENTIAL_PEPPER_SECRET}
+      # The Caddy proxy on this compose network sets X-Forwarded-For.
+      ONECLI_TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      GATEWAY_INTERNAL_URL: http://gateway:10255
+    volumes:
+      # Read-only view of the gateway's data: the api serves its CA certificate.
+      - onecli-data:/app/data:ro
+
+  # The dashboard. Its image has its own health check (GET /healthz).
+  web:
+    image: ghcr.io/onecli/onecli-web:3.2.0
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      <<: *onecli-secrets
+      GATEWAY_INTERNAL_URL: http://gateway:10255
+      API_INTERNAL_URL: http://api:10256
+
+  # The gateway that adds the stored keys to agents' requests. Port 10257 is
+  # its port for a TLS-ending reverse proxy (the Caddy proxy above).
+  gateway:
+    image: ghcr.io/onecli/onecli-gateway:3.2.0
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      <<: *onecli-secrets
+      GATEWAY_INTERNAL_SECRET: ${GATEWAY_INTERNAL_SECRET}
+      CREDENTIAL_PEPPER_SECRET: ${CREDENTIAL_PEPPER_SECRET}
+      INTERNAL_API_URL: http://api:10256
+      GATEWAY_FORWARDED_PORT: "10257"
+    volumes:
+      - onecli-data:/app/data
+
+volumes:
+  onecli-db-data:
+  onecli-data:
