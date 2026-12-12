@@ -1,0 +1,29 @@
+name: Hatchet
+description: "Self-hosted Hatchet, an open-source Temporal Cloud alternative: background tasks and durable workflows in your code, with retries, schedules and a dashboard."
+version: "0.124.6"
+tags: [temporal cloud alternative, inngest alternative, celery alternative, task queue, durable workflows, background jobs, workflow orchestration]
+links:
+  website: https://hatchet.run
+  docs: https://docs.hatchet.run/self-hosting
+  source: https://github.com/hatchet-dev/hatchet
+cloudgate: "0.3.11"
+compose: app
+# Hatchet Lite (engine, API and dashboard in one container) plus PostgreSQL
+# use about 300 MB when idle.
+size: small
+inputs:
+  APP_URL: { value: "{{domains.hatchet.url}}" }
+  APP_HOST: { value: "{{domains.hatchet.host}}" }
+  DB_PASSWORD: { generate: password }
+  # Hatchet requires an uppercase letter, a lowercase letter and a digit.
+  ADMIN_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: You sign in to the Hatchet dashboard with this email. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      format: email
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+domains:
+  - { service: hatchet, port: 8888 }

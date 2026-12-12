@@ -1,0 +1,54 @@
+# From Hatchet's official "Hatchet Lite" compose file (Postgres as both the
+# database and the message queue), pinned to a release.
+services:
+  hatchet-db:
+    image: postgres:15.15-alpine
+    command: postgres -c 'max_connections=200'
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hatchet
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: hatchet
+    volumes:
+      - hatchet-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d hatchet -U hatchet"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Engine, REST API and dashboard in one container. The dashboard and API
+  # answer on 8888. Workers connect over gRPC on 7077, inside this project's
+  # network only (as hatchet:7077).
+  hatchet:
+    image: ghcr.io/hatchet-dev/hatchet/hatchet-lite:v0.124.6
+    restart: unless-stopped
+    depends_on:
+      hatchet-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://hatchet:${DB_PASSWORD}@hatchet-db:5432/hatchet?sslmode=disable
+      SERVER_URL: ${APP_URL}
+      SERVER_AUTH_COOKIE_DOMAIN: ${APP_HOST}
+      SERVER_GRPC_BIND_ADDRESS: "0.0.0.0"
+      SERVER_GRPC_PORT: "7077"
+      SERVER_GRPC_INSECURE: "t"
+      SERVER_GRPC_BROADCAST_ADDRESS: hatchet:7077
+      SERVER_INTERNAL_CLIENT_INTERNAL_GRPC_BROADCAST_ADDRESS: localhost:7077
+      # The first start creates this admin account and a default tenant.
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      # Encryption keys and config generated on the first start.
+      - hatchet-config:/config
+    healthcheck:
+      # curl is in the Alpine-based image.
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:8888/api/ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
+
+volumes:
+  hatchet-db-data:
+  hatchet-config:

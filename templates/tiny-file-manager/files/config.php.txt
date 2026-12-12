@@ -1,0 +1,30 @@
+<?php
+// Tiny File Manager settings for Cloudgate. Tiny File Manager reads this file
+// (config.php next to its index.php) after its built-in defaults, so anything
+// set here wins. Sample with every option:
+// https://tinyfilemanager.github.io/config-sample.txt
+
+// Replace the well-known demo accounts (admin/admin@123 and user/12345) with
+// one admin account whose password Cloudgate generates (ADMIN_PASSWORD). The
+// hash is made in memory on each request; the password is never written to
+// disk. If the variable is missing, nobody can sign in (an empty user list
+// would turn sign-in off, so it is never left empty).
+$tfm_admin_password = (string) getenv('ADMIN_PASSWORD');
+$auth_users = array(
+    'admin' => $tfm_admin_password !== ''
+        ? password_hash($tfm_admin_password, PASSWORD_BCRYPT, array('cost' => 4))
+        : '!',
+);
+unset($tfm_admin_password);
+$readonly_users = array();
+
+// The files live in the data volume, outside the web root, so the web server
+// never runs an uploaded script. router.php serves them at /data/... to
+// signed-in users only, which keeps previews and "direct link" working.
+$root_path = '/srv/data';
+$root_url = 'data';
+
+$default_timezone = getenv('TZ') ?: 'Etc/UTC';
+
+// Keep document previews on this server instead of sending files to Google.
+$online_viewer = false;
