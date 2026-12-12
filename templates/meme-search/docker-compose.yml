@@ -1,0 +1,91 @@
+# From the official docker-compose.yml at tag v2.3.2 of meme-search/meme-search.
+# Service names are kept: the app calls http://image_to_text_generator:8000 and
+# the generator calls back to the web service.
+services:
+  # One-shot: makes the drag-and-drop upload folder and the model caches
+  # writable by the app, which runs as uid 1000.
+  meme_search_uploads_setup:
+    image: alpine:3.20
+    restart: "no"
+    command: >
+      sh -c "mkdir -p /memes/direct-uploads &&
+      chown -R 1000:1000 /memes/direct-uploads /cache-web /cache-jobs &&
+      chmod -R u+rwX /memes/direct-uploads"
+    volumes:
+      - meme-search-memes:/memes
+      - meme-search-web-cache:/cache-web
+      - meme-search-jobs-cache:/cache-jobs
+
+  meme-search:
+    image: ghcr.io/neonwatty/meme_search:v2.3.2
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: "postgres://postgres:${DB_PASSWORD}@meme-search-db:5432/meme_search"
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      IMAGE_DESCRIPTION_PROVIDER: local
+      MEME_SEARCH_ALLOWED_HOSTS: ${MEME_SEARCH_ALLOWED_HOSTS}
+    depends_on:
+      meme_search_uploads_setup:
+        condition: service_completed_successfully
+      meme-search-db:
+        condition: service_healthy
+    volumes:
+      - meme-search-memes:/rails/public/memes
+      # The search embedding model (all-MiniLM-L6-v2), downloaded on first start.
+      - meme-search-web-cache:/home/rails/.cache
+
+  meme_search_jobs:
+    image: ghcr.io/neonwatty/meme_search:v2.3.2
+    restart: unless-stopped
+    command: ./bin/jobs
+    environment:
+      DATABASE_URL: "postgres://postgres:${DB_PASSWORD}@meme-search-db:5432/meme_search"
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      IMAGE_DESCRIPTION_PROVIDER: local
+    depends_on:
+      meme_search_uploads_setup:
+        condition: service_completed_successfully
+      meme-search-db:
+        condition: service_healthy
+    volumes:
+      - meme-search-memes:/rails/public/memes
+      - meme-search-jobs-cache:/home/rails/.cache
+
+  # Writes the descriptions with a local image-to-text model (Florence-2-base by
+  # default), on the CPU. The model is downloaded on the first generation.
+  image_to_text_generator:
+    image: ghcr.io/neonwatty/image_to_text_generator:v2.3.2
+    restart: unless-stopped
+    environment:
+      APP_PORT: "3000"
+      GEN_URL: "http://meme-search:3000"
+    depends_on:
+      meme_search_uploads_setup:
+        condition: service_completed_successfully
+    volumes:
+      - meme-search-memes:/app/public/memes
+      - meme-search-generator-db:/app/db
+      - meme-search-models:/root/.cache/huggingface
+
+  meme-search-db:
+    image: pgvector/pgvector:0.8.1-pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: meme_search
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - meme-search-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  meme-search-memes:
+  meme-search-web-cache:
+  meme-search-jobs-cache:
+  meme-search-generator-db:
+  meme-search-models:
+  meme-search-db-data:

@@ -1,0 +1,33 @@
+name: Fusio
+description: "Fusio is self-hosted, open-source API management: turn your databases and services into a REST API with a developer portal, API keys and rate limits."
+version: "7.2.1"
+tags: [api management, apigee alternative, kong alternative, api gateway, developer portal, database to rest api, open source api platform]
+links:
+  website: https://www.fusio-project.org
+  docs: https://docs.fusio-project.org
+  source: https://github.com/apioo/fusio
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  APP_URL: { value: "{{domains.fusio.url}}" }
+  FUSIO_PROJECT_KEY: { generate: hex }
+  DB_PASSWORD: { generate: password }
+  ADMIN_USER:
+    ask:
+      label: Admin username
+      description: The name you sign in with to Fusio's backend. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      default: admin
+      pattern: "[a-zA-Z0-9_-]{3,32}"
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The admin account's email address, also the sender of the emails Fusio sends.
+      format: email
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: ADMIN_USER
+  password: ADMIN_PASSWORD
+  path: /apps/fusio/
+domains:
+  - { service: fusio, port: 80 }

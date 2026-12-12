@@ -1,0 +1,22 @@
+name: HomeGallery
+description: "HomeGallery is a self-hosted photo and video gallery for your own archive, with search by similar images, faces, objects, tags and places on a map."
+version: "1.22.0"
+tags: [self-hosted photo gallery, google photos alternative, photo archive viewer, similar image search, face search, video gallery, nas photo gallery]
+links:
+  website: https://home-gallery.org
+  docs: https://home-gallery.org/docs/
+  source: https://github.com/xemle/home-gallery
+cloudgate: "0.3.11"
+compose: app
+# The gallery and the AI API server together; the first import of a large
+# photo folder uses the most memory.
+size: medium
+inputs:
+  # The password of the user "admin" (HTTP basic authentication), written to
+  # /data/config/gallery.config.yml on the first start.
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: gallery, port: 3000 }

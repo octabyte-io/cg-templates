@@ -1,0 +1,21 @@
+name: Meme Search
+description: "Self-hosted meme search engine: local AI describes every meme and screenshot in your folders, so you can find any of them by its words or what it shows."
+version: "2.3.2"
+tags: [meme search, self-hosted meme search, meme search engine, meme organizer, ai image search, search images by text]
+links:
+  website: https://meme-search.neonwatty.com
+  docs: https://github.com/meme-search/meme-search#readme
+  source: https://github.com/meme-search/meme-search
+cloudgate: 0.1.0
+compose: app
+size: xlarge
+signIn:
+  firstVisit:
+    path: /
+    note: "There is no sign-in: Meme Search has no user accounts, so anyone who has the address can use it."
+inputs:
+  SECRET_KEY_BASE: { generate: hex }
+  DB_PASSWORD: { generate: password }
+  MEME_SEARCH_ALLOWED_HOSTS: { value: "{{domains.meme-search.host}},meme-search" }
+domains:
+  - { service: meme-search, port: 3000 }

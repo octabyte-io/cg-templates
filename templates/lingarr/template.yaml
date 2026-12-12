@@ -1,0 +1,16 @@
+name: Lingarr
+description: "Lingarr is a self-hosted subtitle translator that translates your Radarr and Sonarr subtitles with LibreTranslate, DeepL or an AI model."
+version: "1.5.0"
+tags: [lingarr, subtitle translator, translate subtitles, ai subtitle translation, radarr subtitles, sonarr subtitles, libretranslate subtitles]
+links:
+  website: https://lingarr.com
+  docs: https://lingarr.com/getting-started/installation.html
+  source: https://github.com/lingarr-translate/lingarr
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  DB_PASSWORD: { generate: password }
+  DB_ROOT_PASSWORD: { generate: password }
+domains:
+  - { service: lingarr, port: 9876 }
