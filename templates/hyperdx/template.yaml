@@ -1,0 +1,31 @@
+name: HyperDX
+description: "Self-hosted HyperDX, now ClickStack: search logs, traces, metrics and session replays in one open-source app, with dashboards and alerts."
+version: "2.48.0"
+tags: [datadog alternative, clickstack, observability, session replay, opentelemetry, log management, distributed tracing]
+links:
+  website: https://clickhouse.com/clickstack
+  docs: https://clickhouse.com/docs/clickstack/overview
+  source: https://github.com/ClickHouse/ClickStack
+cloudgate: "0.3.11"
+compose: app
+# ClickHouse, MongoDB, the collector and the app together; the makers recommend
+# at least 4 GB of memory and 2 cores.
+size: large
+inputs:
+  # The web app's own address (links in alerts, sign-in redirects).
+  HYPERDX_URL: { value: "{{domains.hyperdx.url}}" }
+  EXPRESS_SESSION_SECRET: { generate: hex }
+  TOKEN_ENCRYPTION_KEY: { generate: hex }
+  # A key the collector accepts for OTLP data, besides each team's own key.
+  INGESTION_API_KEY: { generate: hex }
+  CLICKHOUSE_PASSWORD: { generate: password }
+signIn:
+  firstVisit:
+    path: /register
+    note: "Create the first account; there is no default login."
+domains:
+  - { service: hyperdx, port: 8080 }
+  - { service: hyperdx-collector, port: 4318 }
+files:
+  - { path: clickhouse/config.xml }
+  - { path: clickhouse/users.xml }
