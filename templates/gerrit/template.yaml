@@ -1,0 +1,56 @@
+name: Gerrit Code Review
+description: "Self-hosted Gerrit Code Review: comment on every Git change line by line, vote on it, and merge it only once your review rules are met."
+version: "3.15.0"
+tags: [code review, self-hosted code review, gerrit code review, github pull requests alternative, git code review, open source code review tool]
+links:
+  website: https://www.gerritcodereview.com
+  docs: https://gerrit-review.googlesource.com/Documentation/
+  source: https://github.com/GerritCodeReview/gerrit
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  GERRIT_URL: { value: "{{domains.gerrit.url}}" }
+  LLDAP_URL: { value: "{{domains.gerrit-ldap.url}}" }
+  LLDAP_JWT_SECRET: { generate: hex }
+  LLDAP_KEY_SEED: { generate: hex }
+  # The password of the account "admin", in Gerrit and on the user directory page.
+  ADMIN_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The email address of the administrator account (username admin). Gerrit uses it as the admin's address on changes and notifications.
+      format: email
+  SMTP_HOST:
+    ask:
+      label: Email server (SMTP host)
+      description: Optional. Gerrit emails reviewers about new changes, comments and votes. Without an email server no emails are sent. You can add it later on the app's variables page.
+      required: false
+  SMTP_PORT:
+    ask:
+      label: Email server port
+      description: Usually 587.
+      default: "587"
+      required: false
+  SMTP_USER:
+    ask:
+      label: Email server username
+      required: false
+  SMTP_PASSWORD:
+    ask:
+      label: Email server password
+      required: false
+  SMTP_FROM:
+    ask:
+      label: Sender address
+      description: Optional. The address Gerrit's emails come from, for example gerrit@yourcompany.com. Left empty, Gerrit uses the name of the person who acted.
+      format: email
+      required: false
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: gerrit, port: 8080 }
+  - { service: gerrit-ldap, port: 17170 }
+files:
+  - { path: gerrit-start.sh.txt }

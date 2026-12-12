@@ -1,0 +1,19 @@
+name: Workout Tracker
+description: "Workout Tracker is a self-hosted workout tracker: upload GPX, TCX or FIT files from your watch and see routes on a map, records, stats and a heatmap."
+version: "2.12.1"
+tags: [self-hosted workout tracker, strava alternative, garmin connect alternative, running log, gpx viewer, fitness tracker, cycling tracker]
+links:
+  website: https://github.com/jovandeginste/workout-tracker
+  docs: https://github.com/jovandeginste/workout-tracker#readme
+  source: https://github.com/jovandeginste/workout-tracker
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+signIn:
+  firstVisit:
+    path: /
+    note: "Sign in as admin with the password admin, then change the password in your profile straight away."
+inputs:
+  JWT_ENCRYPTION_KEY: { generate: hex }
+domains:
+  - { service: workout-tracker, port: 8080 }

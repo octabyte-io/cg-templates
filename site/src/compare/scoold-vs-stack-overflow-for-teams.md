@@ -79,7 +79,7 @@ As of November 2026, Stack Overflow for Teams, now sold as Stack Internal, has t
 
 A search, lookup or answer uses 1 credit, and unused credits don't roll over.
 
-Scoold's free edition has no licence fee and no per-user price; you pay for a server, about 2 GB of memory because Scoold runs with its Para backend. Scoold Pro is a one-time licence, listed on scoold.com at €499, and Erudika also sells Scoold Cloud for those who don't want to host it.
+Scoold's free edition has no licence fee and no per-user price; you pay for a server, about 2 GB of memory because Scoold runs with its [Para](/templates/para/) backend. Scoold Pro is a one-time licence, listed on scoold.com at €499, and Erudika also sells Scoold Cloud for those who don't want to host it.
 
 ### Bringing your questions across
 
