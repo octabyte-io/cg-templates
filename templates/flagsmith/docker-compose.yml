@@ -1,0 +1,75 @@
+# Based on Flagsmith's official docker-compose.yml (repo root, tag v2.299.0) and its Docker hosting
+# guide: the combined dashboard and API, the task processor, a one-off migration step and
+# PostgreSQL. Changed for production: pinned images, a generated database password and secret
+# keys, the public address, no published ports and no Prometheus metrics endpoint.
+
+x-flagsmith-env: &flagsmith-env
+  DATABASE_URL: postgresql://flagsmith:${DB_PASSWORD}@flagsmith-db:5432/flagsmith
+  # Store API and flag analytics data in PostgreSQL.
+  USE_POSTGRES_FOR_ANALYTICS: "true"
+  ENVIRONMENT: production
+  DJANGO_ALLOWED_HOSTS: ${APP_HOST},localhost,127.0.0.1
+  DJANGO_CSRF_TRUSTED_ORIGINS: ${APP_URL}
+  # The public address, used in invitation and password-reset emails.
+  FLAGSMITH_DOMAIN: ${APP_HOST}
+  FLAGSMITH_FRONTEND_URL: ${APP_URL}
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+  WAREHOUSE_CREDENTIALS_SECRET: ${WAREHOUSE_CREDENTIALS_SECRET}
+  # Background jobs run in the flagsmith-task-processor service below.
+  TASK_RUN_METHOD: TASK_PROCESSOR
+  # Lets you try experimentation by storing SDK events in PostgreSQL.
+  EXPERIMENTATION_ENABLED: "true"
+
+services:
+  flagsmith:
+    image: flagsmith/flagsmith:2.299.0
+    restart: unless-stopped
+    command: [serve]
+    environment:
+      <<: *flagsmith-env
+    depends_on:
+      flagsmith-migrate:
+        condition: service_completed_successfully
+
+  # Runs once at each start: creates the database tables on the first start and applies
+  # upgrades after an image update.
+  flagsmith-migrate:
+    image: flagsmith/flagsmith:2.299.0
+    restart: "no"
+    command: [migrate]
+    environment:
+      <<: *flagsmith-env
+    healthcheck:
+      disable: true
+    depends_on:
+      flagsmith-db:
+        condition: service_healthy
+
+  # Runs background jobs such as flag change webhooks, audit logs and scheduled changes.
+  flagsmith-task-processor:
+    image: flagsmith/flagsmith:2.299.0
+    restart: unless-stopped
+    command: [run-task-processor]
+    environment:
+      <<: *flagsmith-env
+    depends_on:
+      flagsmith-migrate:
+        condition: service_completed_successfully
+
+  flagsmith-db:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: flagsmith
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: flagsmith
+    volumes:
+      - flagsmith-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d flagsmith -U flagsmith"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  flagsmith-db-data:

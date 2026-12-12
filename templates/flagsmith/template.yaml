@@ -1,0 +1,25 @@
+name: Flagsmith
+description: "Self-hosted Flagsmith is open-source feature flag and remote config software: switch features on, roll them out to chosen users and run A/B tests."
+version: "2.299.0"
+tags: [feature flags, self-hosted feature flags, launchdarkly alternative, remote config, feature toggles, a/b testing, open source feature flags]
+links:
+  website: https://www.flagsmith.com
+  docs: https://docs.flagsmith.com/deployment-self-hosting/hosting-guides/docker
+  source: https://github.com/Flagsmith/flagsmith
+cloudgate: "0.3.11"
+compose: app
+# Two Python (Django) processes, the web app and the task processor, plus PostgreSQL.
+size: medium
+inputs:
+  APP_URL: { value: "{{domains.flagsmith.url}}" }
+  APP_HOST: { value: "{{domains.flagsmith.host}}" }
+  DB_PASSWORD: { generate: password }
+  DJANGO_SECRET_KEY: { generate: hex }
+  WAREHOUSE_CREDENTIALS_SECRET: { generate: hex }
+signIn:
+  firstVisit:
+    path: /
+    note: "Select Get Started on the Welcome to Flagsmith screen to create the admin account and your first organisation; the first person to open Flagsmith makes it."
+domains:
+  # The web dashboard and the REST API your apps' SDKs call (at /api/v1/).
+  - { service: flagsmith, port: 8000 }

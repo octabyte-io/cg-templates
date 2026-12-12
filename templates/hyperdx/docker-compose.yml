@@ -1,0 +1,95 @@
+# HyperDX (now published as ClickStack, "formerly HyperDX") from its official
+# docker-compose.yml at tag @hyperdx/app@2.48.0, with the images pinned, the
+# services renamed and ports removed. Changes from that file:
+# - ClickHouse's default user gets a generated password (upstream leaves it
+#   empty and adds two users with fixed passwords); the app's built-in
+#   connection and the collector use it.
+# - Healthchecks on ClickHouse and MongoDB, so the app and the collector start
+#   once their databases answer.
+# - The collector's OTLP receiver honours a generated ingestion key from the
+#   first start (ENABLE_INGESTION_API_KEY), so its web address answers before
+#   the first account exists.
+services:
+  # The web app (port 8080), its API and the alert checker in one container.
+  hyperdx:
+    image: clickhouse/clickstack:2.48.0
+    restart: unless-stopped
+    depends_on:
+      hyperdx-clickhouse:
+        condition: service_healthy
+      hyperdx-mongo:
+        condition: service_healthy
+    environment:
+      FRONTEND_URL: ${HYPERDX_URL}
+      HYPERDX_API_PORT: 8000
+      HYPERDX_APP_PORT: 8080
+      HYPERDX_LOG_LEVEL: info
+      HYPERDX_OPAMP_PORT: 4320
+      MONGO_URI: mongodb://hyperdx-mongo:27017/hyperdx
+      SERVER_URL: http://127.0.0.1:8000
+      OPAMP_PORT: 4320
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://hyperdx-collector:4318
+      OTEL_SERVICE_NAME: hdx-oss-app
+      # Session cookies, and encryption of stored Slack and OAuth tokens.
+      EXPRESS_SESSION_SECRET: ${EXPRESS_SESSION_SECRET}
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY}
+      # A key the collector accepts for OTLP data alongside each team's own key.
+      ENABLE_INGESTION_API_KEY: "true"
+      INGESTION_API_KEY: ${INGESTION_API_KEY}
+      # The ClickHouse connection and the Logs, Traces, Metrics and Sessions
+      # sources the app starts with (upstream's defaults).
+      DEFAULT_CONNECTIONS: '[{"name":"Local ClickHouse","host":"http://hyperdx-clickhouse:8123","username":"default","password":"${CLICKHOUSE_PASSWORD}"}]'
+      DEFAULT_SOURCES: '[{"from":{"databaseName":"default","tableName":"otel_logs"},"kind":"log","timestampValueExpression":"Timestamp","name":"Logs","displayedTimestampValueExpression":"Timestamp","implicitColumnExpression":"Body","serviceNameExpression":"ServiceName","bodyExpression":"Body","eventAttributesExpression":"LogAttributes","resourceAttributesExpression":"ResourceAttributes","defaultTableSelectExpression":"Timestamp,ServiceName,SeverityText,Body","severityTextExpression":"SeverityText","severityNumberExpression":"SeverityNumber","eventNameExpression":"EventName","traceIdExpression":"TraceId","spanIdExpression":"SpanId","metadataMaterializedViews":{"kvRollupTable":"otel_logs_kv_rollup_15m","granularity":"15 minute"},"connection":"Local ClickHouse","traceSourceId":"Traces","metricSourceId":"Metrics"},{"from":{"databaseName":"default","tableName":"otel_traces"},"kind":"trace","timestampValueExpression":"Timestamp","name":"Traces","displayedTimestampValueExpression":"Timestamp","implicitColumnExpression":"SpanName","serviceNameExpression":"ServiceName","eventAttributesExpression":"SpanAttributes","resourceAttributesExpression":"ResourceAttributes","defaultTableSelectExpression":"Timestamp,ServiceName,StatusCode,round(Duration/1e6),SpanName","traceIdExpression":"TraceId","spanIdExpression":"SpanId","durationExpression":"Duration","durationPrecision":9,"parentSpanIdExpression":"ParentSpanId","spanNameExpression":"SpanName","spanKindExpression":"SpanKind","statusCodeExpression":"StatusCode","statusMessageExpression":"StatusMessage","spanEventsValueExpression":"Events","spanLinksValueExpression":"Links","metadataMaterializedViews":{"kvRollupTable":"otel_traces_kv_rollup_15m","granularity":"15 minute"},"connection":"Local ClickHouse","logSourceId":"Logs","sessionSourceId":"Sessions","metricSourceId":"Metrics"},{"from":{"databaseName":"default","tableName":""},"kind":"metric","timestampValueExpression":"TimeUnix","name":"Metrics","resourceAttributesExpression":"ResourceAttributes","metricTables":{"gauge":"otel_metrics_gauge","histogram":"otel_metrics_histogram","sum":"otel_metrics_sum","summary":"otel_metrics_summary","exponential histogram":"otel_metrics_exponential_histogram"},"connection":"Local ClickHouse","logSourceId":"Logs"},{"from":{"databaseName":"default","tableName":"hyperdx_sessions"},"kind":"session","timestampValueExpression":"TimestampTime","name":"Sessions","resourceAttributesExpression":"ResourceAttributes","connection":"Local ClickHouse","traceSourceId":"Traces"}]'
+
+  # The OpenTelemetry collector: receives logs, traces and metrics (OTLP) and
+  # writes them to ClickHouse. It takes its pipeline from the app over OpAMP.
+  # Its OTLP/HTTP port (4318) gets its own web address.
+  hyperdx-collector:
+    image: clickhouse/clickstack-otel-collector:2.48.0
+    restart: unless-stopped
+    depends_on:
+      hyperdx-clickhouse:
+        condition: service_healthy
+    environment:
+      CLICKHOUSE_ENDPOINT: tcp://hyperdx-clickhouse:9000?dial_timeout=10s
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      HYPERDX_OTEL_EXPORTER_CLICKHOUSE_DATABASE: default
+      HYPERDX_LOG_LEVEL: info
+      OPAMP_SERVER_URL: http://hyperdx:4320
+      HYPERDX_OTEL_EXPORTER_CREATE_LEGACY_SCHEMA: "true"
+
+  # The telemetry store: every log, trace, metric and session replay.
+  hyperdx-clickhouse:
+    image: clickhouse/clickhouse-server:26.10.3.7-alpine
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: 1
+      HYPERDX_CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    volumes:
+      - hyperdx-clickhouse-data:/var/lib/clickhouse
+      - ../files/clickhouse/config.xml:/etc/clickhouse-server/config.xml:ro
+      - ../files/clickhouse/users.xml:/etc/clickhouse-server/users.xml:ro
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # Users, teams, saved searches, dashboards and alerts.
+  hyperdx-mongo:
+    image: mongo:5.0.32-focal
+    restart: unless-stopped
+    volumes:
+      - hyperdx-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongo", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  hyperdx-clickhouse-data:
+  hyperdx-mongo-data:

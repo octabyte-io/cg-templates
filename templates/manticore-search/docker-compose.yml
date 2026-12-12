@@ -1,0 +1,54 @@
+# From Manticore's Docker install (https://github.com/manticoresoftware/docker#docker-compose)
+# and its authentication guide
+# (https://manual.manticoresearch.com/Security/Authentication_and_authorization).
+# Manticore has no web interface of its own: port 9308 serves the HTTP API
+# (JSON search, /sql, Elasticsearch-compatible endpoints). The MySQL-protocol
+# port 9306 stays inside the server.
+#
+# Authentication is off in Manticore by default, which would leave the API open
+# to anyone on the internet, so it is turned on (searchd_auth) and the first
+# administrator is created on the first start. The image has no setting for
+# that, so the entrypoint below starts Manticore as usual, waits for it, runs
+# `searchd --auth-non-interactive` once (only while auth.json holds no users),
+# and then stays with the daemon.
+services:
+  manticore:
+    image: manticoresearch/manticore:32.1.3
+    restart: unless-stopped
+    environment:
+      # Any searchd_* variable becomes a setting in the searchd section.
+      searchd_auth: "1"
+      MANTICORE_ADMIN_USER: ${MANTICORE_ADMIN_USER}
+      MANTICORE_ADMIN_PASSWORD: ${MANTICORE_ADMIN_PASSWORD}
+    entrypoint:
+      - bash
+      - -c
+      - |
+        docker-entrypoint.sh searchd -c /etc/manticoresearch/manticore.conf.sh --nodetach &
+        pid=$$!
+        trap 'kill -TERM $$pid' TERM INT
+        for i in $$(seq 1 120); do
+          (exec 3<>/dev/tcp/127.0.0.1/9308) 2>/dev/null && break
+          sleep 1
+        done
+        if ! grep -q '"username"' /var/lib/manticore/auth.json 2>/dev/null; then
+          printf '%s\n%s\n%s\n' "$$MANTICORE_ADMIN_USER" "$$MANTICORE_ADMIN_PASSWORD" "$$MANTICORE_ADMIN_PASSWORD" \
+            | gosu manticore searchd -c /etc/manticoresearch/manticore.conf.sh --auth-non-interactive
+        fi
+        wait $$pid
+    # Manticore's Docker guide suggests raising ulimits (nofile 65535, and
+    # memlock for its IPC_LOCK mode). They are left out: Docker's default
+    # open-files limit is usually higher already, and some hosts refuse to
+    # raise a limit past their own, so the container would not start.
+    volumes:
+      - manticore-data:/var/lib/manticore
+    # The image has wget. Healthy once the administrator exists and can query.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null --auth-no-challenge --user \"$$MANTICORE_ADMIN_USER\" --password \"$$MANTICORE_ADMIN_PASSWORD\" --post-data 'query=SELECT 1' 'http://127.0.0.1:9308/sql?mode=raw'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  manticore-data:

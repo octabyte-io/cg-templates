@@ -1,0 +1,17 @@
+name: Databasus
+description: "Databasus is a self-hosted backup tool that schedules encrypted PostgreSQL, MySQL, MariaDB and MongoDB backups to S3 or your own disk, with failure alerts."
+version: "3.79.0"
+tags: [postgresql backup, self-hosted database backup, simplebackups alternative, postgresus, mysql backup, mongodb backup, database backup to s3]
+links:
+  website: https://databasus.com
+  docs: https://databasus.com/installation
+  source: https://github.com/databasus/databasus
+cloudgate: "0.3.11"
+compose: app
+size: small
+signIn:
+  firstVisit:
+    path: /
+    note: "Sign up to create the first account; the first person to sign up administers Databasus."
+domains:
+  - { service: databasus, port: 4005 }

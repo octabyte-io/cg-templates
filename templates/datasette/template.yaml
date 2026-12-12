@@ -1,0 +1,15 @@
+name: Datasette
+description: "Self-hosted Datasette turns SQLite databases into a website and JSON API where anyone can browse, filter, search and query your data with SQL."
+version: "0.65.7"
+tags: [socrata alternative, publish data online, sqlite browser, open data, data explorer, sql query tool, json api]
+links:
+  website: https://datasette.io
+  docs: https://docs.datasette.io/en/stable/
+  source: https://github.com/simonw/datasette
+cloudgate: "0.3.11"
+compose: app
+size: xsmall
+# Datasette has no user accounts: every database in its folder is public and
+# read-only to anyone with the address, which is what it is made for.
+domains:
+  - { service: datasette, port: 8001 }
