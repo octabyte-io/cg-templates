@@ -40,13 +40,13 @@ faq:
   - q: Is EspoCRM a good alternative to Salesforce or HubSpot?
     a: Yes, for the everyday CRM work of a small business, such as contacts, companies, a sales pipeline, email, support cases, campaigns and a customer portal, with no per-user price. Reports and workflows cost extra, and EspoCRM has far fewer integrations and marketing tools than Salesforce or HubSpot.
   - q: Should I choose EspoCRM or Twenty?
-    a: Choose EspoCRM if you also handle support cases, want a customer portal, a knowledge base or email campaigns, since those are in its free core. Choose Twenty if you mainly track sales and want workflows and dashboards included at no cost; Twenty is newer and more sales-focused.
+    a: Choose EspoCRM if you also handle support cases, want a customer portal, a knowledge base or email campaigns, since those are in its free core. Choose [Twenty](/templates/twenty/) if you mainly track sales and want workflows and dashboards included at no cost; Twenty is newer and more sales-focused.
   - q: How do I sign in to EspoCRM the first time?
     a: EspoCRM installs itself on the first start. Sign in with the username admin and the password Cloudgate created, which is shown in Cloudgate, then change it in your profile if you like and add your team.
   - q: Can I import my contacts from another CRM into EspoCRM?
     a: Yes, by CSV file. Export your contacts, companies or deals from Salesforce, HubSpot, Pipedrive or Zoho CRM as CSV and bring them in with EspoCRM's import tool; there is no direct connector that copies them across.
   - q: Is there an EspoCRM phone app?
-    a: No official phone app was found. EspoCRM's web app adapts to small screens, so you use it in your phone's browser.
+    a: No, EspoCRM has no official phone app. Its web app adapts to small screens, so you use it in your phone's browser; a few apps made by other companies connect to it through its API.
   - q: What server size do I need for EspoCRM?
     a: A medium server with 2 GB of memory runs EspoCRM, its database and the background services for reminders, email fetching and live updates. Cloudgate sets them all up together.
 screenshots:

@@ -6,7 +6,7 @@ apps:
 moving: |
   Castopod imports an existing podcast from its RSS feed. After you create the super admin, choose to import a podcast and paste your Buzzsprout feed address; Castopod brings in your episodes and their details. Then set up a redirect from your old Buzzsprout feed to the new Castopod feed; the redirect is made at Buzzsprout, so check its help pages for how. Apple Podcasts, Spotify and other apps follow a feed redirect and keep your subscribers. Keep the Buzzsprout podcast until the apps have picked up the new feed.
 faq:
-  - q: "Will my podcast stay on Apple Podcasts and Spotify?"
+  - q: "Will my podcast stay on Apple Podcasts and Spotify if I leave Buzzsprout?"
     a: "Yes, if you redirect your old feed to Castopod's feed: podcast apps follow the redirect and keep your subscribers. For a brand-new show, you submit its feed to each directory once."
   - q: "Does Castopod use a lot of bandwidth?"
     a: "It can. Every download comes from your server, so a popular show uses a lot of traffic; hosted platforms such as Buzzsprout include that in their plans."

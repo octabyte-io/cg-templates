@@ -44,7 +44,7 @@ faq:
   - q: How do I sign in to Wiki.js the first time?
     a: Sign in to Wiki.js with the admin email you entered when installing and the password Cloudgate created, which is shown on the app's variables page. There is no default password. Then, in Administration, set the Site Hostname under General so the wiki can send emails, and turn on "Trust X-Forwarded-* Proxy Headers" under Security.
   - q: How is Wiki.js different from BookStack, Outline and Docmost?
-    a: Wiki.js syncs pages both ways with Git, and adds approvals of edits and several wikis in one install. BookStack is simpler, with books and chapters and no live co-editing. Outline and Docmost import Notion exports, which Wiki.js cannot.
+    a: Wiki.js syncs pages both ways with Git, and adds approvals of edits and several wikis in one install. [BookStack](/templates/bookstack/) is simpler, with books and chapters and no live co-editing. Outline and Docmost import Notion exports, which Wiki.js cannot.
   - q: Can I import my Confluence or Notion pages into Wiki.js?
     a: No, Wiki.js has no importer for Confluence, Notion or GitBook. It imports backups from Wiki.js 2 and HedgeDoc notes, so plan to copy other pages across by hand or as Markdown files.
   - q: What server size do I need for Wiki.js?

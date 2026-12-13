@@ -6,7 +6,7 @@ apps:
 moving: |
   There is nothing to import from Citrix. List the desktops and servers your staff reach today, and check that each one accepts RDP (Windows Pro or Server), VNC or SSH from the Guacamole server, over a VPN or the same private network. Add them under Settings, Connections, or import many at once from a CSV, JSON or YAML file, then create users and groups and give each group its connections. Two-factor sign-in is an extension this template does not turn on, so give every account a strong password. Keep Citrix running for any published apps or virtual desktops until you have replaced them another way.
 faq:
-  - q: "Do users need to install anything?"
+  - q: "Do users need to install anything to use Guacamole?"
     a: "No. Guacamole runs in any modern web browser, including on phones and tablets, with no plugin or client app."
   - q: "Can Guacamole replace Citrix virtual apps and desktops?"
     a: "No. Guacamole connects people to machines that already exist; it does not publish single apps or create and manage virtual desktops. It suits teams that mainly use Citrix to reach office PCs and servers from a browser."

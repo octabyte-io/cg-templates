@@ -65,6 +65,6 @@ Kener is a self-hosted status page that checks your websites and services and sh
 
 An online course platform, for example, could watch its website, video player, sign-in and payments. When checkout fails, the team posts an incident, adds updates as they fix it, and subscribers get each update by email. Before a weekend upgrade, it schedules a maintenance notice so students know in advance.
 
-Kener sends alerts by email, webhook, Slack and Discord, and offers status badges, embeddable widgets and an RSS feed. Email to subscribers needs an email service, SMTP or Resend, set up first. Kener is a status page first; if you mainly want alerts in many apps, Uptime Kuma has more channels. Checks run from your one server, so host Kener apart from what it watches.
+Kener sends alerts by email, webhook, Slack and Discord, and offers status badges, embeddable widgets and an RSS feed. Email to subscribers needs an email service, SMTP or Resend, set up first. Kener is a status page first; if you mainly want alerts in many apps, [Uptime Kuma](/templates/uptime-kuma/) has more channels. Checks run from your one server, so host Kener apart from what it watches.
 
 Cloudgate installs Kener on a server Cloudgate provides or one you connect and gives it a secure web address. Open the address followed by /account/signin right away to create the admin account, then delete the two demo monitors and add your own.

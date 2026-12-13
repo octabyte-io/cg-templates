@@ -37,7 +37,7 @@ faq:
   - q: Is Firefly III free?
     a: Yes. Firefly III is free, open-source software under the AGPL-3.0 licence, with no paid edition and no locked features. You pay only for your server.
   - q: Is Firefly III a good alternative to YNAB?
-    a: It depends on how you budget. Firefly III does not use YNAB's envelope (zero-based) method; it tracks every account in detail with budgets, bills, rules and reports. If you want YNAB's envelope method, Actual Budget is the closer match.
+    a: It depends on how you budget. Firefly III does not use YNAB's envelope (zero-based) method; it tracks every account in detail with budgets, bills, rules and reports. If you want YNAB's envelope method, [Actual Budget](/templates/actual-budget/) is the closer match.
   - q: How do I sign in to Firefly III the first time?
     a: There is no default login. Open your Firefly III web address and register; the first account becomes the owner, and registration then closes to everyone else unless the owner opens it in the administration settings.
   - q: Can Firefly III connect to my bank automatically?

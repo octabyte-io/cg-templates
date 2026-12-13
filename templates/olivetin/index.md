@@ -1,4 +1,5 @@
 ---
+title: "OliveTin: free Runbook Automation alternative"
 tagline: Self-hosted web buttons that run your set server commands safely.
 category: automation
 alternativeTo: [pagerduty-runbook-automation]

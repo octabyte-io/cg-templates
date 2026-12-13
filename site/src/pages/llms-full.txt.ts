@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { alternativesPages, getTemplates, IMPORT_LABEL, licenceKind, GITHUB_REPO, isSample, listNames, withSiteLinks } from '../lib/catalogue';
-import { alternativesLede, appMarkdown, appUrl, SAMPLE_NOTE } from '../lib/machine';
+import { alternativesLede, appMarkdown, appUrl, SAMPLE_NOTE, sitePages } from '../lib/machine';
 import { comparisonMarkdown, comparisons } from '../lib/compare';
 import { guideMarkdown, guides } from '../lib/guides';
 import { absolute, cloudgate, HOSTED_URL, SITE_DESCRIPTION, SITE_NAME } from '../lib/site';
@@ -21,6 +21,8 @@ function body(): string {
     '',
   ];
   if (isSample) out.push(SAMPLE_NOTE, '');
+
+  out.push('## Pages', '', ...sitePages(), '');
 
   out.push('## Apps', '');
   for (const template of templates) out.push(appMarkdown(template, 3), '');

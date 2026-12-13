@@ -112,14 +112,14 @@ Self-hosted means that app runs on a server you control instead of as a hosted s
 
 - **Clear visitor numbers on one page, with no cookies:** Plausible, or Umami on a smaller server. See [Plausible vs Google Analytics](/compare/plausible-vs-google-analytics/) and [Umami vs Google Analytics](/compare/umami-vs-google-analytics/).
 - **Detailed marketing and e-commerce reports:** Matomo, with goals, campaigns and a visits log. See [Matomo vs Google Analytics](/compare/matomo-vs-google-analytics/).
-- **A blog or small site on the smallest server:** GoatCounter, or Ackee for a minimal dashboard across many websites.
+- **A blog or small site on the smallest server:** GoatCounter, or Ackee for a minimal dashboard across many websites. See [GoatCounter vs Google Analytics](/compare/goatcounter-vs-google-analytics/) and [Ackee vs Google Analytics](/compare/ackee-vs-google-analytics/).
 - **Visitor stats plus page speed and error tracking:** Swetrix. See [Swetrix vs Google Analytics](/compare/swetrix-vs-google-analytics/).
-- **Watching recorded visits and where people drop off:** Rybbit, with session replay and funnels in the free edition. It is also one of the [Hotjar alternatives](/alternatives/hotjar/).
+- **Watching recorded visits and where people drop off:** Rybbit, with session replay and funnels in the free edition. See [Rybbit vs Google Analytics](/compare/rybbit-vs-google-analytics/); it is also one of the [Hotjar alternatives](/alternatives/hotjar/).
 - **Visitor stats, uptime checks and server health in one app:** Tianji. See [Tianji vs Google Analytics](/compare/tianji-vs-google-analytics/).
 - **Sales from Stripe tied to the pages that brought them in:** Open Analytics. See [Open Analytics vs Google Analytics](/compare/open-analytics-vs-google-analytics/).
 
 ## Product and app analytics
 
-Two analytics apps in the catalogue are built for a different job. [OpenPanel](/templates/openpanel/) is product analytics: it counts website visitors too, but its focus is what signed-in users do in your app, with funnels, retention, cohorts and user profiles, and it needs a large server. It is an alternative to [Mixpanel](/alternatives/mixpanel/); see [OpenPanel vs Mixpanel](/compare/openpanel-vs-mixpanel/). [Countly](/templates/countly/) measures phone, desktop and web apps, with crash reports and push notifications, and replaces [Firebase Analytics](/alternatives/firebase-analytics/).
+Two analytics apps in the catalogue are built for a different job. [OpenPanel](/templates/openpanel/) is product analytics: it counts website visitors too, but its focus is what signed-in users do in your app, with funnels, retention, cohorts and user profiles, and it needs a large server. It is an alternative to [Mixpanel](/alternatives/mixpanel/); see [OpenPanel vs Mixpanel](/compare/openpanel-vs-mixpanel/). [Countly](/templates/countly/) measures phone, desktop and web apps, with crash reports and push notifications, and replaces [Firebase Analytics](/alternatives/firebase-analytics/); see [Countly vs Firebase Analytics](/compare/countly-vs-firebase-analytics/).
 
 If you only want to know who visits your website and what they read, the web analytics apps above are simpler to run.

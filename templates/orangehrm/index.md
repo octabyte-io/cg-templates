@@ -38,7 +38,7 @@ faq:
     a: No. OrangeHRM Starter has no payroll module, and onboarding, training, surveys and rosters are only in the paid Advanced edition. Starter keeps salary details on each employee record, so you can pass them to your payroll provider or accountant.
   - q: Is OrangeHRM a good alternative to BambooHR?
     a: Yes, for core HR. OrangeHRM Starter covers employee records, time off, timesheets, hiring and performance reviews with no fee per employee. BambooHR is more polished and adds payroll in the US, onboarding and e-signatures, which Starter does not have.
-  - q: How do I sign in the first time?
+  - q: How do I sign in to OrangeHRM the first time?
     a: Sign in with the username admin and the password Cloudgate generated, shown on the app's variables page in Cloudgate. OrangeHRM then asks you to choose a new password with at least 8 characters, including an uppercase letter, a lowercase letter, a number and a symbol. Your own employee record is called "Admin User" at first; rename it under My Info.
   - q: Can I import my employees from a spreadsheet?
     a: Yes. OrangeHRM imports employees from a CSV file under PIM, Configuration, Data Import. There is no direct importer for BambooHR or other HR tools, so export your staff list to CSV first.

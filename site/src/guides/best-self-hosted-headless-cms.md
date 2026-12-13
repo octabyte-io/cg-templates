@@ -92,7 +92,7 @@ Self-hosted means the CMS runs on a server you control instead of as a hosted se
 
 ## Which headless CMS fits which job
 
-- **You want an admin app and API on a SQL database:** Directus. It gives editors a no-code app and developers REST and GraphQL APIs over PostgreSQL in Cloudgate's setup.
+- **You want an admin app and API on a SQL database:** Directus. It gives editors a no-code app and developers REST and GraphQL APIs over PostgreSQL in Cloudgate's setup. See [Directus vs Contentful](/compare/directus-vs-contentful/).
 - **A content team feeds several sites and apps, in several languages:** Squidex, with review workflows, scheduled publishing and translatable fields. See [Squidex vs Contentful](/compare/squidex-vs-contentful/).
 - **A small website or app on a small server:** Cockpit. See [Cockpit vs Contentful](/compare/cockpit-cms-vs-contentful/).
 - **Editors want to see and arrange the page:** Enonic XP, with a drag-and-drop editor and language layers ([Enonic XP vs Contentful](/compare/enonic-xp-vs-contentful/)), or CrafterCMS, with on-page editing and approvals ([CrafterCMS vs Adobe Experience Manager](/compare/crafter-cms-vs-adobe-experience-manager/)).
@@ -102,7 +102,7 @@ Self-hosted means the CMS runs on a server you control instead of as a hosted se
 
 Two well-known CMSs in the catalogue are not headless-first but can still feed a separate front end. [Ghost](/templates/ghost/) is a blog and newsletter platform whose read-only Content API delivers published posts, pages, tags, authors, tiers and settings to a website, app or other embedded media. [WordPress](/templates/wordpress/) is a website builder whose REST API, the foundation of its block editor, lets you bring your content into separate applications.
 
-Both are built to render the website themselves. If you are starting a headless project from scratch, the headless-first apps above are built for it; if your content already lives in WordPress or Ghost, their APIs let you keep it there.
+Both are built to render the website themselves. If you are starting a headless project from scratch, the headless-first apps above are built for it; if your content already lives in WordPress or Ghost, their APIs let you keep it there. For running them as ordinary websites, see [Ghost vs Substack](/compare/ghost-vs-substack/) and [WordPress vs Wix](/compare/wordpress-vs-wix/).
 
 ## Why Strapi, Payload and Wagtail are not listed
 

@@ -8,9 +8,9 @@ moving: |
 faq:
   - q: "Can I move my wiki from Fandom to my own server?"
     a: "Yes, partly. Fandom's XML dump brings your pages and their revision history into MediaWiki. User accounts do not move, and images need a separate request to Fandom support."
-  - q: "Will my wiki have ads?"
+  - q: "Will my wiki have ads after leaving Fandom?"
     a: "No. A MediaWiki on your own server shows no ads unless you add them."
-  - q: "Can I stop anyone from editing?"
+  - q: "Can I control who edits a self-hosted MediaWiki?"
     a: "Yes. By default anyone can sign up and edit, as on Fandom. You can limit who edits in the wiki's settings file."
 ---
 

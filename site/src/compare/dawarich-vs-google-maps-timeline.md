@@ -102,4 +102,4 @@ Google Maps Timeline records on its own once you turn it on. Dawarich does not: 
 
 Both show the places you visited and the routes between them. Google Maps Timeline shows whether you walked, cycled, drove or took public transport, lets you fix a wrong place or time, and has Places, Cities and World tabs.
 
-Dawarich shows routes as lines, points or a heatmap, lists each day's visits and journeys, and groups dates into trips with notes and photos from Immich or PhotoPrism. Its yearly and monthly stats count distance, countries, cities and the days you spent in each country. Family members can share their location with each other.
+Dawarich shows routes as lines, points or a heatmap, lists each day's visits and journeys, and groups dates into trips with notes and photos from [Immich](../../templates/immich/) or [PhotoPrism](../../templates/photoprism/). Its yearly and monthly stats count distance, countries, cities and the days you spent in each country. Family members can share their location with each other.

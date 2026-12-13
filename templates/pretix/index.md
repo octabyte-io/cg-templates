@@ -38,9 +38,11 @@ faq:
   - q: Is pretix free?
     a: Yes, pretix is open source under the AGPL-3.0 licence with some additional terms, and self-hosting it for your own events costs nothing beyond your server, with no limit on tickets. The terms ask you to keep the "powered by pretix" note on your shop, and if you use pretix to sell tickets for other organisers or offer it as a service, the full AGPL applies, so you must share your source code. Seating plans, the pretixPOS box office and a few other plugins need a paid Enterprise licence.
   - q: Is pretix a good alternative to Eventbrite?
-    a: Yes, if you sell tickets to your own audience. A self-hosted pretix charges no platform fee per ticket, issues invoices and handles vouchers, questions and check-in. Eventbrite lists events in its marketplace, which pretix does not, so you bring buyers yourself. There is no Eventbrite import, but you can import orders into pretix from a spreadsheet file.
+    a: Yes, if you sell tickets to your own audience. A self-hosted pretix charges no platform fee per ticket, issues invoices and handles vouchers, questions and check-in. Eventbrite lists events in its marketplace, which pretix does not, so you bring buyers yourself.
+  - q: Can I move my events from Eventbrite to pretix?
+    a: Partly. pretix has no Eventbrite import, so you set up each event again, but you can import orders into pretix from a spreadsheet file. Then point your ticket links at your new pretix shop.
   - q: Should I choose pretix or Hi.Events?
-    a: It depends on your events. Hi.Events is newer and simpler, and suits venues and clubs selling tickets to regular events. pretix is older and has more for conferences, festivals and courses, such as invoices, name badges, custom questions, order approval and event series with many dates. Both are free to self-host, and both charge extra for reserved seating.
+    a: It depends on your events. [Hi.Events](/templates/hi-events/) is newer and simpler, and suits venues and clubs selling tickets to regular events. pretix is older and has more for conferences, festivals and courses, such as invoices, name badges, custom questions, order approval and event series with many dates. Both are free to self-host, and both charge extra for reserved seating.
   - q: How do I sign in to pretix the first time?
     a: Open your pretix web address followed by /control/ and sign in with the admin email you entered during setup and the password Cloudgate generated, which is shown on the app's page in Cloudgate. Then create your organizer and your first event. Nobody else can sign up on their own.
   - q: Which payment methods does pretix support?
