@@ -14,10 +14,10 @@ const trail = [
 ---
 
 <Base
-  title="Browse open-source apps by category"
+  title="Browse self-hosted apps by category"
   description={`${templates.length} free apps you can run on your own server, by what they do: ${categories
     .slice(0, 5)
-    .map((c) => c.name.toLowerCase())
+    .map((c) => c.name.split(' ').map((w) => (/^[A-Z]{2,}s?$/.test(w) ? w : w.toLowerCase())).join(' '))
     .join(', ')} and more.`}
   path="categories/"
   pageType="CollectionPage"
@@ -25,7 +25,7 @@ const trail = [
   jsonLd={graph(
     breadcrumbSchema(trail),
     pageListSchema(
-      'Open-source app categories',
+      'Self-hosted app categories',
       categories.map((category) => ({ name: category.name, path: `categories/${category.id}/` })),
     ),
   )}
@@ -34,7 +34,10 @@ const trail = [
   <section class="apphead one pad">
     <div class="body">
       <h1 class="h1">Browse apps by category</h1>
-      <p class="lede">{templates.length} free apps, grouped by the job they do.</p>
+      <p class="lede">
+        {templates.length} free apps you can run on your own server with Cloudgate, grouped into {categories.length} categories by
+        the job they do.
+      </p>
     </div>
   </section>
   <section class="sec browse pad">

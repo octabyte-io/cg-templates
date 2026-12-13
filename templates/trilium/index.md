@@ -39,12 +39,14 @@ faq:
     a: Yes. Trilium Notes is free and open source under the AGPL-3.0 licence, with no paid edition and nothing behind a paywall. The optional AI chat uses an AI provider you choose and pay for yourself.
   - q: Is Trilium a good alternative to Evernote?
     a: Yes, for your own notes. Trilium imports Evernote's ENEX export files, keeps notes in a tree of any depth, and has a web clipper for saving pages from your browser. It does not read text from scanned documents and has no official phone app.
+  - q: Can I import my notes from Evernote into Trilium?
+    a: Yes, Trilium imports Evernote's ENEX export files with Import into note. Images come across in the notes and other files become attachments, but links between Evernote notes do not survive and some formatting can be lost, so check your notes after importing.
   - q: Is Trilium a good alternative to Obsidian?
     a: Yes, if you want your notes on your own server, open in any browser and synced to the desktop app at no extra cost. Obsidian keeps Markdown files on your device and has official phone apps and a much larger plugin library, while Trilium keeps notes in a database.
   - q: How do I sign in to Trilium the first time?
     a: Open Trilium's web address right after setup, choose to start a new knowledge base or sync from an existing Trilium, then set a password. There is no username, and whoever opens the address first sets that password, so do it straight away.
   - q: Can more than one person use Trilium?
-    a: No, Trilium is built for one person, with a single password and no user accounts. For notes a group shares, a wiki or Memos, which has separate accounts, suits better.
+    a: No, Trilium is built for one person, with a single password and no user accounts. For notes a group shares, a wiki or [Memos](/templates/memos/), which has separate accounts, suits better.
   - q: Is there a Trilium phone app?
     a: No, there is no official phone app. Trilium has a touch-friendly mobile version in the browser that you can add to your home screen, and community-made apps exist for Android and iPhone.
   - q: Is Trilium the same as TriliumNext?

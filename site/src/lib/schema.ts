@@ -89,14 +89,27 @@ export function breadcrumbSchema(trail: { name: string; path: string }[]): Json 
   };
 }
 
+/**
+ * Inline Markdown as plain text, for structured data: links keep their text, and inline-code
+ * backticks and asterisk bold or italic markers go. Underscores stay, because variable names such
+ * as `QDRANT__SERVICE__API_KEY` use them, and so do literal asterisks such as `*arr`.
+ */
+export function plainText(markdown: string): string {
+  return markdown
+    .replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, '$1')
+    .replace(/(?<![\w*])\*(?=\S)([^*]+?)(?<=\S)\*(?![\w*])/g, '$1');
+}
+
 export function faqSchema(faq: Faq[]): Json {
   return {
     '@type': 'FAQPage',
     mainEntity: faq.map((item) => ({
       '@type': 'Question',
-      name: item.q,
+      name: plainText(item.q),
       // Answers are written in Markdown; structured data states them as plain text.
-      acceptedAnswer: { '@type': 'Answer', text: item.a.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1') },
+      acceptedAnswer: { '@type': 'Answer', text: plainText(item.a) },
     })),
   };
 }
@@ -219,8 +232,8 @@ export function howToSchema(template: Template, steps: { name: string; text: str
     step: steps.map((step, index) => ({
       '@type': 'HowToStep',
       position: index + 1,
-      name: step.name,
-      text: step.text,
+      name: plainText(step.name),
+      text: plainText(step.text),
     })),
   };
 }

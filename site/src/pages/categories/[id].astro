@@ -18,7 +18,13 @@ interface Props {
 const { category } = Astro.props;
 const apps = getTemplates().filter((template) => template.category.id === category.id);
 const others = usedCategories().filter((other) => other.id !== category.id);
-const replaced = [...new Set(apps.flatMap((app) => app.alternativeTo.map((p) => p.name)))];
+// The paid tools the apps here replace, the one most apps replace first, so the description and the
+// chip name the best-known tools rather than whichever the first app alphabetically lists.
+const replacedCount = new Map<string, number>();
+for (const name of apps.flatMap((app) => app.alternativeTo.map((p) => p.name))) {
+  replacedCount.set(name, (replacedCount.get(name) ?? 0) + 1);
+}
+const replaced = [...replacedCount.keys()].sort((a, b) => replacedCount.get(b)! - replacedCount.get(a)!);
 // Every paid tool an app here replaces, linked to its alternatives page, A to Z.
 const appIds = new Set(apps.map((app) => app.id));
 const replacedPages = alternativesPages()
@@ -35,7 +41,7 @@ const noun = category.name
   .map((word) => (/^[A-Z]{2,}s?$/.test(word) ? word : word.toLowerCase()))
   .join(' ');
 // Shorter wordings for long names, so the title fits the roughly 60 characters a results page shows.
-const title = [allOpenSource ? `Open-source ${noun} apps to self-host` : `Self-hosted ${noun} apps`, `Open-source ${noun} apps`].find((t) => t.length <= 48) ?? `Self-hosted ${noun} apps`;
+const title = category.title ?? [allOpenSource ? `Open-source ${noun} apps to self-host` : `Self-hosted ${noun} apps`, `Open-source ${noun} apps`].find((t) => t.length <= 48) ?? `Self-hosted ${noun} apps`;
 // Name as many replaced products as fit in 160 characters, never cutting a name in half.
 const describe = (names: string[]) =>
   `${category.lede} ${apps.length} free ${apps.length === 1 ? 'app' : 'apps'}${names.length ? `, replacing ${names.join(', ')}` : ''}.`;

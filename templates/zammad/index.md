@@ -46,7 +46,7 @@ faq:
   - q: What server size does Zammad need?
     a: Zammad needs a large server with at least 4 GB of memory, which Cloudgate plans for it. Zammad's own guide recommends about 10 GB of memory when its search runs on the same server, so a busy help desk should choose a bigger server.
   - q: Should I choose Zammad, FreeScout or Chatwoot?
-    a: Choose Zammad for a full ticket system with SLAs, a knowledge base and many channels. FreeScout is a lighter shared inbox for customer email that runs on a small server, and Chatwoot is built around live chat and messaging apps.
+    a: Choose Zammad for a full ticket system with SLAs, a knowledge base and many channels. [FreeScout](/templates/freescout/) is a lighter shared inbox for customer email that runs on a small server, and [Chatwoot](/templates/chatwoot/) is built around live chat and messaging apps.
   - q: Is there a Zammad phone app?
     a: No, Zammad has no native iPhone or Android app. Agents and customers use its mobile view in a phone's browser.
 screenshots:

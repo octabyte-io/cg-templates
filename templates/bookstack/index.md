@@ -42,7 +42,7 @@ faq:
   - q: How do I sign in to BookStack the first time?
     a: BookStack creates one admin account when it first starts, with the email admin@admin.com and the password "password". Sign in right after setup and change both the email and the password before you share the address with anyone.
   - q: How is BookStack different from Outline and Docmost?
-    a: BookStack organises pages into books and chapters, is open source under the MIT licence, and has email and password sign-in built in. Outline and Docmost let several people edit the same page at once and can import a Notion export; BookStack cannot do either.
+    a: BookStack organises pages into books and chapters, is open source under the MIT licence, and has email and password sign-in built in. [Outline](/templates/outline/) and [Docmost](/templates/docmost/) let several people edit the same page at once and can import a Notion export; BookStack cannot do either.
   - q: Can I import my Confluence or Notion pages into BookStack?
     a: No, BookStack has no official importer for Confluence or Notion. It can import its own ZIP export files, so plan to copy your most important pages across by hand.
   - q: Can I export my documentation from BookStack?

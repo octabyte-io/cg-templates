@@ -93,7 +93,7 @@ Exchange works with Outlook on the web, Outlook for iPhone and Android, and any 
 
 ### Linked contacts, files and documents
 
-Group-Office links everything to contacts: save an email, a file, a note or an appointment to a customer, and anyone on the team finds the whole history later. It has shared task lists, notebooks and folders, and can connect to ONLYOFFICE or Collabora Online for editing documents in the browser.
+Group-Office links everything to contacts: save an email, a file, a note or an appointment to a customer, and anyone on the team finds the whole history later. It has shared task lists, notebooks and folders, and can connect to [ONLYOFFICE](../../templates/onlyoffice/) or [Collabora Online](../../templates/collabora-online/) for editing documents in the browser.
 
 Exchange keeps to mail, calendars and contacts. Documents, chat and file sharing come from other Microsoft 365 apps.
 

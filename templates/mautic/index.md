@@ -35,9 +35,9 @@ faq:
   - q: Is Mautic free?
     a: Yes. Mautic is free, open-source software under the GPL-3.0 licence, and no feature is behind a paid plan. Paid hosting and support exist from the project and its partners, but you do not need them; you pay only for your server and email sending service.
   - q: Is Mautic a good alternative to HubSpot?
-    a: Yes, for HubSpot's marketing side. Mautic covers contacts, segments, email, forms, landing pages, campaigns and lead scoring with no contact limits. HubSpot is more polished and has a full CRM and sales tools, so pair Mautic with a CRM such as Twenty if you need those.
+    a: Yes, for HubSpot's marketing side. Mautic covers contacts, segments, email, forms, landing pages, campaigns and lead scoring with no contact limits. HubSpot is more polished and has a full CRM and sales tools, so pair Mautic with a CRM such as [Twenty](/templates/twenty/) if you need those.
   - q: Should I use Mautic or listmonk to replace Mailchimp?
-    a: Use Mautic if you want automated journeys, lead scoring, forms and landing pages as well as newsletters. listmonk is lighter and simpler if you only send newsletters to your lists.
+    a: Use Mautic if you want automated journeys, lead scoring, forms and landing pages as well as newsletters. [listmonk](/templates/listmonk/) is lighter and simpler if you only send newsletters to your lists.
   - q: How do I sign in to Mautic the first time?
     a: There is no default login. The first time you open Mautic's web address, its installer asks you to create the admin account with a name, username, email address and password.
   - q: Can Mautic send email on its own?

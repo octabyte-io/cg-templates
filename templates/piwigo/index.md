@@ -38,9 +38,11 @@ faq:
   - q: Is Piwigo a good alternative to Flickr?
     a: Yes, if you want your own photo website rather than a community. Piwigo has albums, tags, public and private sharing, comments and downloads like Flickr, on your own web address with no storage plan. It has no discovery feed or community of other photographers.
   - q: Can Piwigo back up my phone like Google Photos?
-    a: No. Piwigo is for organising and publishing a chosen photo collection, and it does not copy your camera roll automatically or recognise faces. For phone backup, Immich is the closer match; many people use Piwigo to share the best photos as albums.
-  - q: How do I sign in the first time?
+    a: No. Piwigo is for organising and publishing a chosen photo collection, and it does not copy your camera roll automatically or recognise faces. For phone backup, [Immich](/templates/immich/) is the closer match; many people use Piwigo to share the best photos as albums.
+  - q: How do I sign in to Piwigo the first time?
     a: Sign in with the username admin and the password Cloudgate generated, shown on the app's variables page in Cloudgate. Then give your gallery its own title under Configuration, Options, in place of "Just another Piwigo gallery".
+  - q: Can I import my photos from Flickr into Piwigo?
+    a: Yes, with the free Flickr2Piwigo plugin, which copies photos and whole albums from your Flickr account into Piwigo, or your entire Flickr collection at once. It needs a free Flickr API key, and the plugin's settings explain how to get one.
   - q: Can strangers create an account on my gallery?
     a: Yes, by default. Piwigo lets visitors register, though a new account only sees the albums it is allowed to see. To turn this off, untick "Allow user registration" under Configuration, Options.
   - q: Can Piwigo send emails?

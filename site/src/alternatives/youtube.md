@@ -11,7 +11,7 @@ moving: |
 faq:
   - q: "Should I leave YouTube completely?"
     a: "Not always. YouTube brings viewers who would never find your own site. Many organisations keep public videos there and move private, internal or teaching videos to PeerTube or MediaCMS."
-  - q: "Can I make videos visible only to signed-in staff or students?"
+  - q: "Can PeerTube or MediaCMS show videos only to signed-in staff or students?"
     a: "Yes. In PeerTube a video can be internal, so only people signed in to your site can watch it, or private, unlisted or password-protected. In MediaCMS videos can be private or unlisted, and categories can be limited to groups of users."
   - q: "Should I choose PeerTube or MediaCMS?"
     a: "PeerTube if you want something that works like YouTube, with channels, subscriptions, a phone app and imports from YouTube. MediaCMS if you need single sign-on, group-only categories, or a library that also holds pictures and PDFs."

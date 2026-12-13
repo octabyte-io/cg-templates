@@ -12,6 +12,18 @@ import type { Product } from '../products';
 export const SAMPLE_NOTE =
   'Note: this build shows sample apps, not the published directory. The facts below are examples and may be incomplete.';
 
+/** The site's own pages, as `llms.txt` and `llms-full.txt` list them: one line each, in Markdown. */
+export function sitePages(): string[] {
+  return [
+    `- [All apps](${absolute('templates/')}): every app in the directory, filterable by category or by the tool it replaces.`,
+    `- [How it works](${absolute('how-it-works/')}): what happens from choosing an app and clicking Deploy to opening it at its own web address.`,
+    `- [Comparisons](${absolute('compare/')}): each app side by side with the paid tool it replaces: features, pricing, hosting and how to switch.`,
+    `- [Guides](${absolute('guides/')}): guides to choosing one kind of self-hosted app, such as a headless CMS, across the catalogue.`,
+    `- [Why Cloudgate](${absolute('why-cloudgate/')}): what a small team pays for per-seat tools against open-source apps on one server, and when a paid tool is still the better choice.`,
+    `- [Add an app](${absolute('contribute/')}): how to add an open-source app to the directory from your browser: copy the starter folder on GitHub, fill it in and open a pull request.`,
+  ];
+}
+
 export function appUrl(template: Template): string {
   return absolute(`templates/${template.id}/`);
 }

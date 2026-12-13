@@ -3,7 +3,7 @@ import { alternativesPages, getTemplates, GITHUB_REPO, isSample, listNames, used
 import { HOW_IT_WORKS } from '../lib/copy';
 import { comparisons } from '../lib/compare';
 import { guides } from '../lib/guides';
-import { appUrl, markdownUrl, SAMPLE_NOTE } from '../lib/machine';
+import { appUrl, markdownUrl, SAMPLE_NOTE, sitePages } from '../lib/machine';
 import { absolute, cloudgate, deployUrl, HOSTED_URL, SITE_DESCRIPTION, SITE_NAME, userGuide } from '../lib/site';
 
 /** The llmstxt.org index: what the site is, then one line per page worth reading. */
@@ -55,11 +55,7 @@ function body(): string {
     '',
     '## Pages',
     '',
-    `- [All apps](${absolute('templates/')}): every app in the directory, filterable by category or by the tool it replaces.`,
-    `- [How it works](${absolute('how-it-works/')}): what happens from choosing an app and clicking Deploy to opening it at its own web address.`,
-    `- [Comparisons](${absolute('compare/')}): each app side by side with the paid tool it replaces: features, pricing, hosting and how to switch.`,
-    `- [Guides](${absolute('guides/')}): guides to choosing one kind of self-hosted app, such as a headless CMS, across the catalogue.`,
-    `- [Why Cloudgate](${absolute('why-cloudgate/')}): what a small team pays for per-seat tools against open-source apps on one server, and when a paid tool is still the better choice.`,
+    ...sitePages(),
     '',
   );
 

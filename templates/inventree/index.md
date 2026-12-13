@@ -42,7 +42,7 @@ faq:
   - q: Can I import my inventory from Sortly or a spreadsheet?
     a: Partly. InvenTree imports CSV files, so you can export your items from Sortly or a spreadsheet as CSV and bring them in. There is no direct Sortly importer.
   - q: Should I use InvenTree or Snipe-IT?
-    a: InvenTree is for parts and stock you use up or build with, such as components, materials and finished products. Snipe-IT is for equipment you hand out and get back, such as who has which laptop or software licence. Many workshops need the first; IT teams usually need the second.
+    a: InvenTree is for parts and stock you use up or build with, such as components, materials and finished products. [Snipe-IT](/templates/snipe-it/) is for equipment you hand out and get back, such as who has which laptop or software licence. Many workshops need the first; IT teams usually need the second.
   - q: Is there an InvenTree phone app?
     a: Yes, InvenTree has a free companion app for Android and iPhone that scans barcodes and looks up parts and stock. It works alongside the website rather than replacing it.
   - q: What server size do I need for InvenTree?
