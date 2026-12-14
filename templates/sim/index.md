@@ -1,7 +1,7 @@
 ---
 tagline: Build AI agents that work in your business apps, self-hosted.
 category: ai
-alternativeTo: [relevance-ai, lindy, zapier, copilot-studio]
+alternativeTo: [relevance-ai, lindy, zapier, copilot-studio, flowise]
 ease: some-setup
 easeNote: You create your account at Sim's web address, then add your AI provider's API key and connect the apps your agents should use.
 license: Apache-2.0

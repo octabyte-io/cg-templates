@@ -1,7 +1,7 @@
 ---
 tagline: A self-hosted headless CMS that feeds your websites and apps.
 category: websites
-alternativeTo: [contentful, sanity, storyblok, hygraph]
+alternativeTo: [contentful, sanity, storyblok, hygraph, prismic]
 ease: some-setup
 easeNote: The first person to sign up becomes the admin; a developer then connects your website or app to Squidex's content API.
 license: MIT

@@ -355,6 +355,14 @@ export const PRODUCTS: Product[] = [
     pick: 'squidex',
   },
   {
+    id: 'prismic',
+    name: 'Prismic',
+    icon: 'prismic',
+    job: 'building website pages from reusable sections',
+    lede: 'Enonic XP is the self-hosted Prismic alternative we recommend for page building: developers build page components in code, much like Prismic’s slices, and editors arrange them by drag and drop on a live preview, with content delivered to Next.js and other front ends over GraphQL. Prismic is a hosted service priced per repository, with more users and locales on each paid plan; self-hosted Enonic XP has no fee per user, locale or API call, though its Content Studio editor is source-available rather than open source and it needs at least 4 GB of memory.',
+    pick: 'enonic-xp',
+  },
+  {
     id: 'acquia',
     name: 'Acquia',
     job: 'managed Drupal hosting',
@@ -1634,6 +1642,13 @@ export const PRODUCTS: Product[] = [
     name: 'Copilot Studio',
     job: 'building AI agents',
     lede: 'Langflow is a free, open-source Microsoft Copilot Studio alternative for building AI agents and document chatbots on a visual canvas, with the AI model you choose. Copilot Studio is billed by usage in Copilot Credits and needs an Azure subscription; self-hosted Langflow has no usage fee of its own, though it is made for technical users and does not publish to Microsoft Teams.',
+    pick: 'langflow',
+  },
+  {
+    id: 'flowise',
+    name: 'Flowise',
+    job: 'building AI agents and chatbots',
+    lede: 'Langflow is the closest open-source Flowise alternative: the same kind of visual canvas for building AI agents and chatbots from models, prompts, tools and your documents, with every flow callable as an API. Flowise’s maintainers archived its code in August 2026 and ended support on 31 August 2026, so it gets no more updates or security fixes; Langflow is still developed under the MIT licence, though Flowise flows cannot be imported and have to be rebuilt.',
     pick: 'langflow',
   },
   {

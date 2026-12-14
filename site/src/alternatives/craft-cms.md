@@ -18,3 +18,5 @@ developer: "Yes. Cloudgate installs Winter and gives it a secure web address, bu
 Craft CMS is a content management system for developers and agencies building custom websites, known for flexible structured content and a polished editor. It is proprietary: the Solo edition is free for one user account, and the Team and Pro editions are paid per project, with a yearly fee for updates after the first year.
 
 Agencies look for a Craft CMS alternative when per-project licences and update fees add up across many client sites, or when clients need more editor accounts than the free edition allows. Winter CMS is a free, open-source Laravel CMS for the same kind of agency-built site, with no licence fees and unlimited admin users. In return, its editor is less polished, its content modelling is simpler, and its plugin ecosystem is smaller.
+
+For more self-hosted CMSs, and why Craft CMS itself is not in the catalogue, see [the best self-hosted CMS for your website](../../guides/best-self-hosted-cms/).
