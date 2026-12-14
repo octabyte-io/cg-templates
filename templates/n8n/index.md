@@ -1,7 +1,7 @@
 ---
 tagline: Automate work between your apps, with no limit on runs.
 category: automation
-alternativeTo: [zapier, make, ifttt]
+alternativeTo: [zapier, make, ifttt, flowise]
 ease: some-setup
 easeNote: You connect each app's account once, then build workflows by dragging blocks.
 license: SUL-1.0

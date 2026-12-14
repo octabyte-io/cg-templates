@@ -1,7 +1,7 @@
 ---
 tagline: A self-hosted headless CMS with a drag-and-drop page editor.
 category: websites
-alternativeTo: [contentful, storyblok, sanity, sitecore]
+alternativeTo: [contentful, storyblok, sanity, sitecore, prismic]
 ease: some-setup
 easeNote: You sign in as the admin user su with the password Cloudgate shows; a developer then adds your content types and connects your website or app.
 license: GPL-3.0-only AND Enonic-2.0

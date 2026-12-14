@@ -1,0 +1,23 @@
+name: dotCMS
+description: "Self-hosted dotCMS replaces Adobe Experience Manager or Sitecore: one CMS for many websites and apps, with visual editing, workflows and headless APIs."
+version: "26.12.11-02"
+tags: [headless cms, hybrid headless cms, enterprise cms, multi-site cms, adobe experience manager alternative, sitecore alternative, contentful alternative]
+links:
+  website: https://www.dotcms.com
+  docs: https://dev.dotcms.com/docs
+  source: https://github.com/dotCMS/core
+cloudgate: "0.3.11"
+compose: app
+# dotCMS asks for 2 CPUs and 4 GB of memory: its own JVM takes 1 GB of heap,
+# OpenSearch another 1 GB, plus PostgreSQL.
+size: large
+inputs:
+  DB_PASSWORD: { generate: password }
+  # The password of dotCMS's built-in admin@dotcms.com account.
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin@dotcms.com }
+  password: ADMIN_PASSWORD
+  path: /dotAdmin
+domains:
+  - { service: dotcms, port: 8082 }

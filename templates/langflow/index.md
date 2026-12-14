@@ -1,7 +1,7 @@
 ---
 tagline: Build AI agents and workflows by connecting blocks on a canvas.
 category: ai
-alternativeTo: [copilot-studio]
+alternativeTo: [copilot-studio, flowise]
 ease: some-setup
 easeNote: You sign in with your admin username and the password Cloudgate shows you, then add your AI provider's API key before your first flow can answer.
 license: MIT

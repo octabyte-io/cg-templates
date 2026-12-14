@@ -53,3 +53,5 @@ faq:
 Squarespace is a hosted website builder known for polished templates, used for portfolios, small business sites, blogs and online shops.
 
 People look for an alternative when the yearly plan becomes a significant cost, when they need features Squarespace does not offer, or when they want a site they can move. Squarespace keeps you on its own hosting, and its export covers only part of a site. Self-hosted WordPress, with WooCommerce for a shop, Ghost, Joomla, Drupal, Backdrop CMS, Grav, Halo or Bludit has no platform fee, can be extended without limits, and runs on any server you choose. ClassicPress is the WordPress fork for people who prefer the classic editor, and Instatic is a very new visual builder with a built-in CMS for designers who want to lay out every page themselves. Microweber is a drag-and-drop builder with a shop built in, for people who want to edit the page itself. WonderCMS is the smallest, for a site of a few pages edited right on the page, with no database.
+
+To choose between them by job, database and server size, see [the best self-hosted CMS for your website](../../guides/best-self-hosted-cms/).

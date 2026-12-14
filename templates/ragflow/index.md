@@ -1,7 +1,7 @@
 ---
 tagline: An AI assistant that reads your hardest documents and cites them.
 category: ai
-alternativeTo: [chatbase, customgpt, glean]
+alternativeTo: [chatbase, customgpt, glean, flowise]
 ease: some-setup
 easeNote: RAGFlow comes with no AI model, so after setup you add a chat model and an embedding model from a provider such as OpenAI or Ollama, then upload your first documents.
 license: Apache-2.0

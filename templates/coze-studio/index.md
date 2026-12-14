@@ -1,7 +1,7 @@
 ---
 tagline: Build Coze-style AI agents, chatbots and workflows on your server.
 category: ai
-alternativeTo: [coze, voiceflow, copilot-studio]
+alternativeTo: [coze, voiceflow, copilot-studio, flowise]
 ease: some-setup
 easeNote: Create your account on Coze Studio's sign-up page, then in the admin area enter your email under Admin Emails and turn off sign-ups, because until you do anyone can sign up and open the admin area. Then add a model with your AI provider's API key, and an embedding model before you use knowledge bases.
 license: Apache-2.0

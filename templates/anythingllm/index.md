@@ -1,7 +1,7 @@
 ---
 tagline: Private AI chat over your own documents, for staff and your website.
 category: ai
-alternativeTo: [chatbase, chatgpt]
+alternativeTo: [chatbase, chatgpt, flowise]
 ease: some-setup
 easeNote: AnythingLLM comes with no AI model, so the first person to open it picks an AI provider, pastes its API key and sets a password or creates the admin account.
 license: MIT

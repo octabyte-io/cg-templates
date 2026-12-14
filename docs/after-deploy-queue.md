@@ -754,3 +754,4 @@ user guide's [back up a whole Compose stack](https://cloudgate.octabyte.io/docs/
 | 681 | Temporal | `temporal` | Alternatives or compare page | 3 | todo |
 | 682 | marimo | `marimo` | Alternatives or compare page | 2 | todo |
 | 683 | Supabase | `supabase` | Alternatives or compare page | 2 | todo |
+| 684 | dotCMS | `dotcms` | Alternatives or compare page | 7 | todo |

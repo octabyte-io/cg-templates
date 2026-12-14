@@ -1,7 +1,7 @@
 ---
 tagline: A headless CMS with visual, on-page editing, and content kept in Git.
 category: websites
-alternativeTo: [adobe-experience-manager, contentful, sitecore]
+alternativeTo: [adobe-experience-manager, contentful, sitecore, prismic]
 ease: some-setup
 easeNote: Sign in to Crafter Studio with the default admin account, change its password straight away, then create your first site from a ready-made blueprint.
 license: GPL-3.0-only

@@ -1,7 +1,7 @@
 ---
 tagline: A self-hosted headless CMS and no-code admin for your own database.
 category: websites
-alternativeTo: [contentful, sanity, storyblok, hygraph]
+alternativeTo: [contentful, sanity, storyblok, hygraph, prismic]
 ease: some-setup
 easeNote: You sign in with your admin email and the password Cloudgate created, answer Directus's licence-key and project-owner prompts, then set up your content types before your team starts editing.
 license: MSCL-1.0
