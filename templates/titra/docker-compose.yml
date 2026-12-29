@@ -2,7 +2,7 @@
 
 services:
   titra:
-    image: titraio/titra:v1.2.0
+    image: titraio/titra:v1.3.0
     restart: unless-stopped
     depends_on:
       titra-db:
