@@ -7,7 +7,7 @@ import Ease from '../../components/Ease.astro';
 import Faq from '../../components/Faq.astro';
 import ProductTile from '../../components/ProductTile.astro';
 import {
-  alternativesPages,
+  ownAlternativesPages,
   IMPORT_LABEL,
   lastUpdated,
   licenceKind,
@@ -21,9 +21,10 @@ import { breadcrumbSchema, faqSchema, graph, itemListSchema } from '../../lib/sc
 import { deployUrl, href } from '../../lib/site';
 import { costAnswer } from '../../lib/copy';
 import { comparisonOf } from '../../lib/compare';
+import { comparePath } from '../../merged.mjs';
 
 export function getStaticPaths() {
-  return alternativesPages().map((page) => ({ params: { id: page.product.id }, props: page }));
+  return ownAlternativesPages().map((page) => ({ params: { id: page.product.id }, props: page }));
 }
 
 interface Props {
@@ -304,7 +305,7 @@ const thumb = (app: Template) => {
                       About {app.name} <Chev />
                     </a>
                     {comparisonOf(app.id, product.id) && (
-                      <a class="btn sm ghost" href={href(`compare/${app.id}-vs-${product.id}/`)}>
+                      <a class="btn sm ghost" href={href(comparePath(`${app.id}-vs-${product.id}`))}>
                         {app.name} vs {product.name} <Chev />
                       </a>
                     )}

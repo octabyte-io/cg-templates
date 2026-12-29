@@ -12,7 +12,7 @@ import geistLatin from '@fontsource/geist/files/geist-latin-400-normal.woff2?url
 import plexItalic from '@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-300-italic.woff2?url';
 import CloudgateMark from '../components/CloudgateMark.astro';
 import Palette from '../components/Palette.astro';
-import { alternativesPages, GITHUB_REPO, isSample, usedCategories } from '../lib/catalogue';
+import { ownAlternativesPages, GITHUB_REPO, isSample, usedCategories } from '../lib/catalogue';
 import { withPage, type PageType } from '../lib/schema';
 import { absolute, ASK_GPT_URL, cloudgate, href, SITE_DESCRIPTION, SITE_NAME, userGuide } from '../lib/site';
 
@@ -62,7 +62,7 @@ const pageJsonLd = indexable
   ? withPage(jsonLd, { type: pageType, url: canonical, name: fullTitle, description, image, dateModified })
   : jsonLd;
 // The swaps the home page shows come first, then the products with the most alternatives.
-const topAlternatives = alternativesPages()
+const topAlternatives = ownAlternativesPages()
   .sort((a, b) => Number(Boolean(b.product.swap)) - Number(Boolean(a.product.swap)) || b.apps.length - a.apps.length)
   .slice(0, 4);
 const footCategories = usedCategories().slice(0, 4);

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { alternativesPages, getTemplates, GITHUB_REPO, isSample, listNames, usedCategories, licenceKind } from '../lib/catalogue';
+import { ownAlternativesPages, getTemplates, GITHUB_REPO, isSample, listNames, usedCategories, licenceKind } from '../lib/catalogue';
 import { HOW_IT_WORKS } from '../lib/copy';
-import { comparisons } from '../lib/compare';
+import { ownComparisons } from '../lib/compare';
 import { guides } from '../lib/guides';
 import { appUrl, markdownUrl, SAMPLE_NOTE, sitePages } from '../lib/machine';
 import { absolute, cloudgate, deployUrl, HOSTED_URL, SITE_DESCRIPTION, SITE_NAME, userGuide } from '../lib/site';
@@ -66,7 +66,7 @@ function body(): string {
   }
   out.push('');
 
-  const alternatives = alternativesPages();
+  const alternatives = ownAlternativesPages();
   if (alternatives.length) {
     out.push('## Alternatives', '');
     for (const { product, apps } of alternatives) {
@@ -77,7 +77,7 @@ function body(): string {
     out.push('');
   }
 
-  const compared = comparisons();
+  const compared = ownComparisons();
   if (compared.length) {
     out.push('## Comparisons', '');
     for (const c of compared) {

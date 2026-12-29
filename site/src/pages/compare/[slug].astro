@@ -4,12 +4,13 @@ import AppTile from '../../components/AppTile.astro';
 import Chev from '../../components/Chev.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import Ease from '../../components/Ease.astro';
+import GlanceTable from '../../components/GlanceTable.astro';
 import Faq from '../../components/Faq.astro';
 import ProductTile from '../../components/ProductTile.astro';
 import { alternativesPages, licenceKind } from '../../lib/catalogue';
 import {
   comparisonHeadings,
-  comparisons,
+  ownComparisons,
   comparisonTitle,
   monthYear,
   relatedComparisons,
@@ -19,7 +20,7 @@ import { breadcrumbSchema, comparisonSchema, faqSchema, graph } from '../../lib/
 import { deployUrl, href, userGuide } from '../../lib/site';
 
 export function getStaticPaths() {
-  return comparisons().map((c) => ({ params: { slug: c.slug }, props: { c } }));
+  return ownComparisons().map((c) => ({ params: { slug: c.slug }, props: { c } }));
 }
 
 interface Props {
@@ -79,41 +80,7 @@ const jsonLd = graph(breadcrumbSchema(trail), comparisonSchema(c), faqSchema(c.f
   <section class="sec pad">
     <div class="blk first">
       <h2 class="h2">{t.glance}</h2>
-      <div class="tablewrap">
-        <table class="glance">
-          <thead>
-            <tr>
-              <th scope="col"><span class="sr">What is compared</span></th>
-              <th scope="col">
-                <span class="who"><AppTile template={a} box={24} size={14} />{a.name}</span>
-              </th>
-              <th scope="col">
-                <span class="who">
-                  {b.template ? <AppTile template={b.template} box={24} size={14} /> : <ProductTile product={b.product!} box={24} size={14} />}
-                  {b.name}
-                </span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              c.glance.map((row) => (
-                <tr>
-                  <th scope="row">{row.label}</th>
-                  <td>
-                    <span class="lab">{a.name}</span>
-                    {row.app}
-                  </td>
-                  <td>
-                    <span class="lab">{b.name}</span>
-                    {row.vs}
-                  </td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
+      <GlanceTable c={c} />
     </div>
 
     <div class="blk">
@@ -224,30 +191,6 @@ const jsonLd = graph(breadcrumbSchema(trail), comparisonSchema(c), faqSchema(c.f
   .measure {
     max-width: 64ch;
   }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .glance th[scope='row'] {
-    font-weight: 500;
-    color: var(--ink);
-    background: none;
-    font-size: 0.875rem;
-    width: 22%;
-    vertical-align: top;
-  }
-  .glance td {
-    color: var(--muted);
-    vertical-align: top;
-    width: 39%;
-  }
-  .glance .lab {
-    display: none;
-  }
   .vs h3.t {
     margin: 0;
   }
@@ -278,33 +221,5 @@ const jsonLd = graph(breadcrumbSchema(trail), comparisonSchema(c), faqSchema(c.f
     color: var(--accent-ink);
     text-underline-offset: 3px;
     overflow-wrap: anywhere;
-  }
-  @media (max-width: 40em) {
-    .glance thead {
-      display: none;
-    }
-    .glance tr {
-      display: grid;
-      gap: 6px;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--line);
-    }
-    .glance tr:last-child {
-      border-bottom: 0;
-    }
-    .glance th[scope='row'],
-    .glance td {
-      padding: 0;
-      border: 0;
-      width: auto;
-    }
-    .glance .lab {
-      display: inline;
-      color: var(--faint);
-      margin-right: 8px;
-    }
-    .glance .lab::after {
-      content: ':';
-    }
   }
 </style>

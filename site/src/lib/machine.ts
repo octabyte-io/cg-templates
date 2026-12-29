@@ -1,4 +1,5 @@
-import { EASE_LABEL, isSample, licenceKind, listNames, withSiteLinks, type Template } from './catalogue';
+import { EASE_LABEL, isSample, licenceKind, listNames, mergedProductsOf, withSiteLinks, type Template } from './catalogue';
+import { comparisonHeadings, mergedComparisonsOf, monthYear } from './compare';
 import { AFTER_DEPLOY_GUIDE, appFaq, HOW_IT_WORKS } from './copy';
 import { absolute, deployUrl } from './site';
 import type { Product } from '../products';
@@ -17,7 +18,7 @@ export function sitePages(): string[] {
   return [
     `- [All apps](${absolute('templates/')}): every app in the directory, filterable by category or by the tool it replaces.`,
     `- [How it works](${absolute('how-it-works/')}): what happens from choosing an app and clicking Deploy to opening it at its own web address.`,
-    `- [Comparisons](${absolute('compare/')}): each app side by side with the paid tool it replaces: features, pricing, hosting and how to switch.`,
+    `- [Comparisons](${absolute('compare/')}): selected apps side by side with the tool they replace: features, pricing, hosting and how to switch. Every other app's comparison is on its own page.`,
     `- [Guides](${absolute('guides/')}): guides to choosing one kind of self-hosted app, such as a headless CMS, across the catalogue.`,
     `- [Why Cloudgate](${absolute('why-cloudgate/')}): what a small team pays for per-seat tools against open-source apps on one server, and when a paid tool is still the better choice.`,
     `- [Add an app](${absolute('contribute/')}): how to add an open-source app to the directory from your browser: copy the starter folder on GitHub, fill it in and open a pull request.`,
@@ -45,6 +46,10 @@ export function appMarkdown(template: Template, level = 1): string {
   const h = (n: number) => '#'.repeat(level + n);
   const a = template;
   const replaced = a.alternativeTo.map((p) => p.name);
+  const versus = mergedComparisonsOf(a.id);
+  const versusIds = new Set(versus.map((c) => c.rival.id));
+  // As on the HTML page: a comparison with the first product already covers the switching notes.
+  const switching = a.alternativeTo.length && versusIds.has(a.alternativeTo[0].id) ? undefined : a.switching;
   const out: string[] = [];
 
   out.push(`${h(0)} ${a.name}`, '', `> ${a.tagline}`, '');
@@ -76,16 +81,42 @@ export function appMarkdown(template: Template, level = 1): string {
     out.push(`${h(1)} Replaces ${listNames(replaced)}`, '');
     out.push(
       `${a.name} does the same job as ${listNames(replaced)}.${
-        a.switching ? ' Here is what changes when you switch.' : ' It runs on a server of your own, so the cost stays the same however many people use it, and your data stays with you.'
+        switching ? ' Here is what changes when you switch.' : ' It runs on a server of your own, so the cost stays the same however many people use it, and your data stays with you.'
       }`,
       '',
     );
-    if (a.switching?.gain.length) {
-      out.push(`${h(2)} What you gain`, '', ...a.switching.gain.map((line) => `- ${line}`), '');
+    if (switching?.gain.length) {
+      out.push(`${h(2)} What you gain`, '', ...switching.gain.map((line) => `- ${line}`), '');
     }
-    if (a.switching?.different.length) {
-      out.push(`${h(2)} What is different`, '', ...a.switching.different.map((line) => `- ${line}`), '');
+    if (switching?.different.length) {
+      out.push(`${h(2)} What is different`, '', ...switching.different.map((line) => `- ${line}`), '');
     }
+  }
+
+  // Comparisons and alternatives copy that are part of this app's page (docs/adr/0005).
+  const inner = (markdown: string) => shiftHeadings(withSiteLinks(markdown, absolute()), level + 1);
+  for (const c of versus) {
+    const t = comparisonHeadings(c);
+    const cell = (text: string) => text.replace(/\|/g, '\\|');
+    out.push(
+      `${h(1)} ${c.app.name} vs ${c.rival.name}`, '', c.lede, '',
+      `| | ${c.app.name} | ${c.rival.name} |`,
+      '| --- | --- | --- |',
+      ...c.glance.map((row) => `| ${row.label} | ${cell(row.app)} | ${cell(row.vs)} |`),
+      '',
+      inner(c.bodyMarkdown), '',
+      `${h(2)} ${t.choose}`, '',
+      `${t.chooseApp}:`, '', ...c.chooseApp.map((line) => `- ${line}`), '',
+      `${t.chooseVs}:`, '', ...c.chooseVs.map((line) => `- ${line}`), '',
+      `${h(2)} ${t.moving}`, '', inner(c.moving), '',
+      `Facts checked in ${monthYear(c.checked)}. Sources: ${c.sources.map((s) => `[${s.title}](${s.url})`).join(', ')}`, '',
+    );
+  }
+  for (const { product, copy } of mergedProductsOf(a.id)) {
+    if (!copy) continue;
+    out.push(`${h(1)} Why look for an alternative to ${product.name}?`, '', inner(copy.whyMarkdown), '');
+    if (versusIds.has(product.id)) continue;
+    out.push(`${h(2)} How ${a.name} compares`, '', copy.apps[a.id].fit, '', `${h(2)} Moving from ${product.name}`, '', inner(copy.moving), '');
   }
 
   out.push(`${h(1)} What happens when you click Deploy?`, '', `Deploy link: ${deployUrl(a.id)}`, '');

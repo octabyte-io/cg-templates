@@ -4,6 +4,7 @@ import path from 'node:path';
 import { z } from 'astro/zod';
 import { marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
+import { currentPath } from '../merged.mjs';
 import { alternativesPages, getTemplate, getTemplates, isSample, type Template } from './catalogue';
 import { comparisons, monthYear } from './compare';
 
@@ -248,7 +249,7 @@ export function guides(): Guide[] {
 
 /** A guide's Markdown with its site links pointing at `root` (the base path for HTML, the full URL for Markdown copies). */
 function withLinks(markdown: string, root: string): string {
-  return markdown.replace(SITE_LINK, (_, target: string) => `](${root}${target})`);
+  return markdown.replace(SITE_LINK, (_, target: string) => `](${root}${currentPath(target)})`);
 }
 
 /** A section's Markdown as HTML, with site links under the site's base path. */

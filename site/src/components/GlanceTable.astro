@@ -1,0 +1,104 @@
+---
+import AppTile from './AppTile.astro';
+import ProductTile from './ProductTile.astro';
+import type { Comparison } from '../lib/compare';
+
+/** One comparison's facts side by side: the app, the rival, and a row for each thing compared. */
+interface Props {
+  c: Comparison;
+}
+const { c } = Astro.props;
+const a = c.app;
+const b = c.rival;
+---
+
+<div class="tablewrap">
+  <table class="glance">
+    <thead>
+      <tr>
+        <th scope="col"><span class="sr">What is compared</span></th>
+        <th scope="col">
+          <span class="who"><AppTile template={a} box={24} size={14} />{a.name}</span>
+        </th>
+        <th scope="col">
+          <span class="who">
+            {b.template ? <AppTile template={b.template} box={24} size={14} /> : <ProductTile product={b.product!} box={24} size={14} />}
+            {b.name}
+          </span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        c.glance.map((row) => (
+          <tr>
+            <th scope="row">{row.label}</th>
+            <td>
+              <span class="lab">{a.name}</span>
+              {row.app}
+            </td>
+            <td>
+              <span class="lab">{b.name}</span>
+              {row.vs}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .glance th[scope='row'] {
+    font-weight: 500;
+    color: var(--ink);
+    background: none;
+    font-size: 0.875rem;
+    width: 22%;
+    vertical-align: top;
+  }
+  .glance td {
+    color: var(--muted);
+    vertical-align: top;
+    width: 39%;
+  }
+  .glance .lab {
+    display: none;
+  }
+  @media (max-width: 40em) {
+    .glance thead {
+      display: none;
+    }
+    .glance tr {
+      display: grid;
+      gap: 6px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .glance tr:last-child {
+      border-bottom: 0;
+    }
+    .glance th[scope='row'],
+    .glance td {
+      padding: 0;
+      border: 0;
+      width: auto;
+    }
+    .glance .lab {
+      display: inline;
+      color: var(--faint);
+      margin-right: 8px;
+    }
+    .glance .lab::after {
+      content: ':';
+    }
+  }
+</style>

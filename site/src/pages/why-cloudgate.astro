@@ -5,7 +5,7 @@ import Chev from '../components/Chev.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Faq from '../components/Faq.astro';
 import ProductTile from '../components/ProductTile.astro';
-import { alternativesPages, getTemplate, isSample } from '../lib/catalogue';
+import { ownAlternativesPages, getTemplate, isSample } from '../lib/catalogue';
 import { breadcrumbSchema, faqSchema, graph } from '../lib/schema';
 import { cloudgate, href } from '../lib/site';
 import { PRODUCTS } from '../products';
@@ -42,7 +42,7 @@ const growth = [5, TEAM, 20, 40].map((people) => ({ people, paid: paidAt(people)
 const apps = paid.map((row) => row.app).filter((app) => app !== undefined);
 
 // A few alternatives pages to read next: the home page's swaps first, then the busiest.
-const nextReads = alternativesPages()
+const nextReads = ownAlternativesPages()
   .sort((a, b) => Number(Boolean(b.product.swap)) - Number(Boolean(a.product.swap)) || b.apps.length - a.apps.length)
   .slice(0, 3);
 

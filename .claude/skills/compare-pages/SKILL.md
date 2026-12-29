@@ -11,6 +11,9 @@ SearchFit steps are in `docs/compare-pages.md`: read it first, and give it to ev
 You (the session running this skill) are the **orchestrator**. Agents research and write; you check,
 build, commit, open the PR and merge. Don't write pages inline, because that serializes the work.
 
+A finished file shows as a section of its app's page. Only the slugs listed in `site/src/merged.mjs` get a
+`/compare/<slug>/` page (`docs/adr/0005`); don't add a new one to that list.
+
 ## 1. Before you start
 
 1. Read `CLAUDE.md`, `docs/compare-pages.md`, and two finished pages in `site/src/compare/`

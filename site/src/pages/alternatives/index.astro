@@ -5,6 +5,7 @@ import ProductTile from '../../components/ProductTile.astro';
 import { alternativesPages, lastUpdated } from '../../lib/catalogue';
 import { breadcrumbSchema, graph, pageListSchema } from '../../lib/schema';
 import { href } from '../../lib/site';
+import { alternativesPath, mergedAlternatives } from '../../merged.mjs';
 
 const pages = alternativesPages().sort((a, b) => b.apps.length - a.apps.length || a.product.name.localeCompare(b.product.name));
 // Tools with several apps get a card to compare; tools with one app get a compact A to Z list, so
@@ -30,7 +31,7 @@ const trail = [
     breadcrumbSchema(trail),
     pageListSchema(
       'Open-source alternatives to tools you pay for',
-      pages.map((page) => ({ name: `${page.product.name} alternatives`, path: `alternatives/${page.product.id}/` })),
+      pages.filter((page) => !mergedAlternatives.has(page.product.id)).map((page) => ({ name: `${page.product.name} alternatives`, path: `alternatives/${page.product.id}/` })),
     ),
   )}
 >
@@ -68,7 +69,7 @@ const trail = [
         <ul class="azlist">
           {single.map((page) => (
             <li>
-              <a href={href(`alternatives/${page.product.id}/`)}>{page.product.name} alternative</a>
+              <a href={href(alternativesPath(page.product.id))}>{page.product.name} alternative</a>
               <span>{page.apps[0].name}</span>
             </li>
           ))}

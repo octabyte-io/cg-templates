@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { mergedRedirects } from './src/merged.mjs';
 
 /**
  * Where the site is published. GitHub Pages serves a project site at
@@ -58,6 +59,8 @@ export default defineConfig({
    */
   redirects: {
     '/get-cloudgate': 'https://cloudgate.octabyte.io/self-hosted',
+    // Compare and alternatives pages that are now part of their app's page (docs/adr/0005).
+    ...mergedRedirects(base),
   },
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   integrations: [
