@@ -5,7 +5,8 @@
 # the containers' logs when something fails, and removes everything.
 #
 # - Pull requests: only the templates the pull request adds or changes, one job each.
-#   A change to this workflow tries every template.
+#   A change to this workflow tries a few small ones: every template is more jobs than
+#   GitHub allows in one run (256).
 # - Run workflow (Actions > Try > Run workflow): every template, or the ids you list.
 name: Try
 
@@ -31,7 +32,7 @@ concurrency:
 env:
   # The Cloudgate CLI release CI uses; keep it the same in check.yml, release.yml and try.yml.
   # Always a named version, never `latest`, so a new CLI release reaches CI only through a pull request.
-  CLOUDGATE_CLI: '@octabyte-io/cloudgate@0.1.1'
+  CLOUDGATE_CLI: '@octabyte-io/cloudgate@0.1.4'
 
 jobs:
   pick:
@@ -69,8 +70,8 @@ jobs:
           else
             changed=$(git diff --name-only "$BASE...$HEAD")
             if printf '%s\n' "$changed" | grep -qx '.github/workflows/try.yml'; then
-              echo "This workflow changed, so every template is tried."
-              ids=$all
+              echo "This workflow changed, so a few small templates are tried."
+              ids=$(printf '%s\n' "$all" | grep -xE 'gatus|memos|uptime-kuma')
             else
               # Templates the pull request touches that still exist (a deleted one has nothing to try).
               ids=$(printf '%s\n' "$changed" | sed -n 's#^templates/\([^/]*\)/.*#\1#p' | sort -u \
