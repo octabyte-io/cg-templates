@@ -1,15 +1,20 @@
-# Publishes the Template catalogue and the website from main.
+# Publishes the website and the Template catalogue from main.
 #
-# 1. catalogue: when templates/ changed since the newest release (or on a manual
-#    run with "force"), packs templates/ into catalogue.zip with Cloudgate's own
-#    `template pack`, checks the zip as an install will read it, and publishes it
-#    as a new GitHub release marked latest. Every Cloudgate install reads
+# 1. pack: packs templates/ into catalogue.zip with Cloudgate's own `template pack` and
+#    checks the zip as an install will read it. The zip names each logo by its sha256 and
+#    holds none (cloudgate ADR-0099); pack writes the logos beside it.
+# 2. site: builds the website, and adds logos/<sha256>.svg|png for every logo a template
+#    has now or ever had on main. A Pages deploy replaces the whole site, so an older
+#    catalogue's logos stay up only because each build puts them back.
+# 3. deploy: deploys it to GitHub Pages.
+# 4. release: when templates/ or the CLI that packs it changed since the newest release (or
+#    on a manual run with "force"), checks that every logo the new catalogue names is live,
+#    then publishes catalogue.zip as a new GitHub release marked latest. Every Cloudgate
+#    install reads
 #    https://github.com/octabyte-io/cg-templates/releases/latest/download/catalogue.zip
-#    (cloudgate ADR-0062, ADR-0072), so a release is the moment templates go live.
+#    (cloudgate ADR-0062, ADR-0072), so a release is the moment templates go live, and it
+#    waits for the deploy: an install fetches the logos as soon as it reads the catalogue.
 #    Releases are never edited: a change is a new release.
-# 2. site: builds the website and deploys it to GitHub Pages, but only once Pages
-#    is turned on (Settings > Pages > Source: GitHub Actions). Until then the
-#    build still runs, so a broken site fails here, and the deploy is skipped.
 name: Release
 
 on:
@@ -19,6 +24,7 @@ on:
       - 'templates/**'
       - 'site/**'
       - '.github/workflows/release.yml'
+      - '.github/scripts/**'
   workflow_dispatch:
     inputs:
       force:
@@ -31,20 +37,21 @@ permissions:
 
 env:
   # The Cloudgate CLI release CI uses; keep it the same in check.yml, release.yml and try.yml.
-  CLOUDGATE_CLI: '@octabyte-io/cloudgate@0.1.1'
+  CLOUDGATE_CLI: '@octabyte-io/cloudgate@0.1.4'
+  # Where a Cloudgate install fetches the official catalogue's logos; built into Cloudgate.
+  LOGO_ADDRESS: https://cgt.octabyte.io/logos/
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  catalogue:
+  pack:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: write
     outputs:
-      tag: ${{ steps.publish.outputs.tag }}
+      publish: ${{ steps.changed.outputs.publish }}
+      cli: ${{ steps.cli.outputs.version }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -55,6 +62,7 @@ jobs:
       - name: Decide whether templates changed since the newest release
         id: changed
         run: |
+          cli_at() { git show "$1:.github/workflows/release.yml" | grep -m1 'CLOUDGATE_CLI:'; }
           latest=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
           if [ "${{ inputs.force }}" = "true" ]; then
             echo "Forced by hand."
@@ -65,6 +73,9 @@ jobs:
           elif ! git rev-parse -q --verify "refs/tags/$latest" >/dev/null; then
             echo "The newest release's tag $latest is not in this clone; publishing to be safe."
             echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif [ "$(cli_at "$latest")" != "$(cli_at HEAD)" ]; then
+            echo "The Cloudgate CLI that packs the catalogue changed since $latest."
+            echo "publish=true" >> "$GITHUB_OUTPUT"
           elif git diff --quiet "$latest" HEAD -- templates; then
             echo "templates/ is unchanged since $latest; no new catalogue."
             echo "publish=false" >> "$GITHUB_OUTPUT"
@@ -74,27 +85,19 @@ jobs:
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: pnpm/action-setup@v4
-        if: steps.changed.outputs.publish == 'true'
-        with:
-          version: 10
-
       - uses: actions/setup-node@v4
-        if: steps.changed.outputs.publish == 'true'
         with:
           node-version: 22
 
-      # A named release, never npm's `latest`: that tag is a placeholder that prints a
-      # notice and exits 0, so a check run through it would pass without checking anything.
+      # A named release, never npm's `latest`, so a new CLI reaches the catalogue only
+      # through a pull request.
       - name: Install the Cloudgate CLI
-        if: steps.changed.outputs.publish == 'true'
         id: cli
         run: |
           npm install --global --no-fund --no-audit "$CLOUDGATE_CLI"
           echo "version=$(cloudgate --version)" >> "$GITHUB_OUTPUT"
 
       - name: Pack and check catalogue.zip
-        if: steps.changed.outputs.publish == 'true'
         run: |
           mkdir -p out
           # Writes nothing, and fails, if any template would be hidden.
@@ -103,36 +106,17 @@ jobs:
           cloudgate template check out/catalogue.zip
           (cd out && sha256sum catalogue.zip > catalogue.zip.sha256)
 
-      - name: Publish the release
-        if: steps.changed.outputs.publish == 'true'
-        id: publish
-        run: |
-          tag="v$(date -u +%Y.%m.%d)-${GITHUB_SHA::7}"
-          {
-            echo "Template catalogue built from ${GITHUB_SHA::12}, checked with the Cloudgate CLI ${{ steps.cli.outputs.version }}."
-            echo
-            echo "Cloudgate installs read the newest release through"
-            echo "\`https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/catalogue.zip\`."
-            echo
-            echo "| Template | Version |"
-            echo "|---|---|"
-            for f in templates/*/template.yaml; do
-              name=$(sed -n 's/^name: *//p' "$f" | head -1 | tr -d '"')
-              version=$(sed -n 's/^version: *//p' "$f" | head -1 | tr -d '"')
-              echo "| $name | $version |"
-            done
-          } > out/notes.md
-          gh release create "$tag" out/catalogue.zip out/catalogue.zip.sha256 \
-            --target "$GITHUB_SHA" \
-            --title "Catalogue $tag" \
-            --notes-file out/notes.md \
-            --latest
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "Published $tag" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalogue
+          path: out
+          if-no-files-found: error
 
   site:
+    needs: pack
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The build takes 11 to 15 minutes with some 800 templates.
+    timeout-minutes: 45
     outputs:
       pages: ${{ steps.pages.outputs.enabled }}
     steps:
@@ -150,7 +134,7 @@ jobs:
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "GitHub Pages is off: the site is built and checked, not deployed. Turn it on in Settings > Pages (Source: GitHub Actions)." >> "$GITHUB_STEP_SUMMARY"
+            echo "GitHub Pages is off: the site is built and checked, not deployed, and no catalogue is released, since its logos would not be live. Turn it on in Settings > Pages (Source: GitHub Actions)." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       # Where Pages serves the site: https://<owner>.github.io/<repo>/, or the root of the
@@ -197,13 +181,23 @@ jobs:
         working-directory: site
         run: pnpm build
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalogue
+          path: out
+
+      - name: Add every logo by its hash
+        run: |
+          cp out/logos/* site/dist/logos/
+          .github/scripts/collect-logos.sh site/dist/logos
+
       - uses: actions/upload-pages-artifact@v3
         if: steps.pages.outputs.enabled == 'true'
         with:
           path: site/dist
 
   deploy:
-    needs: [catalogue, site]
+    needs: site
     if: needs.site.outputs.pages == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -215,3 +209,54 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  release:
+    needs: [pack, deploy]
+    if: needs.pack.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CLI_VERSION: ${{ needs.pack.outputs.cli }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalogue
+          path: out
+
+      - name: Check every logo is live
+        run: |
+          unzip -p out/catalogue.zip catalogue.json > catalogue.json
+          node .github/scripts/check-live-logos.mjs catalogue.json "$LOGO_ADDRESS"
+
+      - name: Publish the release
+        run: |
+          tag="v$(date -u +%Y.%m.%d)-${GITHUB_SHA::7}"
+          {
+            echo "Template catalogue built from ${GITHUB_SHA::12}, checked with the Cloudgate CLI $CLI_VERSION."
+            echo
+            echo "Cloudgate installs read the newest release through"
+            echo "\`https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/catalogue.zip\`."
+            echo
+            echo "| Template | Version |"
+            echo "|---|---|"
+            for f in templates/*/template.yaml; do
+              name=$(sed -n 's/^name: *//p' "$f" | head -1 | tr -d '"')
+              version=$(sed -n 's/^version: *//p' "$f" | head -1 | tr -d '"')
+              echo "| $name | $version |"
+            done
+          } > out/notes.md
+          gh release create "$tag" out/catalogue.zip out/catalogue.zip.sha256 \
+            --target "$GITHUB_SHA" \
+            --title "Catalogue $tag" \
+            --notes-file out/notes.md \
+            --latest
+          echo "Published $tag" >> "$GITHUB_STEP_SUMMARY"
