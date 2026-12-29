@@ -31,8 +31,7 @@ Each app page is built from its folder (ADR-0003):
 | `screenshots/` | images listed in `screenshots` |
 
 `src/categories.ts` is the fixed category list and `src/products.ts` the proprietary tools an app can
-replace; a product with two or more apps gets an `/alternatives/<id>/` page, and with one its copy is a
-section of that app's page (`src/merged.mjs`, `docs/adr/0005`). A template that breaks
+replace; each product with at least one app gets an `/alternatives/<id>/` page. A template that breaks
 a rule fails the build with the file, the field and what to change.
 
 Until `templates/` holds a template, the site renders `sample-templates/` instead, shows a "Sample data"

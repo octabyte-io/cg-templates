@@ -6,7 +6,6 @@ import { parse as parseYaml } from 'yaml';
 import { getTemplate, getTemplates, isSample, markdownHtml, type Template } from './catalogue';
 import { href } from './site';
 import { productById, type Product } from '../products';
-import { mergedCompare } from '../merged.mjs';
 
 /**
  * Compare pages: one app from the catalogue against one rival, at `/compare/<app>-vs-<rival>/`.
@@ -194,16 +193,6 @@ export function comparisons(): Comparison[] {
   return [...cache];
 }
 
-/** The compare pages published at their own address; the rest are sections of their app's page. */
-export function ownComparisons(): Comparison[] {
-  return comparisons().filter((c) => !mergedCompare.has(c.slug));
-}
-
-/** The comparisons shown on an app's own page. */
-export function mergedComparisonsOf(templateId: string): Comparison[] {
-  return comparisons().filter((c) => mergedCompare.get(c.slug) === templateId);
-}
-
 /** The compare pages an app appears on, as the app or as the rival. */
 export function comparisonsFor(templateId: string): Comparison[] {
   return comparisons().filter((c) => c.app.id === templateId || c.rival.template?.id === templateId);
@@ -225,7 +214,7 @@ export function comparisonTitle(c: Comparison): string {
 /** Other compare pages to read next: the same rival first, then the same category. */
 export function relatedComparisons(c: Comparison, limit = 4): Comparison[] {
   const tags = new Set(c.app.tags);
-  const scored = ownComparisons()
+  const scored = comparisons()
     .filter((other) => other.slug !== c.slug)
     .map((other) => ({
       other,
@@ -242,7 +231,7 @@ export function relatedComparisons(c: Comparison, limit = 4): Comparison[] {
     .map(({ other }) => other);
   // The next page in the same category, in A to Z order and wrapping round, always takes a place, so
   // every compare page is linked from at least one other one, however few neighbours it scores with.
-  const ring = ownComparisons()
+  const ring = comparisons()
     .filter((other) => other.app.category.id === c.app.category.id)
     .sort((a, b) => a.slug.localeCompare(b.slug));
   const next = ring.length > 1 ? ring[(ring.findIndex((other) => other.slug === c.slug) + 1) % ring.length] : undefined;
