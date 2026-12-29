@@ -7,15 +7,13 @@ import Crumbs from '../../components/Crumbs.astro';
 import ConsoleDeploy from '../../components/ConsoleDeploy.astro';
 import Ease from '../../components/Ease.astro';
 import Faq from '../../components/Faq.astro';
-import GlanceTable from '../../components/GlanceTable.astro';
 import ProductMark from '../../components/ProductMark.astro';
 import Screens from '../../components/Screens.astro';
-import { alternativesPages, getTemplates, mergedProductsOf, licenceKind, listNames, markdownHtml, relatedTemplates, type Template } from '../../lib/catalogue';
+import { alternativesPages, getTemplates, licenceKind, listNames, markdownHtml, relatedTemplates, type Template } from '../../lib/catalogue';
 import { AFTER_DEPLOY_GUIDE, appFaq, HOW_IT_WORKS } from '../../lib/copy';
-import { comparisonHeadings, comparisonsFor, mergedComparisonsOf, monthYear } from '../../lib/compare';
+import { comparisonsFor } from '../../lib/compare';
 import { breadcrumbSchema, faqSchema, graph, howToSchema, softwareSchema } from '../../lib/schema';
 import { cloudgate, deployUrl, formatDate, href, userGuide } from '../../lib/site';
-import { alternativesPath, comparePath, mergedAlternatives } from '../../merged.mjs';
 
 export function getStaticPaths() {
   return getTemplates().map((template) => ({ params: { id: template.id }, props: { template } }));
@@ -33,21 +31,14 @@ const replacedNames = a.alternativeTo.map((p) => p.name);
 const altPages = new Map(alternativesPages().map((page) => [page.product.id, page]));
 // Link the alternatives page that compares the most apps, or else the first product's page.
 const mainAlt =
-  a.alternativeTo.find((p) => (altPages.get(p.id)?.apps.length ?? 0) > 1) ??
-  a.alternativeTo.find((p) => altPages.has(p.id) && !mergedAlternatives.has(p.id));
+  a.alternativeTo.find((p) => (altPages.get(p.id)?.apps.length ?? 0) > 1) ?? a.alternativeTo.find((p) => altPages.has(p.id));
 const mainAltMany = mainAlt ? (altPages.get(mainAlt.id)?.apps.length ?? 0) > 1 : false;
 const easeNote =
   a.easeNote ?? (a.ease === 'easy' ? 'Ready to use right after setup.' : 'Takes a few extra minutes to configure after it starts.');
 const deploy = deployUrl(a.id);
-// Comparisons and alternatives copy that are part of this page rather than pages of their own (docs/adr/0005).
-const versus = mergedComparisonsOf(a.id);
-const versusIds = new Set(versus.map((c) => c.rival.id));
-const replacing = mergedProductsOf(a.id).filter((page) => page.copy);
-// The switching notes are written against the first product, so a comparison with it here already covers them.
-const switching = replacedNames.length && versusIds.has(a.alternativeTo[0].id) ? undefined : a.switching;
-// Head-to-heads this app is on that live elsewhere: their own page, or the other app's page.
-const compared = comparisonsFor(a.id).filter((c) => !versus.includes(c)).map((c) => ({
-  path: comparePath(c.slug),
+// Head-to-head pages this app is on, as the app or as the rival.
+const compared = comparisonsFor(a.id).map((c) => ({
+  path: `compare/${c.slug}/`,
   label: c.app.id === a.id ? `${a.name} vs ${c.rival.name}` : `${c.app.name} vs ${a.name}`,
 }));
 
@@ -160,15 +151,15 @@ const jsonLd = graph(breadcrumbSchema(trail), softwareSchema(a), howToSchema(a, 
           <div class="blk">
             <h2 class="h2">Replaces {listNames(replacedNames)}</h2>
             <p class="muted measure">
-              {a.name} does the same job as {a.alternativeTo.map((p, index) => (<>{index > 0 && (index === a.alternativeTo.length - 1 ? ' and ' : ', ')}{altPages.has(p.id) ? <a href={href(alternativesPath(p.id))}>{p.name}</a> : p.name}</>))}.
-              {switching ? ' Here is what changes when you switch.' : ' It runs on a server of your own, so the cost stays the same however many people use it, and your data stays with you.'}
+              {a.name} does the same job as {a.alternativeTo.map((p, index) => (<>{index > 0 && (index === a.alternativeTo.length - 1 ? ' and ' : ', ')}{altPages.has(p.id) ? <a href={href(`alternatives/${p.id}/`)}>{p.name}</a> : p.name}</>))}.
+              {a.switching ? ' Here is what changes when you switch.' : ' It runs on a server of your own, so the cost stays the same however many people use it, and your data stays with you.'}
             </p>
-            {switching && (
+            {a.switching && (
               <div class="vs">
                 <div>
                   <span class="t">What you gain</span>
                   <ul>
-                    {switching.gain.map((line) => (
+                    {a.switching.gain.map((line) => (
                       <li>{line}</li>
                     ))}
                   </ul>
@@ -176,7 +167,7 @@ const jsonLd = graph(breadcrumbSchema(trail), softwareSchema(a), howToSchema(a, 
                 <div>
                   <span class="t">What is different</span>
                   <ul>
-                    {switching.different.map((line) => (
+                    {a.switching.different.map((line) => (
                       <li>{line}</li>
                     ))}
                   </ul>
@@ -214,56 +205,6 @@ const jsonLd = graph(breadcrumbSchema(trail), softwareSchema(a), howToSchema(a, 
             </div>
           </div>
         )
-      }
-
-      {
-        versus.map((c) => {
-          const t = comparisonHeadings(c);
-          return (
-            <section class="blk versus" id={`vs-${c.rival.id}`} aria-labelledby={`vs-${c.rival.id}-title`}>
-              <h2 class="h2" id={`vs-${c.rival.id}-title`}>{c.app.name} vs {c.rival.name}</h2>
-              <p class="muted measure">{c.lede}</p>
-              <GlanceTable c={c} />
-              <div class="prose" set:html={c.bodyHtml} />
-              <h3 class="h3">{t.choose}</h3>
-              <div class="vs">
-                <div>
-                  <h4 class="t">{t.chooseApp}</h4>
-                  <ul>{c.chooseApp.map((line) => <li>{line}</li>)}</ul>
-                </div>
-                <div>
-                  <h4 class="t">{t.chooseVs}</h4>
-                  <ul>{c.chooseVs.map((line) => <li>{line}</li>)}</ul>
-                </div>
-              </div>
-              <h3 class="h3">{t.moving}</h3>
-              <div class="prose" set:html={c.movingHtml} />
-              <p class="asrc">
-                Facts checked in {monthYear(c.checked)}. Prices and plans change, so check {c.rival.name}’s own site before you decide. Sources:{' '}
-                {c.sources.map((s, index) => (
-                  <>{index > 0 && ', '}<a href={s.url} rel="noopener">{s.title}</a></>
-                ))}
-              </p>
-            </section>
-          );
-        })
-      }
-
-      {
-        replacing.map(({ product, copy }) => (
-          <section class="blk versus" id={`replace-${product.id}`} aria-labelledby={`replace-${product.id}-title`}>
-            <h2 class="h2" id={`replace-${product.id}-title`}>Why look for an alternative to {product.name}?</h2>
-            <div class="prose" set:html={copy!.whyHtml} />
-            {!versusIds.has(product.id) && (
-              <>
-                <h3 class="h3">How {a.name} compares</h3>
-                <p class="muted measure">{copy!.apps[a.id].fit}</p>
-                <h3 class="h3">Moving from {product.name}</h3>
-                <div class="prose" set:html={copy!.movingHtml} />
-              </>
-            )}
-          </section>
-        ))
       }
 
       <div class="blk" id="deploy">
@@ -404,12 +345,6 @@ const jsonLd = graph(breadcrumbSchema(trail), softwareSchema(a), howToSchema(a, 
     gap: 8px;
   }
   /* After you deploy: the same headings for every app, one row each, in a card like the deploy steps */
-  .versus {
-    scroll-margin-top: calc(var(--hh) + 16px);
-  }
-  .versus h4.t {
-    margin: 0;
-  }
   #after-deploy {
     scroll-margin-top: calc(var(--hh) + 16px);
   }
