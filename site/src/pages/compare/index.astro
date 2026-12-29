@@ -2,11 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import { usedCategories } from '../../lib/catalogue';
-import { comparisons } from '../../lib/compare';
+import { ownComparisons } from '../../lib/compare';
 import { breadcrumbSchema, graph, pageListSchema } from '../../lib/schema';
 import { href } from '../../lib/site';
 
-const all = comparisons();
+const all = ownComparisons();
 // Grouped by the app's category, in the fixed category order, so a reader finds their kind of tool.
 const groups = usedCategories()
   .map((category) => ({ category, items: all.filter((c) => c.app.category.id === category.id) }))

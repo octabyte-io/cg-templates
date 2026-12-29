@@ -9,6 +9,7 @@ import { licenceKind, type Template } from '../../lib/catalogue';
 import { comparisons, monthYear } from '../../lib/compare';
 import { GUIDE_HEADINGS, guides, sectionHtml, type Guide } from '../../lib/guides';
 import { breadcrumbSchema, faqSchema, graph, guideSchema } from '../../lib/schema';
+import { comparePath } from '../../merged.mjs';
 import { deployUrl, href } from '../../lib/site';
 
 export function getStaticPaths() {
@@ -169,7 +170,7 @@ const jsonLd = graph(
                       About {app.name} <Chev />
                     </a>
                     {cmp && (
-                      <a class="btn sm ghost" href={href(`compare/${cmp.slug}/`)}>
+                      <a class="btn sm ghost" href={href(comparePath(cmp.slug))}>
                         {cmp.app.name} vs {cmp.rival.name} <Chev />
                       </a>
                     )}

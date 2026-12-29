@@ -4,6 +4,11 @@ Each template gets a head-to-head page against the tool people weigh it against:
 **n8n vs Zapier**, **GoToSocial vs Mastodon**. It lives at `/compare/<app>-vs-<rival>/` and answers the
 search "<app> vs <rival>" and the question an answer engine is asked: "Should I use <app> or <rival>?"
 
+**Most comparisons are a section of the app's page, not a page of their own**
+([ADR-0005](adr/0005-comparisons-are-part-of-the-app-page-unless-people-search-for-them.md)): a new file shows on
+`/templates/<app>/`, and only the ones listed in `site/src/merged.mjs` are published at `/compare/<slug>/`. The file
+and its rules are the same either way.
+
 It is not the alternatives page. `/alternatives/<product>/` lists every app that replaces one paid tool;
 a compare page goes deep on one pair, with the rival's real prices and features, and says honestly when
 the rival is the better choice.

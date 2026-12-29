@@ -7,6 +7,7 @@ import { marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import { imageSize } from './image-size';
 import { href } from './site';
+import { currentPath, mergedAlternatives } from '../merged.mjs';
 import { categoryById, type Category } from '../categories';
 import { productById, PRODUCTS, type Product } from '../products';
 
@@ -474,7 +475,7 @@ function siteLinkProblem(target: string): string | undefined {
 
 /** An app's Markdown with its site links pointing under `root` (the base path for HTML, the full URL for Markdown copies). */
 export function withSiteLinks(markdown: string, root: string): string {
-  return markdown.replace(SITE_LINK, (_, target: string) => `](${root}${target})`);
+  return markdown.replace(SITE_LINK, (_, target: string) => `](${root}${currentPath(target)})`);
 }
 
 /** An app's Markdown as HTML, with its site links under the site's base path. */
@@ -588,6 +589,16 @@ function readAlternativeCopy(product: Product, apps: Template[]): AlternativeCop
 
 let altCache: { product: Product; apps: Template[]; copy?: AlternativeCopy }[] | undefined;
 
+/** The alternatives pages published at their own address; the rest are sections of their one app's page. */
+export function ownAlternativesPages() {
+  return alternativesPages().filter((page) => !mergedAlternatives.has(page.product.id));
+}
+
+/** The products whose alternatives page is part of this app's page, with their copy. */
+export function mergedProductsOf(templateId: string) {
+  return alternativesPages().filter((page) => mergedAlternatives.get(page.product.id) === templateId);
+}
+
 export function alternativesPages(): { product: Product; apps: Template[]; copy?: AlternativeCopy }[] {
   if (altCache) return [...altCache];
   const templates = getTemplates();
@@ -618,7 +629,7 @@ export function relatedAlternatives(product: Product, limit = 6): { product: Pro
   if (!own) return [];
   const categories = new Set(own.apps.map((app) => app.category.id));
   const appIds = new Set(own.apps.map((app) => app.id));
-  return pages
+  return ownAlternativesPages()
     .filter((page) => page.product.id !== product.id)
     .map((page) => ({
       page,

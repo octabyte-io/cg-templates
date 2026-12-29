@@ -6,6 +6,7 @@ import { alternativesPages, getTemplates, lastUpdated, licenceKind, usedCategori
 import type { Category } from '../../categories';
 import { breadcrumbSchema, graph, itemListSchema } from '../../lib/schema';
 import { href } from '../../lib/site';
+import { alternativesPath } from '../../merged.mjs';
 
 export function getStaticPaths() {
   return usedCategories().map((category) => ({ params: { id: category.id }, props: { category } }));
@@ -81,7 +82,7 @@ const description = fitting ?? category.lede;
         <ul class="azlist">
           {replacedPages.map((page) => (
             <li>
-              <a href={href(`alternatives/${page.product.id}/`)}>
+              <a href={href(alternativesPath(page.product.id))}>
                 {page.product.name} {page.apps.length === 1 ? 'alternative' : 'alternatives'}
               </a>
               <span>{page.apps.length} {page.apps.length === 1 ? 'app' : 'apps'}</span>
