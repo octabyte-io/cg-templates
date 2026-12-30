@@ -48,7 +48,7 @@ The page renders, in order: the two logos and the H1 "<App> vs <Rival>", the led
 **at a glance** table, **how they differ** (the body), **should you choose <App> or <Rival>?**
 (`chooseApp` / `chooseVs`), **moving from <Rival> to <App>**, the FAQ (also `FAQPage` JSON-LD), the
 sources with the month they were checked, and more comparisons. A Markdown copy is published at
-`/compare/<slug>.md`, and every page is listed in `/compare/`, `llms.txt`, `llms-full.txt` and the sitemap.
+`/compare/<slug>.md`, and every page is listed in `/compare/`, `llms-comparisons.txt`, `llms-full.txt` and the sitemap.
 The app's page and the rival's alternatives page link to it.
 
 ## Choosing the rival
@@ -148,7 +148,7 @@ from the repository root. It sorts the existing pages into four groups:
   `[Lightdash](../../templates/lightdash/)`, and correct anything the text says about it ("has no
   template", "not covered here", an old fact).
 - **D. Same category.** Counted only. Their "More comparisons" list, the `/compare/` index, the
-  alternatives pages' buttons, `llms.txt` and the sitemap update themselves from the files, so they
+  alternatives pages' buttons, `llms-comparisons.txt` and the sitemap update themselves from the files, so they
   need no edit.
 
 Edits follow the same rules as new pages: facts you checked, `sources` added for any new fact, and

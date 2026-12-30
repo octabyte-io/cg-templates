@@ -44,3 +44,5 @@ faq:
 Google Analytics is Google's free tool for measuring website visitors: how many people come, where from, what they read and whether they buy or sign up. Since 2023 the only version is Google Analytics 4 (GA4), which is built around events.
 
 Website owners look for an alternative for three reasons. GA4 is complex, and many people only need a handful of numbers that are hard to find in it. It sets cookies and sends visitor data to Google, so in the EU and UK it usually needs a consent banner, and visitors who decline are not counted. In 2022 several European data protection authorities ruled that using it broke EU privacy law; the legal position has changed since, but many organisations now prefer to keep visitor data on their own server. Self-hosted tools such as Plausible, Umami and Matomo do that, and the first two need no cookies at all.
+
+To compare nine of them by cookies, stored data and server size, see [the best self-hosted web analytics compared](../../guides/best-self-hosted-web-analytics/).

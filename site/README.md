@@ -59,7 +59,9 @@ image, a robots meta tag that allows large image previews and full snippets, and
 node (or `ItemPage`, `CollectionPage`, `AboutPage`) to each indexable page, tied to the site, its
 breadcrumb, its main entity and its last-updated date, so the graph reads as one set of facts. The build
 also writes a sitemap with `<lastmod>` from git history, `robots.txt`, `llms.txt`, `llms-full.txt`,
-`templates.json` and a Markdown copy of each app page at `/templates/<id>.md`.
+`templates.json` and a Markdown copy of each app page at `/templates/<id>.md`. `llms.txt` stays short enough
+to read in one go: it links to `llms-alternatives.txt`, `llms-comparisons.txt` and a Markdown list of each
+category's apps at `/categories/<id>.md`, which hold the long lists.
 
 Crawlers read `robots.txt` only at a domain's root. On the custom domain the site is served at the root,
 so its `robots.txt` and the sitemap it names are found; served under `/cg-templates/` on
