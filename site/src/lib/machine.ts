@@ -32,6 +32,12 @@ export function markdownUrl(template: Template): string {
   return absolute(`templates/${template.id}.md`);
 }
 
+/** One app as a line of a Markdown list: what it does and what it replaces. */
+export function appLine(template: Template): string {
+  const replaces = template.alternativeTo.length ? ` Replaces ${listNames(template.alternativeTo.map((p) => p.name))}.` : '';
+  return `- [${template.name}](${appUrl(template)}): ${template.description}${replaces}`;
+}
+
 /** The ease line a visitor reads in the page's facts card. */
 export function easeText(template: Template): string {
   const note =

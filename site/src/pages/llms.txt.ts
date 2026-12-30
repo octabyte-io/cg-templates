@@ -1,12 +1,12 @@
 import type { APIRoute } from 'astro';
-import { alternativesPages, getTemplates, GITHUB_REPO, isSample, listNames, usedCategories, licenceKind } from '../lib/catalogue';
+import { alternativesPages, getTemplates, GITHUB_REPO, isSample, licenceKind, popularSwaps, usedCategories } from '../lib/catalogue';
 import { HOW_IT_WORKS } from '../lib/copy';
 import { comparisons } from '../lib/compare';
 import { guides } from '../lib/guides';
-import { appUrl, markdownUrl, SAMPLE_NOTE, sitePages } from '../lib/machine';
+import { appLine, markdownUrl, SAMPLE_NOTE, sitePages } from '../lib/machine';
 import { absolute, cloudgate, deployUrl, HOSTED_URL, SITE_DESCRIPTION, SITE_NAME, userGuide } from '../lib/site';
 
-/** The llmstxt.org index: what the site is, then one line per page worth reading. */
+/** The llmstxt.org index: what the site is, then where to read more. */
 function body(): string {
   const templates = getTemplates();
   // The example app in the site-wide text: the first one whose name starts with a letter,
@@ -59,32 +59,28 @@ function body(): string {
     '',
   );
 
-  out.push('## Apps', '');
-  for (const t of templates) {
-    const replaces = t.alternativeTo.length ? ` Replaces ${listNames(t.alternativeTo.map((p) => p.name))}.` : '';
-    out.push(`- [${t.name}](${appUrl(t)}): ${t.description}${replaces}`);
-  }
-  out.push('');
-
-  const alternatives = alternativesPages();
-  if (alternatives.length) {
-    out.push('## Alternatives', '');
-    for (const { product, apps } of alternatives) {
-      out.push(
-        `- [${apps.every((app) => licenceKind(app.license).openSource) ? 'Open-source' : 'Self-hosted'} ${apps.length === 1 ? 'alternative' : 'alternatives'} to ${product.name}](${absolute(`alternatives/${product.id}/`)}): ${listNames(apps.map((app) => app.name))}, for ${product.job}.`,
-      );
+  const swaps = popularSwaps();
+  if (swaps.length) {
+    out.push('## Popular apps', '');
+    const seen = new Set<string>();
+    for (const { app } of swaps) {
+      if (seen.has(app.id)) continue;
+      seen.add(app.id);
+      out.push(appLine(app));
     }
     out.push('');
   }
 
-  const compared = comparisons();
-  if (compared.length) {
-    out.push('## Comparisons', '');
-    for (const c of compared) {
-      out.push(`- [${c.app.name} vs ${c.rival.name}](${absolute(`compare/${c.slug}/`)}): ${c.description}`);
-    }
-    out.push('');
-  }
+  // Thousands of links would make this file too long for an assistant to read in one go, so the
+  // full lists are files of their own, and each category's Markdown copy lists its apps.
+  out.push(
+    '## Full lists',
+    '',
+    `- [Alternatives](${absolute('llms-alternatives.txt')}): the ${alternativesPages().length} paid tools the apps here replace, each with its alternatives page and the apps on it.`,
+    `- [Comparisons](${absolute('llms-comparisons.txt')}): all ${comparisons().length} "app vs paid tool" pages, one line each.`,
+    `- [Apps](${absolute('templates.json')}): all ${templates.length} apps as JSON, with links to each page, Markdown copy and logo. For one kind of app, use its category below.`,
+    '',
+  );
 
   const guideList = guides();
   if (guideList.length) {
@@ -95,9 +91,9 @@ function body(): string {
     out.push('');
   }
 
-  out.push('## Categories', '');
+  out.push('## Categories', '', 'Each link is a Markdown list of the category\'s apps, with what each one does and replaces.', '');
   for (const category of usedCategories()) {
-    out.push(`- [${category.name}](${absolute(`categories/${category.id}/`)}): ${category.lede} (${category.count} ${category.count === 1 ? 'app' : 'apps'})`);
+    out.push(`- [${category.name}](${absolute(`categories/${category.id}.md`)}): ${category.lede} (${category.count} ${category.count === 1 ? 'app' : 'apps'})`);
   }
   out.push('');
 
@@ -105,7 +101,6 @@ function body(): string {
     '## Optional',
     '',
     `- [Everything in one file](${absolute('llms-full.txt')}): every app page, alternatives page, comparison and guide as Markdown.`,
-    `- [Machine-readable index](${absolute('templates.json')}): every app as JSON, with links to its page, Markdown copy and logo.`,
     `- Markdown copy of each app page: ${absolute('templates/')}<id>.md${example ? `, for example [${example.name}](${markdownUrl(example)})` : ''}.`,
     `- [Source on GitHub](${GITHUB_REPO}): every app's template folder; add an app with a pull request.`,
     '',

@@ -19,8 +19,10 @@ const total = templates.length;
 const openCount = openSourceCount();
 const categories = usedCategories();
 const swaps = popularSwaps();
-// The home page shows a first screenful; the rest are a click away, and all of them are on /templates/.
+// The home page's HTML holds a first screenful of cards. The script below fetches the rest from
+// /templates/, which holds every card, when a visitor searches, picks a category or asks for more.
 const PAGE = 8;
+const firstApps = templates.slice(0, PAGE);
 
 // The stage draws how deploying works with real apps from the catalogue: n8n first when it is there,
 // then a few apps people often swap to. Each needs a screenshot; the address is an example on the
@@ -74,7 +76,7 @@ const faq = [
   },
 ];
 
-const jsonLd = graph(websiteSchema(), itemListSchema(templates, 'Open-source apps on Cloudgate'), faqSchema(faq));
+const jsonLd = graph(websiteSchema(), itemListSchema(firstApps, 'Open-source apps on Cloudgate'), faqSchema(faq));
 ---
 
 <Base
@@ -223,9 +225,9 @@ const jsonLd = graph(websiteSchema(), itemListSchema(templates, 'Open-source app
     </div>
     <FilterBar categories={categories} total={total} />
     <div class="gridwrap pad">
-      <Fragment set:html={productSymbols(templates.flatMap((template) => template.alternativeTo.slice(0, 1)))} />
+      <div id="marks" set:html={productSymbols(firstApps.flatMap((template) => template.alternativeTo.slice(0, 1)))} />
       <div class="grid" id="grid">
-        {templates.map((template, i) => <Card template={template} sharedMarks eager={i < 6} />)}
+        {firstApps.map((template, i) => <Card template={template} sharedMarks eager={i < 6} />)}
         <div class="empty" id="empty" hidden>
           <p class="msg" id="emptyMsg"></p>
           <p class="hint">Try a tool you pay for, like Zapier, Notion or Slack. If the app you need is missing, you can add it.</p>
@@ -235,7 +237,7 @@ const jsonLd = graph(websiteSchema(), itemListSchema(templates, 'Open-source app
           </div>
         </div>
       </div>
-      <div id="moreWrap" data-page={PAGE}>
+      <div id="moreWrap" data-total={total} data-all={href('templates/')}>
         <p class="fine" id="count" aria-live="polite"></p>
       </div>
       <p class="fine legend">
@@ -295,9 +297,12 @@ const jsonLd = graph(websiteSchema(), itemListSchema(templates, 'Open-source app
 </style>
 
 <script>
-  // Category tabs, the filter box and "Load more". Every card is in the HTML, so the page reads
-  // completely without JavaScript; this only narrows what is shown.
-  const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+  // Category tabs, the filter box and "Load more". The HTML holds the first cards and a link to the
+  // full list, so the page works without JavaScript. The other cards come from the all-apps page the
+  // first time they are needed, so a visitor who never searches doesn't download them.
+  const grid = document.getElementById('grid') as HTMLElement;
+  const marks = document.getElementById('marks') as HTMLElement;
+  let cards = [...grid.querySelectorAll<HTMLElement>('[data-card]')];
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
   const input = document.getElementById('q') as HTMLInputElement;
   const empty = document.getElementById('empty') as HTMLElement;
@@ -305,18 +310,64 @@ const jsonLd = graph(websiteSchema(), itemListSchema(templates, 'Open-source app
   const clear = document.getElementById('clear') as HTMLButtonElement;
   const wrap = document.getElementById('moreWrap') as HTMLElement;
   const count = document.getElementById('count') as HTMLElement;
-  const page = Number(wrap.dataset.page);
-  const total = cards.length;
+  const total = Number(wrap.dataset.total);
+  const allUrl = wrap.dataset.all!;
   let cat = new URLSearchParams(location.search).get('category') ?? '';
-  let shown = page;
+  let shown = cards.length;
+  let loading: Promise<void> | undefined;
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const more = document.createElement('button');
   more.className = 'more';
   more.type = 'button';
   more.addEventListener('click', () => {
     shown = total;
-    render(true);
+    update(true);
   });
+
+  /** Adds the cards this page doesn't have yet, with the marks they draw, from the all-apps page. */
+  function loadAll(): Promise<void> {
+    if (cards.length >= total) return Promise.resolve();
+    loading ??= (async () => {
+      const response = await fetch(allUrl);
+      if (!response.ok) throw new Error(`${allUrl} answered ${response.status}`);
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const have = new Set(cards.map((c) => c.getAttribute('href')));
+      const added = [...page.querySelectorAll<HTMLElement>('[data-card]')].filter((c) => !have.has(c.getAttribute('href')));
+      if (!added.length) throw new Error(`${allUrl} has no cards`);
+      const symbols = page.querySelector('symbol[id^="pm-"]')?.closest('svg');
+      if (symbols) marks.replaceChildren(document.importNode(symbols, true));
+      const fragment = document.createDocumentFragment();
+      for (const card of added) {
+        const copy = document.importNode(card, true);
+        copy.hidden = true;
+        fragment.append(copy);
+      }
+      grid.insertBefore(fragment, empty);
+      cards = [...grid.querySelectorAll<HTMLElement>('[data-card]')];
+    })().catch((error) => {
+      loading = undefined;
+      throw error;
+    });
+    return loading;
+  }
+
+  /** Shows what the filter asks for, fetching the other cards first when it needs them. */
+  async function update(animate = false) {
+    if (cards.length < total && (cat || input.value.trim() || shown >= total)) {
+      count.textContent = 'Loading apps…';
+      press();
+      try {
+        await loadAll();
+      } catch {
+        const link = document.createElement('a');
+        link.href = allUrl;
+        link.textContent = `See all ${total} apps on one page`;
+        count.replaceChildren('The other apps did not load. ', link);
+        return;
+      }
+    }
+    render(animate);
+  }
 
   /**
    * Cards that a click brought into view rise in, a few at a time. Typing in the filter box
@@ -335,6 +386,8 @@ const jsonLd = graph(websiteSchema(), itemListSchema(templates, 'Open-source app
     );
   }
 
+  const press = () => tabs.forEach((t) => t.setAttribute('aria-pressed', String((t.dataset.tab ?? '') === cat)));
+
   function render(animate = false) {
     const before = new Set(cards.filter((c) => !c.hidden));
     const q = input.value.trim().toLowerCase();
@@ -342,7 +395,7 @@ const jsonLd = graph(websiteSchema(), itemListSchema(templates, 'Open-source app
     const matches = cards.filter((c) => (!cat || c.dataset.cat === cat) && (!q || q.split(/\s+/).every((word) => (c.dataset.q ?? '').includes(word))));
     const visible = filtered ? matches : matches.slice(0, shown);
     cards.forEach((c) => (c.hidden = !visible.includes(c)));
-    tabs.forEach((t) => t.setAttribute('aria-pressed', String((t.dataset.tab ?? '') === cat)));
+    press();
     if (animate) enter(visible.filter((c) => !before.has(c)));
     const catName = tabs.find((t) => t.dataset.tab === cat)?.dataset.label;
     empty.hidden = matches.length > 0;
@@ -363,19 +416,23 @@ const jsonLd = graph(websiteSchema(), itemListSchema(templates, 'Open-source app
   tabs.forEach((t) =>
     t.addEventListener('click', () => {
       cat = t.dataset.tab ?? '';
-      render(true);
+      update(true);
       t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }),
   );
-  input.addEventListener('input', () => render());
+  input.addEventListener('input', () => update());
+  // Reaching for the search box or a category starts the download, so the cards are there sooner.
+  const warm = () => void loadAll().catch(() => {});
+  document.querySelector('.fbar')?.addEventListener('pointerenter', warm, { once: true });
+  input.addEventListener('focus', warm, { once: true });
   clear.addEventListener('click', () => {
     cat = '';
     input.value = '';
-    render();
+    update();
     input.focus();
   });
   input.value = new URLSearchParams(location.search).get('q') ?? input.value;
-  render();
+  update();
 </script>
 
 <script>
