@@ -1,0 +1,35 @@
+<clickhouse>
+    <!-- Opening the bare address (no query) leads to the SQL page instead of a plain "Ok.". -->
+    <http_server_default_response><![CDATA[<!DOCTYPE html><meta http-equiv="refresh" content="0; url=/play"><a href="/play">Open the SQL page</a>]]></http_server_default_response>
+
+    <!-- Show warnings and errors in the container's log, and keep the log files small
+         (the image keeps up to ten files of 1000 MB for each log). -->
+    <logger>
+        <level>information</level>
+        <console>1</console>
+        <console_log_level>warning</console_log_level>
+        <size>100M</size>
+        <count>3</count>
+    </logger>
+
+    <!-- Send no crash reports to ClickHouse. -->
+    <send_crash_reports>
+        <enabled>false</enabled>
+        <send_logical_errors>false</send_logical_errors>
+    </send_crash_reports>
+
+    <!-- ClickHouse's advice for servers with less than 16 GB of memory
+         (https://clickhouse.com/docs, "Using less than 16GB of RAM"): a smaller mark cache and
+         fewer of the server's own log tables. -->
+    <mark_cache_size>524288000</mark_cache_size>
+    <text_log remove="1"/>
+    <trace_log remove="1"/>
+
+    <!-- The two metric tables stay on because the built-in /dashboard page reads them. These log
+         tables have no time limit by default and would slowly fill the disk. -->
+    <metric_log><ttl>event_date + INTERVAL 14 DAY DELETE</ttl></metric_log>
+    <asynchronous_metric_log><ttl>event_date + INTERVAL 14 DAY DELETE</ttl></asynchronous_metric_log>
+    <error_log><ttl>event_date + INTERVAL 14 DAY DELETE</ttl></error_log>
+    <query_metric_log><ttl>event_date + INTERVAL 14 DAY DELETE</ttl></query_metric_log>
+    <part_log><ttl>event_date + INTERVAL 14 DAY DELETE</ttl></part_log>
+</clickhouse>

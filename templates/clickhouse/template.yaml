@@ -1,0 +1,22 @@
+name: ClickHouse
+description: "Self-hosted ClickHouse is an open-source column database for fast SQL reports on large tables of events, orders and logs, on a server you control."
+version: "26.8.81.5"
+tags: [snowflake alternative, bigquery alternative, redshift alternative, data warehouse, columnar database, olap database, real-time analytics]
+links:
+  website: https://clickhouse.com
+  docs: https://clickhouse.com/docs
+  source: https://github.com/ClickHouse/ClickHouse
+cloudgate: "0.3.11"
+compose: app
+size: large
+inputs:
+  # Password of the "default" user for the SQL page (/play), the HTTP interface and the native protocol.
+  CLICKHOUSE_PASSWORD: { generate: password }
+signIn:
+  username: { value: default }
+  password: CLICKHOUSE_PASSWORD
+  path: /play
+domains:
+  - { service: clickhouse, port: 8123 }
+files:
+  - { path: clickhouse/cloudgate.xml }

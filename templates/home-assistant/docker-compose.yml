@@ -1,0 +1,28 @@
+# From Home Assistant's official container guide
+# (www.home-assistant.io/installation/linux#install-home-assistant-container),
+# without its host networking, privileged mode and D-Bus mount. So devices are
+# added by address instead of being discovered, and USB and Bluetooth adapters
+# plugged into the server are not available.
+services:
+  home-assistant:
+    image: homeassistant/home-assistant:2026.12.4
+    restart: unless-stopped
+    # Trusts Cloudgate's proxy (files/start.sh.txt), then starts the image as usual.
+    entrypoint: ["sh", "/cloudgate/start.sh"]
+    # The official guide's advice: time to close the database cleanly.
+    stop_grace_period: 60s
+    environment:
+      TZ: ${TZ:-UTC}
+    volumes:
+      # Settings, accounts, automations, history and backups.
+      - home-assistant-config:/config
+      - ../files/start.sh.txt:/cloudgate/start.sh:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8123/manifest.json"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 180s
+
+volumes:
+  home-assistant-config:

@@ -1,0 +1,30 @@
+name: phpMyAdmin
+description: "Self-hosted phpMyAdmin manages your MySQL and MariaDB databases from a browser: browse and edit tables, run SQL, and import or export data."
+version: "5.2.3"
+tags: [phpmyadmin, mysql gui, mariadb gui, mysql admin tool, web database manager, navicat alternative]
+links:
+  website: https://www.phpmyadmin.net
+  docs: https://docs.phpmyadmin.net
+  source: https://github.com/phpmyadmin/phpmyadmin
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  PMA_ABSOLUTE_URI: { value: "{{domains.phpmyadmin.url}}/" }
+  # Encrypts the database password phpMyAdmin keeps in the browser's cookie.
+  BLOWFISH_SECRET: { generate: hex }
+  PMA_HOSTS:
+    ask:
+      label: Database host
+      description: The address of your MySQL or MariaDB server. For a database made in Cloudgate on the same server, copy Host from its Credentials tab. For one elsewhere, type its public address. Separate several with commas. Not localhost.
+      pattern: "[A-Za-z0-9._-]+( *, *[A-Za-z0-9._-]+)*"
+  PMA_PORTS:
+    ask:
+      label: Database port
+      description: 3306 unless your database uses another port. With several hosts, list their ports in the same order, separated by commas.
+      default: "3306"
+      pattern: "[0-9]+( *, *[0-9]+)*"
+domains:
+  - { service: phpmyadmin, port: 80 }
+files:
+  - { path: cloudgate.php.txt }

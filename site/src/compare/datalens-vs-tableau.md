@@ -82,7 +82,7 @@ Self-hosted DataLens has no licence fee, no paid edition and no user limit. Your
 
 ### Data sources: databases only
 
-DataLens reads data live from PostgreSQL, ClickHouse, MySQL, Microsoft SQL Server, Oracle, Greenplum, Trino and YDB, without copying it in. It has no spreadsheet upload, so data in Excel or CSV files must go into a database first.
+DataLens reads data live from PostgreSQL, [ClickHouse](../../templates/clickhouse/), MySQL, Microsoft SQL Server, Oracle, Greenplum, Trino and YDB, without copying it in. It has no spreadsheet upload, so data in Excel or CSV files must go into a database first.
 
 Tableau reads databases, Excel and CSV files and many cloud sources, can take extracts for speed, and has Tableau Prep for cleaning and reshaping data.
 

@@ -96,4 +96,4 @@ Sortly has apps for iPhone and Android that work offline. Kept has no app-store 
 
 Sortly runs in its own cloud, with support and integrations such as QuickBooks Online on Premium, and Slack, Microsoft Teams and webhooks. Kept runs on your own server, so your photos and receipts stay with you, and you look after its updates and backups.
 
-Kept adds things of its own: a 3D map of each home, office or storage unit, vehicle records, PDF reports, connections to Home Assistant and Paperless-ngx, and optional AI from a provider you choose. It works fully without AI. Kept is a young project, mostly built by one maintainer.
+Kept adds things of its own: a 3D map of each home, office or storage unit, vehicle records, PDF reports, connections to [Home Assistant](../../templates/home-assistant/) and Paperless-ngx, and optional AI from a provider you choose. It works fully without AI. Kept is a young project, mostly built by one maintainer.

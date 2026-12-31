@@ -96,7 +96,7 @@ Google says Timeline is not available in Maps on a computer; you see it in the G
 
 ### How each one records
 
-Google Maps Timeline records on its own once you turn it on. Dawarich does not: each phone needs a tracking app pointed at your server, such as the Dawarich app, OwnTracks, Overland, GPSLogger or Home Assistant.
+Google Maps Timeline records on its own once you turn it on. Dawarich does not: each phone needs a tracking app pointed at your server, such as the Dawarich app, OwnTracks, Overland, GPSLogger or [Home Assistant](../../templates/home-assistant/).
 
 ### Timeline, trips and stats
 

@@ -1,0 +1,13 @@
+<?php
+// Read by the image's config.inc.php after its own settings (every *.php in
+// /etc/phpmyadmin/conf.d).
+
+// The key that encrypts the login cookie. The image makes a new one whenever its
+// container is recreated, which signs everyone out; this one stays the same.
+$cfg['blowfish_secret'] = hash('sha256', (string) getenv('BLOWFISH_SECRET'), true);
+
+// The login page is public, so refuse database accounts that have no password.
+// The image allows them.
+foreach (array_keys($cfg['Servers']) as $serverId) {
+    $cfg['Servers'][$serverId]['AllowNoPassword'] = false;
+}

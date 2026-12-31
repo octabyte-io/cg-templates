@@ -647,7 +647,7 @@ export function licenceKind(license: string): { label: string; openSource: boole
   if (/^Freeware/i.test(license)) {
     return { label: 'Free, closed source', openSource: false, note: 'Free to use; the maker does not publish the code for this version.' };
   }
-  if (/^(BUSL|SUL|FSL|MSCL|Elastic|SSPL|Commons-Clause|Open-WebUI|LobeHub|NPL|WPL|Proprietary|FIT2CLOUD|erxes|Evolution-API|Reloop|Countly|PolyForm)/i.test(license)) {
+  if (/^(BUSL|SUL|FSL|MSCL|Elastic|SSPL|Commons-Clause|Open-WebUI|LobeHub|NPL|WPL|Proprietary|FIT2CLOUD|erxes|Evolution-API|Reloop|Countly|PolyForm|Dify)/i.test(license)) {
     return license.startsWith('SUL')
       ? { label: 'Fair-code', openSource: false, note: 'Free to use and change for your own business; reselling it needs the maker’s permission.' }
       : { label: 'Source-available', openSource: false, note: 'The code is public, with conditions an open-source licence does not have.' };

@@ -1,0 +1,66 @@
+# From Prometheus's Docker install
+# (https://prometheus.io/docs/prometheus/latest/installation/): the
+# prom/prometheus image with its config file and a named volume. Added here:
+# - a sign-in proxy in front, because Prometheus is open to anyone by default;
+# - node-exporter, so there are server metrics to look at from the start.
+services:
+  # Anyone with the address could otherwise read every metric. This proxy asks
+  # for the username "admin" and the generated password first. Grafana and other
+  # tools that query Prometheus send the same username and password (basic auth).
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    # Caddy needs a bcrypt hash of the password; make it at each start.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - export BASIC_AUTH_HASH="$$(caddy hash-password --plaintext "$$ADMIN_PASSWORD")" && exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ../files/Caddyfile.txt:/etc/caddy/Caddyfile:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    command:
+      # The first two are the image's own defaults, which "command" replaces.
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.external-url=${PROMETHEUS_URL}
+      # Load an edited prometheus.yml without a restart.
+      - --config.auto-reload
+    volumes:
+      - ../files/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
+
+  # Metrics about the server itself. The official setup gives node-exporter the
+  # host's network, process list and whole disk; here it runs as an ordinary
+  # container, so only the collectors whose numbers are server-wide in any
+  # container are on. Disk space and network traffic are left out: a container
+  # sees only its own.
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    restart: unless-stopped
+    command:
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.diskstats
+      - --collector.loadavg
+      - --collector.meminfo
+      - --collector.pressure
+      - --collector.stat
+      - --collector.time
+      - --collector.vmstat
+
+volumes:
+  prometheus-data:

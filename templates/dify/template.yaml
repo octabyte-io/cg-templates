@@ -1,0 +1,31 @@
+name: Dify
+description: "Self-hosted Dify is a visual builder for AI chatbots, agents and workflows that use your own documents, replacing tools like Copilot Studio."
+version: "1.21.1"
+tags: [ai app builder, ai workflow builder, ai agent builder, ai chatbot builder, rag, copilot studio alternative, voiceflow alternative]
+links:
+  website: https://dify.ai
+  docs: https://docs.dify.ai
+  source: https://github.com/langgenius/dify
+cloudgate: "0.3.11"
+compose: app
+# Ten containers and a one-shot setup job. Dify asks for at least 2 CPU cores and 4 GB of
+# memory. Measured: about 2.5 GB just after setup, most of it the API, its worker and its
+# scheduler (about 630 MB each at rest). Plugins and large documents use more.
+size: large
+inputs:
+  APP_URL: { value: "{{domains.dify-proxy.url}}" }
+  SECRET_KEY: { generate: hex }
+  DB_PASSWORD: { generate: password }
+  REDIS_PASSWORD: { generate: password }
+  SANDBOX_API_KEY: { generate: hex }
+  PLUGIN_DAEMON_KEY: { generate: hex }
+  PLUGIN_INNER_API_KEY: { generate: hex }
+signIn:
+  firstVisit:
+    path: /install
+    note: "Create the admin account straight away; until then anyone who opens the address can claim it."
+domains:
+  - { service: dify-proxy, port: 80 }
+files:
+  - { path: nginx.conf }
+  - { path: squid.conf }

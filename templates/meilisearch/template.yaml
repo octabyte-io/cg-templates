@@ -1,0 +1,19 @@
+name: Meilisearch
+description: "Self-hosted Meilisearch is an open-source search engine for websites, shops and apps. It forgives typos and keeps its index on disk, not only in memory."
+version: "v1.60.2"
+tags: [algolia alternative, meilisearch cloud alternative, search api, site search, typo tolerant search, instant search, search engine for website]
+links:
+  website: https://www.meilisearch.com
+  docs: https://www.meilisearch.com/docs
+  source: https://github.com/meilisearch/meilisearch
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The master key: it opens every index and lists the narrower API keys.
+  # Production mode refuses to start with one shorter than 16 bytes.
+  MEILI_MASTER_KEY: { generate: hex }
+signIn:
+  password: MEILI_MASTER_KEY
+domains:
+  - { service: meilisearch, port: 7700 }

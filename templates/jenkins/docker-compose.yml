@@ -1,0 +1,34 @@
+services:
+  jenkins:
+    # The official image: the current long-term support (LTS) release on Java 21.
+    image: jenkins/jenkins:2.580.3-lts-jdk21
+    restart: unless-stopped
+    # Hands the password to files/first-admin.groovy.txt in a private file and
+    # takes it out of the environment, because every build would otherwise
+    # inherit it and could print it in its log. Then starts Jenkins as the
+    # image does.
+    entrypoint:
+      - bash
+      - -ec
+      - |
+        (umask 077; printf %s "$$ADMIN_PASSWORD" > /tmp/first-admin-password)
+        unset ADMIN_PASSWORD
+        exec /usr/bin/tini -- /usr/local/bin/jenkins.sh
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # The public address, used for links in emails and webhooks.
+      JENKINS_ROOT_URL: ${JENKINS_ROOT_URL}
+    volumes:
+      # Everything Jenkins keeps: settings, plugins, jobs, builds and secrets.
+      - jenkins-home:/var/jenkins_home
+      # Copied into Jenkins' home on each start (".override" replaces the last copy).
+      - ../files/first-admin.groovy.txt:/usr/share/jenkins/ref/init.groovy.d/first-admin.groovy.override:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/login"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
+
+volumes:
+  jenkins-home:

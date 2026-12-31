@@ -1,0 +1,61 @@
+#!/bin/sh
+# Home Assistant answers "400: Bad Request" to every request that comes through a
+# reverse proxy it was not told to trust. Since 2026.8 that setting lives in
+# /config/.storage/http (Settings > System > Network > HTTP server). An "http:"
+# block in configuration.yaml is only tried for 5 minutes and then undone unless
+# an administrator confirms it, so the setting is written to the store itself.
+#
+# Runs at every container start, but changes nothing once "Trust X-Forwarded-For"
+# is on, so later changes made in Home Assistant are kept. configuration.yaml and
+# its include files are left for Home Assistant to create.
+python3 -I - <<'PY' || echo "cloudgate: could not set the trusted proxies" >&2
+import json
+import os
+from datetime import datetime, timezone
+
+PATH = "/config/.storage/http"
+PROXY = {
+    "use_x_forwarded_for": True,
+    # The private networks Cloudgate's proxy connects from.
+    "trusted_proxies": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
+}
+
+try:
+    with open(PATH, encoding="utf-8") as file:
+        store = json.load(file)
+except FileNotFoundError:
+    # First start: Home Assistant's own defaults, as version 2026.12 stores them.
+    store = {
+        "version": 3,
+        "minor_version": 2,
+        "key": "http",
+        "data": {
+            "stable": {
+                "server_port": 8123,
+                "ssl_peer_certificate_remote": False,
+                "cors_allowed_origins": ["https://cast.home-assistant.io"],
+                "login_attempts_threshold": -1,
+                "ip_ban_enabled": True,
+                "ssl_profile": "intermediate_v6",
+                "use_x_frame_options": True,
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "error": None,
+                "error_message": None,
+            },
+            "pending": None,
+            "yaml_migration_done": True,
+        },
+    }
+
+# "stable" is the confirmed configuration; stores from before 2026.8 are flat.
+stable = store["data"].get("stable", store["data"])
+if not stable.get("use_x_forwarded_for"):
+    stable.update(PROXY)
+    os.makedirs(os.path.dirname(PATH), exist_ok=True)
+    with open(PATH + ".new", "w", encoding="utf-8") as file:
+        json.dump(store, file, indent=2)
+    os.chmod(PATH + ".new", 0o600)
+    os.replace(PATH + ".new", PATH)
+    print("cloudgate: Home Assistant now trusts the reverse proxy")
+PY
+exec /init

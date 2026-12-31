@@ -1,0 +1,20 @@
+name: Home Assistant
+description: "Self-hosted Home Assistant puts smart devices from many brands on one dashboard with your own automations, in place of a Homey or SmartThings account."
+version: "2026.12.4"
+tags: [home assistant, home automation, smart home, smart home dashboard, iot, homey alternative, smartthings alternative]
+links:
+  website: https://www.home-assistant.io
+  docs: https://www.home-assistant.io/docs/
+  source: https://github.com/home-assistant/core
+cloudgate: "0.3.11"
+compose: app
+# Home Assistant's own installation pages ask for at least 2 GB of memory.
+size: medium
+signIn:
+  firstVisit:
+    path: /onboarding.html
+    note: "Create the owner account; the first person to open Home Assistant makes it."
+domains:
+  - { service: home-assistant, port: 8123 }
+files:
+  - { path: start.sh.txt }

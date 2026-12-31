@@ -1,0 +1,29 @@
+# From Meilisearch's Docker guide (https://www.meilisearch.com/docs/guides/docker).
+# getmeili/meilisearch is the free Community Edition; the Enterprise Edition,
+# which needs a commercial agreement in production, is a separate image
+# (getmeili/meilisearch-enterprise).
+services:
+  meilisearch:
+    image: getmeili/meilisearch:v1.60.2
+    restart: unless-stopped
+    environment:
+      # Production mode: a master key is required and the built-in search
+      # preview page is off, so the web address answers with the API only
+      # (GET / and GET /health need no key). For a dashboard, use the
+      # meilisearch-ui template.
+      MEILI_ENV: production
+      # Sent as "Authorization: Bearer <key>". Use it to read the default search
+      # and admin keys (GET /keys), and give websites the search key only.
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meilisearch-data:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  meilisearch-data:

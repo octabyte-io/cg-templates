@@ -1,0 +1,20 @@
+name: Syncthing
+description: "Self-hosted Syncthing keeps folders the same on your computers and server, replacing cloud folder sync with encrypted transfers between devices."
+version: "2.2.0"
+tags: [file sync, folder sync, resilio sync alternative, dropbox alternative, onedrive alternative, peer to peer file sync]
+links:
+  website: https://syncthing.net
+  docs: https://docs.syncthing.net
+  source: https://github.com/syncthing/syncthing
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  # The password of the user "admin", set before the first start only. To change it
+  # later, use Actions > Settings > GUI in Syncthing.
+  SYNCTHING_GUI_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: SYNCTHING_GUI_PASSWORD
+domains:
+  - { service: syncthing, port: 8384 }

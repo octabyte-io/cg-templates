@@ -98,4 +98,4 @@ ThoughtSpot queries your data where it lives, across more than 30 sources, witho
 
 ThoughtSpot is built for large organisations: row- and column-level security, SAML single sign-on, audit logs, permission groups and embedding in your own product.
 
-SQLBot keeps data apart in workspaces with data permissions, and can be embedded in web pages or called from tools such as n8n and Dify through MCP. Its documentation is partly in Chinese, and its reporting features are far fewer than ThoughtSpot's.
+SQLBot keeps data apart in workspaces with data permissions, and can be embedded in web pages or called from tools such as n8n and [Dify](../../templates/dify/) through MCP. Its documentation is partly in Chinese, and its reporting features are far fewer than ThoughtSpot's.

@@ -1,0 +1,23 @@
+name: Jenkins
+description: "Jenkins is a self-hosted CI/CD server that builds, tests and deploys your software when the code changes. Free and open source, with no build credits."
+version: "2.580.3-lts-jdk21"
+tags: [ci cd, circleci alternative, teamcity alternative, bamboo alternative, continuous integration, build automation, jenkins pipeline]
+links:
+  website: https://www.jenkins.io
+  docs: https://www.jenkins.io/doc/
+  source: https://github.com/jenkinsci/jenkins
+cloudgate: "0.3.11"
+compose: app
+size: medium
+inputs:
+  JENKINS_ROOT_URL: { value: "{{domains.jenkins.url}}" }
+  # The password of the first administrator, "admin". Read only on the first
+  # start; change it later in Jenkins itself.
+  ADMIN_PASSWORD: { generate: password }
+signIn:
+  username: { value: admin }
+  password: ADMIN_PASSWORD
+domains:
+  - { service: jenkins, port: 8080 }
+files:
+  - { path: first-admin.groovy.txt }

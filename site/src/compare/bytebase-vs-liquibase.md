@@ -92,7 +92,7 @@ Bytebase also sells a cloud service. On Bytebase Community your cost is the serv
 
 ### A web app against a command-line tool
 
-Liquibase is a command-line tool. Developers write changesets in a changelog file, in SQL, XML, YAML or JSON, keep it in Git, and the Liquibase CLI applies pending changes to each database, usually as a step in Jenkins, GitHub Actions, GitLab CI or Azure DevOps. There is nothing to host.
+Liquibase is a command-line tool. Developers write changesets in a changelog file, in SQL, XML, YAML or JSON, keep it in Git, and the Liquibase CLI applies pending changes to each database, usually as a step in [Jenkins](../../templates/jenkins/), GitHub Actions, GitLab CI or Azure DevOps. There is nothing to host.
 
 Bytebase is a server with a web interface. A developer writes the SQL in a plan, or pushes it to GitHub or GitLab, Bytebase checks it, a teammate reviews it, and Bytebase rolls it out to test and then production. The trade-off is that you run and back up the Bytebase server and its PostgreSQL database, and Bytebase must reach every database over the network.
 

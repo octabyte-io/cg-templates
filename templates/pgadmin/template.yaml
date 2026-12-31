@@ -1,0 +1,24 @@
+name: pgAdmin
+description: "Self-hosted pgAdmin manages PostgreSQL databases from your browser: run SQL, edit tables and take backups, without a paid desktop client."
+version: "9.20.0"
+tags: [postgresql gui, postgres admin tool, datagrip alternative, navicat alternative, sql editor, database management]
+links:
+  website: https://www.pgadmin.org
+  docs: https://www.pgadmin.org/docs/pgadmin4/latest/
+  source: https://github.com/pgadmin-org/pgadmin4
+cloudgate: "0.3.11"
+compose: app
+size: small
+inputs:
+  ADMIN_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: You sign in with this email. Use one on a real domain; pgAdmin refuses made-up endings such as .local. Cloudgate creates a strong password for it, shown afterwards on the app's variables page.
+      format: email
+signIn:
+  username: ADMIN_EMAIL
+  password: ADMIN_PASSWORD
+  path: /login
+domains:
+  - { service: pgadmin, port: 80 }

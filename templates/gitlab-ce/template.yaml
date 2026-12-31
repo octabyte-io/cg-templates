@@ -1,0 +1,51 @@
+name: GitLab CE
+description: "Self-hosted GitLab Community Edition: Git code hosting, code reviews, issues and CI/CD pipelines in one app on your server, in place of GitHub or Bitbucket."
+version: "19.7.0-ce.0"
+tags: [git server, code hosting, code review, ci cd, devops platform, github alternative, bitbucket alternative]
+links:
+  website: https://about.gitlab.com
+  docs: https://docs.gitlab.com
+  source: https://gitlab.com/gitlab-org/gitlab-foss
+cloudgate: "0.3.11"
+compose: app
+# GitLab's requirements ask for at least 8 GB of memory on one small server.
+size: xlarge
+inputs:
+  GITLAB_URL: { value: "{{domains.gitlab.url}}" }
+  # Password of the first admin, "root". Read only when the database is created.
+  GITLAB_ROOT_PASSWORD: { generate: password }
+  ADMIN_EMAIL:
+    ask:
+      label: Admin email
+      description: The email address of the first administrator account (username root).
+      format: email
+  SMTP_HOST:
+    ask:
+      label: Email server (SMTP host)
+      description: Optional. GitLab emails invitations, notifications and password resets. Without an email server no emails are sent. You can add it later on the app's variables page.
+      required: false
+  SMTP_PORT:
+    ask:
+      label: Email server port
+      description: Usually 587. Port 465 also works.
+      default: "587"
+      required: false
+  SMTP_USER:
+    ask:
+      label: Email server username
+      required: false
+  SMTP_PASSWORD:
+    ask:
+      label: Email server password
+      required: false
+  SMTP_FROM:
+    ask:
+      label: Sender address
+      description: The address GitLab's emails come from, for example gitlab@yourcompany.com. Most email servers need one.
+      format: email
+      required: false
+signIn:
+  username: { value: root }
+  password: GITLAB_ROOT_PASSWORD
+domains:
+  - { service: gitlab, port: 80 }

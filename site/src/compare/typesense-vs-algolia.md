@@ -95,6 +95,8 @@ Both give instant, typo-tolerant search as people type, with filters, facets, sy
 
 Typesense's own migration guide puts it at about 85% of Algolia's features.
 
+[Meilisearch](../../templates/meilisearch/) is another free search engine you can run on your own server; [Meilisearch vs Typesense](../meilisearch-vs-typesense/) compares the two.
+
 ### What Algolia has that Typesense lacks
 
 - **A dashboard.** Algolia has a web dashboard for indexes, analytics and merchandising. Self-hosted Typesense has none; you work through its API or client libraries.

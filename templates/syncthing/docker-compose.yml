@@ -1,0 +1,45 @@
+# From README-Docker.md in the Syncthing repository (v2.2.0), without its host
+# networking and published ports. Port 22000 is not open to the internet, so this
+# server reaches other devices through its own outgoing connections or, when neither
+# side can be dialled directly, through Syncthing's public relays (slower, still
+# end-to-end encrypted).
+services:
+  syncthing:
+    image: syncthing/syncthing:2.2.0
+    restart: unless-stopped
+    # The name this device first shows to the others.
+    hostname: syncthing
+    # Syncthing starts with no login. Before the very first start, `syncthing generate`
+    # writes the configuration with the "admin" login in it; the web page only starts
+    # after that succeeded. Later starts keep whatever is set in the app.
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        if [ ! -s "$$STHOMEDIR/config.xml" ]; then
+          printf '%s\n' "$$SYNCTHING_GUI_PASSWORD" |
+            /bin/entrypoint.sh /bin/syncthing generate --gui-user=admin --gui-password=-
+        fi
+        unset SYNCTHING_GUI_PASSWORD
+        exec /bin/entrypoint.sh /bin/syncthing serve
+    environment:
+      SYNCTHING_GUI_PASSWORD: ${SYNCTHING_GUI_PASSWORD:?}
+      # Not a loopback address, so Syncthing's "Host check error" does not apply to
+      # requests for the app's own domain.
+      STGUIADDRESS: 0.0.0.0:8384
+      STNOPORTPROBING: "true"
+      # There is no browser to open in the container.
+      STNOBROWSER: "true"
+    volumes:
+      # The synced folders, and Syncthing's keys, settings and index in config/.
+      - syncthing-data:/var/syncthing
+    healthcheck:
+      # The image's own check, run more often.
+      test: ["CMD-SHELL", "curl -fsS -m 2 http://127.0.0.1:8384/rest/noauth/health | grep -q OK"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  syncthing-data:

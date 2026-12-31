@@ -87,7 +87,7 @@ Middleware has no licence fee and no user limit. Your cost is the server it runs
 
 LinearB is a cloud service: it connects to your Git provider and keeps your metrics on its side. Teams with self-managed GitHub, GitLab or Jira servers need the on-prem agent, which is an Enterprise feature. EU data hosting costs 20% more.
 
-Middleware runs on a server you choose, so your pull request data and the access token it uses stay with you. It reaches GitHub Enterprise and self-managed GitLab directly by their address. The trade-off is that you look after the server, updates and backups. Middleware has no user accounts of its own, so Cloudgate puts a sign-in in front of it.
+Middleware runs on a server you choose, so your pull request data and the access token it uses stay with you. It reaches GitHub Enterprise and self-managed [GitLab](../../templates/gitlab-ce/) directly by their address. The trade-off is that you look after the server, updates and backups. Middleware has no user accounts of its own, so Cloudgate puts a sign-in in front of it.
 
 ### How each works out DORA metrics
 

@@ -96,7 +96,7 @@ Some parts of the Meilisearch repository, such as sharding, are an Enterprise Ed
 
 ### The dashboard: Meilisearch-UI and Algolia's
 
-A bare Meilisearch server is an API. Meilisearch-UI adds a browser dashboard where you:
+A bare [Meilisearch](../../templates/meilisearch/) server is an API. Meilisearch-UI adds a browser dashboard where you:
 
 - create and delete indexes and see how many documents each holds;
 - upload records as a JSON file, then update or delete a single document from the results;

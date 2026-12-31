@@ -110,4 +110,4 @@ Baby Buddy gives no predictions or advice. It records and charts, so you spot ro
 
 Huckleberry is a phone app for iPhone and Android, and your child's records are kept in Huckleberry's cloud. You can export a CSV file for each child.
 
-Baby Buddy runs in any browser on a phone or computer, in more than 25 languages. There is an Android app, a community-made iPhone companion and a Home Assistant integration. Your records stay on your own server, and you can export them to a spreadsheet at any time.
+Baby Buddy runs in any browser on a phone or computer, in more than 25 languages. There is an Android app, a community-made iPhone companion and a [Home Assistant](../../templates/home-assistant/) integration. Your records stay on your own server, and you can export them to a spreadsheet at any time.

@@ -98,4 +98,4 @@ In Tody, the whole household seeing the same live plan on their own phones is pa
 
 ### Reminders and smart home
 
-Tody reminds you in the app. Donetick sends reminders through Telegram, Discord or Pushover, and its official Home Assistant integration shows each person's chores as a to-do list. It also supports sign-in through OIDC providers such as Authentik or Keycloak.
+Tody reminds you in the app. Donetick sends reminders through Telegram, Discord or Pushover, and its official [Home Assistant](../../templates/home-assistant/) integration shows each person's chores as a to-do list. It also supports sign-in through OIDC providers such as Authentik or Keycloak.
