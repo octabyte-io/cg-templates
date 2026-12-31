@@ -1,0 +1,33 @@
+services:
+  pgadmin:
+    image: dpage/pgadmin4:9.20.0
+    restart: unless-stopped
+    environment:
+      # The first admin, made on the first start only. Changing these later does not
+      # change the account; use pgAdmin's own Change Password.
+      PGADMIN_DEFAULT_EMAIL: ${ADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${ADMIN_PASSWORD}
+      # The image listens on IPv6 by default, which fails on a server without it.
+      PGADMIN_LISTEN_ADDRESS: 0.0.0.0
+      # Trust one proxy (Cloudgate's) for the visitor's address, https and port.
+      PGADMIN_CONFIG_PROXY_X_FOR_COUNT: "1"
+      PGADMIN_CONFIG_PROXY_X_PROTO_COUNT: "1"
+      PGADMIN_CONFIG_PROXY_X_PORT_COUNT: "1"
+      # Send the sign-in cookie over HTTPS only.
+      PGADMIN_CONFIG_SESSION_COOKIE_SECURE: "True"
+      # No mail server in the container, so no "Forgotten your password?" link that
+      # could not deliver. Set the PGADMIN_CONFIG_MAIL_* options to turn email on.
+      PGADMIN_DISABLE_POSTFIX: "1"
+      PGADMIN_CONFIG_MAIL_SERVER: "None"
+    volumes:
+      # Users, saved server connections, preferences and files kept in pgAdmin.
+      - pgadmin-data:/var/lib/pgadmin
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/misc/ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  pgadmin-data:

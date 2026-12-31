@@ -91,7 +91,7 @@ Self-hosted Grafana OSS has no licence fee. Your cost is the servers: one for Gr
 
 This is the difference that decides most choices. Datadog's agent runs on each server, collects metrics, logs and traces, and sends them to Datadog's cloud, where they are stored and charted. You pay for that by host and by product.
 
-Grafana does not collect or store your numbers. It connects to the places they already live and turns them into dashboards and alerts. For server monitoring that usually means running Prometheus with an exporter on each server, and Loki for logs. That is more to set up and look after, but none of it is billed per host.
+Grafana does not collect or store your numbers. It connects to the places they already live and turns them into dashboards and alerts. For server monitoring that usually means running [Prometheus](../../templates/prometheus/) with an exporter on each server, and Loki for logs. That is more to set up and look after, but none of it is billed per host.
 
 ### Dashboards and data sources
 

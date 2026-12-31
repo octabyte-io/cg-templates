@@ -95,7 +95,7 @@ Datadog covers the same ground as separate products, each with its own price, an
 
 Datadog's agent sends data to its cloud, and over 1,000 integrations pick up cloud services, databases and apps for you.
 
-OpenObserve has no agent of its own. You point senders you install, such as the OpenTelemetry Collector, Fluent Bit, Fluentd, Vector, Filebeat, Telegraf or Prometheus, at your OpenObserve address. That is more setup, but it uses open standards, so you can change tools later.
+OpenObserve has no agent of its own. You point senders you install, such as the OpenTelemetry Collector, Fluent Bit, Fluentd, Vector, Filebeat, Telegraf or [Prometheus](../../templates/prometheus/), at your OpenObserve address. That is more setup, but it uses open standards, so you can change tools later.
 
 ### Alerts and dashboards
 

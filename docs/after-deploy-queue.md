@@ -755,3 +755,13 @@ user guide's [back up a whole Compose stack](https://cloudgate.octabyte.io/docs/
 | 682 | marimo | `marimo` | Alternatives or compare page | 2 | todo |
 | 683 | Supabase | `supabase` | Alternatives or compare page | 2 | todo |
 | 684 | dotCMS | `dotcms` | Alternatives or compare page | 7 | todo |
+| 685 | Dify | `dify` | Alternatives or compare page | 5 | todo |
+| 686 | Home Assistant | `home-assistant` | Alternatives or compare page | 4 | todo |
+| 687 | Jenkins | `jenkins` | Alternatives or compare page | 4 | todo |
+| 688 | GitLab CE | `gitlab-ce` | Alternatives or compare page | 3 | todo |
+| 689 | Prometheus | `prometheus` | Alternatives or compare page | 2 | todo |
+| 690 | ClickHouse | `clickhouse` | Alternatives or compare page | 4 | todo |
+| 691 | Meilisearch | `meilisearch` | Alternatives or compare page | 3 | todo |
+| 692 | pgAdmin | `pgadmin` | Alternatives or compare page | 4 | todo |
+| 693 | Syncthing | `syncthing` | Alternatives or compare page | 4 | todo |
+| 694 | phpMyAdmin | `phpmyadmin` | Alternatives or compare page | 2 | todo |

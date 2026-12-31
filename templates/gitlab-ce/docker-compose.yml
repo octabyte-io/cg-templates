@@ -1,0 +1,75 @@
+# GitLab's official all-in-one image, from the Docker Compose example in its
+# docs. The image runs its own PostgreSQL, Redis, Gitaly and NGINX.
+services:
+  gitlab:
+    image: gitlab/gitlab-ce:19.7.0-ce.0
+    restart: unless-stopped
+    shm_size: 256m
+    stop_grace_period: 2m
+    environment:
+      GITLAB_URL: ${GITLAB_URL}
+      GITLAB_ROOT_PASSWORD: ${GITLAB_ROOT_PASSWORD}
+      GITLAB_ROOT_EMAIL: ${ADMIN_EMAIL}
+      # Git works over HTTPS here; no SSH port is published.
+      GITLAB_DISABLE_OPENSSH: "true"
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      # Ruby, read by the image as if it were in /etc/gitlab/gitlab.rb. It takes
+      # the values above from the environment, so none need quoting here.
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url ENV['GITLAB_URL']
+        # HTTPS ends at Cloudgate's proxy; GitLab listens on plain HTTP behind it.
+        gitlab_rails['nginx']['listen_port'] = 80
+        gitlab_rails['nginx']['listen_https'] = false
+        letsencrypt['enable'] = false
+        # See each visitor's own address, not the proxy's, so a rate limit or
+        # sign-in block hits one visitor and not everyone.
+        gitlab_rails['nginx']['real_ip_trusted_addresses'] = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']
+        gitlab_rails['nginx']['real_ip_header'] = 'X-Forwarded-For'
+        gitlab_rails['nginx']['real_ip_recursive'] = 'on'
+        # Lower memory use, from GitLab's guide for memory-constrained servers.
+        puma['worker_processes'] = 2
+        sidekiq['concurrency'] = 10
+        prometheus_monitoring['enable'] = false
+        gitlab_kas['enable'] = false
+        gitlab_rails['env'] = { 'MALLOC_CONF' => 'dirty_decay_ms:1000,muzzy_decay_ms:1000' }
+        gitaly['env'] = { 'MALLOC_CONF' => 'dirty_decay_ms:1000,muzzy_decay_ms:1000' }
+        # Outgoing email, only once a mail server is filled in.
+        gitlab_rails['gitlab_email_enabled'] = !ENV['SMTP_HOST'].to_s.empty?
+        unless ENV['SMTP_HOST'].to_s.empty?
+          gitlab_rails['smtp_enable'] = true
+          gitlab_rails['smtp_address'] = ENV['SMTP_HOST']
+          gitlab_rails['smtp_port'] = ENV['SMTP_PORT'].to_i
+          unless ENV['SMTP_USER'].to_s.empty?
+            gitlab_rails['smtp_user_name'] = ENV['SMTP_USER']
+            gitlab_rails['smtp_password'] = ENV['SMTP_PASSWORD']
+            gitlab_rails['smtp_authentication'] = 'login'
+          end
+          # Port 465 uses TLS from the start; other ports switch to it (STARTTLS).
+          gitlab_rails['smtp_tls'] = ENV['SMTP_PORT'] == '465'
+          gitlab_rails['smtp_enable_starttls_auto'] = ENV['SMTP_PORT'] != '465'
+          gitlab_rails['gitlab_email_from'] = ENV['SMTP_FROM'] unless ENV['SMTP_FROM'].to_s.empty?
+        end
+    volumes:
+      # gitlab-config also holds gitlab-secrets.json, the keys that decrypt the
+      # data: back it up together with gitlab-data.
+      - gitlab-config:/etc/gitlab
+      - gitlab-logs:/var/log/gitlab
+      - gitlab-data:/var/opt/gitlab
+    # The image's own check, with room for the first start, which sets up the
+    # database and takes several minutes. The image's script passes while its
+    # settings file is missing, so wait for that file first.
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /opt/gitlab/etc/gitlab-healthcheck-rc && /opt/gitlab/bin/gitlab-healthcheck --fail --max-time 10"]
+      interval: 30s
+      timeout: 30s
+      retries: 5
+      start_period: 15m
+
+volumes:
+  gitlab-config:
+  gitlab-logs:
+  gitlab-data:

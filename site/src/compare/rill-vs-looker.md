@@ -96,7 +96,7 @@ Rill uses SQL models to clean and join data, and a metrics view in YAML for meas
 
 Looker queries your cloud data warehouse or SQL database where the data lives.
 
-Rill brings its own engine. It loads data into a built-in DuckDB, or uses ClickHouse, Druid, Pinot or MotherDuck, so dashboards answer quickly on time-based event data. It connects to files, S3, Google Cloud Storage, Azure, PostgreSQL, MySQL, BigQuery, Snowflake and more. Data that outgrows one server needs one of those external engines.
+Rill brings its own engine. It loads data into a built-in DuckDB, or uses [ClickHouse](../../templates/clickhouse/), Druid, Pinot or MotherDuck, so dashboards answer quickly on time-based event data. It connects to files, S3, Google Cloud Storage, Azure, PostgreSQL, MySQL, BigQuery, Snowflake and more. Data that outgrows one server needs one of those external engines.
 
 ### Users, sharing and alerts
 

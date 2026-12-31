@@ -1,0 +1,43 @@
+# What Prometheus collects, and how often. Edit this file to add your own apps
+# and servers: Prometheus checks it every 30 seconds and loads a changed file
+# by itself. If the new file has a mistake, Prometheus keeps the last good one
+# and says why in its logs.
+# Every option: https://prometheus.io/docs/prometheus/latest/configuration/configuration/
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+storage:
+  tsdb:
+    retention:
+      # How long metrics are kept.
+      time: 15d
+      # Uncomment to also cap the disk space they may use.
+      # size: 10GB
+
+# Alert and recording rules: any file next to this one whose name ends in
+# .rules.yml. Alerts show in the web UI; sending them by email or chat needs an
+# Alertmanager, which this template does not include.
+rule_files:
+  - "*.rules.yml"
+
+scrape_configs:
+  # Prometheus itself.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # The server Prometheus runs on: CPU, memory, load and disk activity.
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  # An app or server elsewhere that publishes metrics at a web address:
+  # - job_name: my-app
+  #   scheme: https
+  #   metrics_path: /metrics
+  #   basic_auth:
+  #     username: admin
+  #     password: the-password
+  #   static_configs:
+  #     - targets: ["app.example.com"]

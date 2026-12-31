@@ -1,0 +1,27 @@
+# From the official image's docs (https://github.com/phpmyadmin/docker). phpMyAdmin
+# is only the web page: it holds no database, and people sign in with a username and
+# password from the MySQL or MariaDB server named at setup.
+services:
+  phpmyadmin:
+    image: phpmyadmin:5.2.3
+    restart: unless-stopped
+    environment:
+      PMA_ABSOLUTE_URI: ${PMA_ABSOLUTE_URI}
+      # Only these servers can be signed in to. PMA_ARBITRARY stays off on purpose:
+      # the page is public, and it would let any visitor use this server to reach
+      # other machines, including databases on Cloudgate's internal network.
+      PMA_HOSTS: ${PMA_HOSTS}
+      PMA_PORTS: ${PMA_PORTS}
+      # Set to 1 for a database that needs TLS; 1,0 and so on with several hosts.
+      PMA_SSLS: ${PMA_SSLS:-0}
+      BLOWFISH_SECRET: ${BLOWFISH_SECRET}
+      # The largest SQL file that can be imported. The image's default is 2 MB.
+      UPLOAD_LIMIT: 256M
+      HIDE_PHP_VERSION: "true"
+    volumes:
+      # Keeps people signed in when the container is replaced.
+      - phpmyadmin-sessions:/sessions
+      - ../files/cloudgate.php.txt:/etc/phpmyadmin/conf.d/cloudgate.php:ro
+
+volumes:
+  phpmyadmin-sessions:

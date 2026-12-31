@@ -78,7 +78,7 @@ Node-RED has no plans at all. It is free under the Apache-2.0 licence, with no t
 
 ### What each one connects
 
-Zapier is built around business apps. It states it connects more than 10,000 of them, each with ready-made triggers and actions and a one-click sign-in. Node-RED is built around messages. Web requests, webhooks, MQTT, WebSocket, TCP and UDP are built in, and its library has more than 5,000 community nodes, such as Home Assistant, Telegram and databases. For many business apps there is no ready-made node with a sign-in, so you call the app's web API with the HTTP request block.
+Zapier is built around business apps. It states it connects more than 10,000 of them, each with ready-made triggers and actions and a one-click sign-in. Node-RED is built around messages. Web requests, webhooks, MQTT, WebSocket, TCP and UDP are built in, and its library has more than 5,000 community nodes, such as [Home Assistant](../../templates/home-assistant/), Telegram and databases. For many business apps there is no ready-made node with a sign-in, so you call the app's web API with the HTTP request block.
 
 ### Building automations
 

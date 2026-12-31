@@ -1,0 +1,35 @@
+# Based on ClickHouse's official Docker instructions
+# (https://github.com/ClickHouse/ClickHouse/tree/v26.8.81.5-lts/docker/server): one server with the
+# HTTP interface and the SQL page (/play) on port 8123, and the native protocol on 9000 (inside the
+# server). 26.8 is a long-term support (LTS) release line.
+#
+# The optional Linux capabilities in those instructions (SYS_NICE, NET_ADMIN, IPC_LOCK) are left
+# out: the server runs without them.
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8.81.5
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_USER: default
+      # With a password set, every query over the network needs it.
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      # Lets this user create other users and grant them rights with SQL.
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    # The instructions also raise the open-files limit (nofile 262144). It is left out: ClickHouse
+    # raises its own limit as far as the container allows, and some hosts refuse to start a
+    # container that asks for more than their own limit.
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - clickhouse-logs:/var/log/clickhouse-server
+      - ../files/clickhouse/cloudgate.xml:/etc/clickhouse-server/config.d/cloudgate.xml:ro
+    healthcheck:
+      # The image ships wget; /ping needs no password.
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8123/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  clickhouse-data:
+  clickhouse-logs:

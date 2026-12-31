@@ -1,0 +1,39 @@
+// Jenkins runs this script each time it starts (an "init hook script").
+// On the first start Jenkins makes the administrator "admin" with a random
+// password it only writes to its log and to a file on the server. This gives
+// that account the password Cloudgate generated instead, and sets Jenkins'
+// public address, so the setup wizard goes straight to choosing plugins.
+// The file is gone after that, so later starts change nothing.
+import hudson.init.InitMilestone
+import hudson.security.HudsonPrivateSecurityRealm
+import java.util.logging.Level
+import java.util.logging.Logger
+import jenkins.model.Jenkins
+import jenkins.model.JenkinsLocationConfiguration
+
+def log = Logger.getLogger('first-admin')
+def handover = new File('/tmp/first-admin-password')
+def password = handover.exists() ? handover.getText('UTF-8') : ''
+handover.delete()
+
+// Jenkins makes the account at the same time as it runs this script, so wait
+// for its start to finish, in the background to not hold it up.
+Thread.startDaemon('first-admin') {
+    try {
+        def jenkins = Jenkins.get()
+        while (jenkins.initLevel != InitMilestone.COMPLETED) {
+            sleep(100)
+        }
+        def generated = new File(jenkins.rootDir, 'secrets/initialAdminPassword')
+        def realm = jenkins.securityRealm
+        if (password && generated.exists() && realm instanceof HudsonPrivateSecurityRealm && realm.getUser('admin')) {
+            def location = JenkinsLocationConfiguration.get()
+            location.url = System.getenv('JENKINS_ROOT_URL')
+            realm.createAccount('admin', password)
+            generated.delete()
+            log.info('The first administrator is "admin", with the password in ADMIN_PASSWORD. The password printed above no longer works.')
+        }
+    } catch (Exception e) {
+        log.log(Level.SEVERE, 'Could not set the password of the first administrator', e)
+    }
+}

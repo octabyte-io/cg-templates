@@ -84,7 +84,7 @@ Immich Kiosk is free, with no paid version. It runs on a very small server. You 
 
 An Aura frame is a finished device. You plug it in, install the Aura app and connect the frame to Wi-Fi.
 
-Immich Kiosk is a web page. During setup you give it your Immich address and an API key, then open its web address on each screen. It works in any modern browser: an old tablet, a smart TV, a small computer or a Home Assistant dashboard. The screen and its browser have to stay on, which a tablet on a charger or a kiosk browser app handles.
+Immich Kiosk is a web page. During setup you give it your Immich address and an API key, then open its web address on each screen. It works in any modern browser: an old tablet, a smart TV, a small computer or a [Home Assistant](../../templates/home-assistant/) dashboard. The screen and its browser have to stay on, which a tablet on a charger or a kiosk browser app handles.
 
 ### Where the photos come from
 

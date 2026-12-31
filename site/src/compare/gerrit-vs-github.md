@@ -106,7 +106,7 @@ GitHub has reviews and approvals on every plan. On Free, code owners, required r
 Gerrit is a review tool and Git server, not a full forge:
 
 - **No issues, wiki or project boards.** Plan work in a separate tracker.
-- **No built-in builds.** Jenkins or another build tool connects through webhooks and the API and shows its results on each change.
+- **No built-in builds.** [Jenkins](../../templates/jenkins/) or another build tool connects through webhooks and the API and shows its results on each change.
 - **No Git over SSH in this setup.** Developers use HTTPS with their username and password, and people are added on the template's user directory page.
 
 ### What GitHub has that Gerrit lacks

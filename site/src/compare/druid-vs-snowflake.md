@@ -82,7 +82,7 @@ As of December 2026, Snowflake bills on demand for what you use, in arrears each
 - **Standard**: $2.00 per credit.
 - **Enterprise**: $3.00 per credit.
 - **Business Critical**: $4.00 per credit.
-- **Virtual Private Snowflake**: price on request.
+- **Virtual Private Snowflake**: no price listed for this region.
 
 Storage is $23 per terabyte a month in the same region. A warehouse uses credits only while it runs, billed per second with a one-minute minimum: an X-Small uses 1 credit an hour, a Small 2, a Medium 4, and each size up doubles. Prices differ by region and cloud, and a prepaid Capacity contract can lower them. A new account gets a 30-day trial with a free usage balance.
 
@@ -103,7 +103,7 @@ Druid takes in streams from Apache Kafka and makes each row queryable as soon as
 - **Changing data.** Druid adds rows but cannot update a single row by key; you reload data in batches. Snowflake supports UPDATE and MERGE.
 - **Large joins.** Joining two very large tables is slow in Druid. A warehouse handles it.
 - **No servers to run.** Snowflake manages everything. With Druid you look after the server, its updates and backups, and a cluster of servers for large workloads.
-- **Compliance and sharing.** Snowflake's Business Critical edition supports HIPAA and PCI DSS workloads, and every edition can share data through its Marketplace.
+- **Compliance and sharing.** Snowflake's Business Critical edition supports HIPAA and PCI DSS workloads, and every edition except Virtual Private Snowflake can use the Snowflake Marketplace to share data.
 
 ### Hosting: your server or Snowflake's cloud
 

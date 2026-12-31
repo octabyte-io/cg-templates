@@ -95,7 +95,7 @@ Habitify tracks habits against goals, with a built-in timer, notes, mood trackin
 
 This is where Habitify does more. It sends reminders, and Premium adds habit-stacking and location-based ones. It has apps for iPhone, iPad, Mac, Apple Watch and Android, plus a web app, and links with Apple Health, Google Fit and Apple Calendar.
 
-Beaver sends no reminders. It works in any browser and can be added to a phone's home screen so it opens like an app; a native iPhone app that connects to your own server is in beta. It has a REST API, and people have built a Home Assistant switch, a Stream Deck tracker and a CalDAV bridge with it.
+Beaver sends no reminders. It works in any browser and can be added to a phone's home screen so it opens like an app; a native iPhone app that connects to your own server is in beta. It has a REST API, and people have built a [Home Assistant](../../templates/home-assistant/) switch, a Stream Deck tracker and a CalDAV bridge with it.
 
 ### Privacy and accounts
 

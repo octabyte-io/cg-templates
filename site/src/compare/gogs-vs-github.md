@@ -99,7 +99,7 @@ On GitHub Free, repository rules, code owners, required reviewers and wikis work
 
 ### What GitHub has that Gogs lacks
 
-- **Builds.** GitHub Actions runs your tests and deployments. Gogs has none built in; it triggers outside tools such as Jenkins through webhooks.
+- **Builds.** GitHub Actions runs your tests and deployments. Gogs has none built in; it triggers outside tools such as [Jenkins](../../templates/jenkins/) through webhooks.
 - **Packages.** GitHub Packages hosts npm, container and other packages. Gogs has no package registry.
 - **Community.** Most open-source projects live on GitHub, with forks and outside contributors.
 - **Copilot, Codespaces and the Marketplace.** AI coding help, cloud development machines and ready-made apps.
